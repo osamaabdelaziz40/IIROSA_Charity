@@ -12,6 +12,8 @@ export interface User {
   charityId?: string;
   charityName?: string;
   countryId?: number;
+  emailConfirmed?: boolean;
+  preferredNotificationLanguage?: string;
 }
 
 export interface CreateUserRequest {

@@ -29,6 +29,14 @@ export class UserManagementService {
     return this.api.get(`${this.endpoint}/${id}`);
   }
 
+  getMyProfile(): Observable<User> {
+    return this.api.get(`${this.endpoint}/me/profile`);
+  }
+
+  updateMyProfile(request: Pick<UpdateUserRequest, 'fullName' | 'email' | 'phoneNumber'>): Observable<User> {
+    return this.api.put(`${this.endpoint}/me/profile`, request);
+  }
+
   createUser(request: CreateUserRequest): Observable<ApiResponse<User>> {
     return this.api.post(`${this.endpoint}`, request);
   }

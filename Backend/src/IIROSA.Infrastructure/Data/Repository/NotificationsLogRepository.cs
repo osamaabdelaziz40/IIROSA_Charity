@@ -16,10 +16,48 @@ namespace IIROSA.Infrastructure.Data.Repository;
 public class NotificationsLogRepository : Repository<NotificationsLog>, INotificationsLogRepository
 {
     private readonly DbSet<NotificationsLog> _dbSet;
+    private readonly ApplicationDbContext _context;
 
     public NotificationsLogRepository(ApplicationDbContext context) : base(context)
     {
+        _context = context;
         _dbSet = context.Set<NotificationsLog>();
+    }
+
+    public async Task<List<Guid>> GetReadNotificationIdsAsync(Guid userId, IEnumerable<Guid> notificationIds)
+    {
+        var ids = notificationIds.Distinct().ToList();
+        if (ids.Count == 0) return new List<Guid>();
+        return await _context.Set<NotificationReadState>().AsNoTracking()
+            .Where(x => x.UserId == userId && ids.Contains(x.NotificationId))
+            .Select(x => x.NotificationId).ToListAsync();
+    }
+
+    public async Task MarkNotificationsReadAsync(Guid userId, IEnumerable<Guid> notificationIds)
+    {
+        var ids = notificationIds.Distinct().ToList();
+        if (ids.Count == 0) return;
+        var existing = await _context.Set<NotificationReadState>()
+            .Where(x => x.UserId == userId && ids.Contains(x.NotificationId))
+            .Select(x => x.NotificationId).ToListAsync();
+        var existingSet = existing.ToHashSet();
+        foreach (var id in ids.Where(id => !existingSet.Contains(id)))
+            _context.Set<NotificationReadState>().Add(new NotificationReadState
+            {
+                UserId = userId, NotificationId = id, ReadOn = DateTime.UtcNow
+            });
+    }
+
+    public async Task MarkAllNotificationsReadAsync(Guid userId, Guid? charityId)
+    {
+        var userToken = $",{userId},";
+        var charityToken = charityId.HasValue ? $",{charityId.Value}," : string.Empty;
+        var hasCharity = charityId.HasValue;
+        var notificationIds = await _dbSet.AsNoTracking()
+            .Where(n => !n.IsDeleted && ((n.IsUser && ("," + n.RecipientUserIds + ",").Contains(userToken))
+                || (n.IsCharity && hasCharity && ("," + n.RecipientCharityIds + ",").Contains(charityToken))))
+            .Select(n => n.Id).ToListAsync();
+        await MarkNotificationsReadAsync(userId, notificationIds);
     }
 
     /// <summary>Paged read with an optional filter and ordering; newest first by default.</summary>

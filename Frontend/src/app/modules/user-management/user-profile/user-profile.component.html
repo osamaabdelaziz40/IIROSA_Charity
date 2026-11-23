@@ -1,0 +1,76 @@
+<div class="profile-page">
+  <app-breadcrumb [items]="breadcrumbs"></app-breadcrumb>
+  <app-page-header [title]="'common.profile' | translate"></app-page-header>
+
+  <div class="profile-state" *ngIf="loading">Loading profile…</div>
+  <div class="alert alert-danger" *ngIf="!loading && error">{{ error }}</div>
+
+  <ng-container *ngIf="!loading && user">
+    <section class="profile-hero">
+      <div class="identity">
+        <div class="profile-avatar"><i class="fe fe-user"></i></div>
+        <div class="identity-copy">
+          <div class="identity-label">My account</div>
+          <h2>{{ user.fullName }}</h2>
+          <p>{{ user.email }}</p>
+          <div class="identity-tags">
+            <span class="profile-tag"><i class="fe fe-shield"></i>{{ user.roles?.join(', ') || 'User' }}</span>
+            <span class="profile-tag" [class.inactive]="!user.isActive"><i class="fe fe-check-circle"></i>{{ user.isActive ? 'Active' : 'Inactive' }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-aside" *ngIf="charity">
+        <span>Linked charity</span>
+        <a [routerLink]="['/charities', charity.id]">{{ charity.name }}<i class="fe fe-arrow-up-right"></i></a>
+        <small>Reference {{ charity.code }}</small>
+      </div>
+    </section>
+
+    <div class="profile-columns">
+      <section class="profile-panel">
+        <header class="panel-heading">
+          <div><h3>Personal information</h3><p>Update the contact details on your account.</p></div>
+          <button *ngIf="!editing" class="btn btn-outline-primary" type="button" (click)="editing = true"><i class="fe fe-edit mr-1"></i>Edit</button>
+        </header>
+        <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+          <div class="form-grid">
+            <div class="form-group"><label for="fullName">Full name</label><input id="fullName" class="form-control" formControlName="fullName" [readonly]="!editing"><small class="field-error" *ngIf="editing && profileForm.get('fullName')?.invalid">Full name is required.</small></div>
+            <div class="form-group"><label for="userName">Username</label><input id="userName" class="form-control" [value]="user.userName" readonly></div>
+            <div class="form-group"><label for="email">Email address</label><input id="email" type="email" class="form-control" formControlName="email" [readonly]="!editing"><small class="field-error" *ngIf="editing && profileForm.get('email')?.invalid">Enter a valid email address.</small></div>
+            <div class="form-group"><label for="phoneNumber">Phone number</label><input id="phoneNumber" class="form-control" formControlName="phoneNumber" [readonly]="!editing"></div>
+          </div>
+          <div class="form-actions" *ngIf="editing">
+            <button class="btn btn-light" type="button" (click)="cancelEdit()">Cancel</button>
+            <button class="btn btn-primary" type="submit" [disabled]="saving">{{ saving ? 'Saving…' : 'Save changes' }}</button>
+          </div>
+        </form>
+      </section>
+
+      <aside class="profile-panel account-panel">
+        <header class="panel-heading"><div><h3>Account details</h3><p>Account information and access.</p></div></header>
+        <div class="detail-list">
+          <div><span>User ID</span><strong>{{ user.id }}</strong></div>
+          <div><span>Account status</span><strong>{{ user.isActive ? 'Active' : 'Inactive' }}</strong></div>
+          <div><span>Email verified</span><strong>{{ user.emailConfirmed ? 'Yes' : 'No' }}</strong></div>
+          <div><span>Preferred language</span><strong>{{ user.preferredNotificationLanguage || '—' }}</strong></div>
+          <div><span>Country ID</span><strong>{{ user.countryId || '—' }}</strong></div>
+          <div><span>Created</span><strong>{{ user.createdOn | date:'mediumDate' }}</strong></div>
+          <div><span>Last updated</span><strong>{{ user.updatedOn ? (user.updatedOn | date:'mediumDate') : '—' }}</strong></div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="profile-panel charity-panel" *ngIf="charity">
+      <header class="panel-heading charity-heading">
+        <div><div class="identity-label">ORGANIZATION</div><h3>{{ charity.name }}</h3><p>Charity information associated with your account.</p></div>
+        <a [routerLink]="['/charities', charity.id]" class="btn btn-outline-primary">Open charity reference<i class="fe fe-arrow-up-right ml-2"></i></a>
+      </header>
+      <div class="charity-details">
+        <ng-container *ngFor="let field of charityFields">
+          <div class="charity-field" *ngIf="field.value !== null && field.value !== undefined && field.value !== ''"><span>{{ field.label }}</span><strong>{{ field.value }}</strong></div>
+        </ng-container>
+      </div>
+    </section>
+    <section class="profile-panel no-charity" *ngIf="!charity && !user.charityId"><i class="fe fe-home"></i><span>This account is not linked to a charity.</span></section>
+  </ng-container>
+</div>

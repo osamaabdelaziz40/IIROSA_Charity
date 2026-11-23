@@ -3138,6 +3138,25 @@ namespace IIROSA.Infrastructure.Migrations
                     b.ToTable("Mother", "IIROSA");
                 });
 
+            modelBuilder.Entity("IIROSA.Domain.Entities.NotificationReadState", b =>
+                {
+                    b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uniqueidentifier");
+                    b.Property<string>("CreatedBy").HasColumnType("nvarchar(max)");
+                    b.Property<DateTime>("CreatedOn").HasColumnType("datetime2");
+                    b.Property<string>("DeletedBy").HasColumnType("nvarchar(max)");
+                    b.Property<DateTime?>("DeletedOn").HasColumnType("datetime2");
+                    b.Property<bool>("IsDeleted").HasColumnType("bit");
+                    b.Property<Guid>("NotificationId").HasColumnType("uniqueidentifier");
+                    b.Property<DateTime>("ReadOn").HasColumnType("datetime2");
+                    b.Property<DateTime?>("UpdatedOn").HasColumnType("datetime2");
+                    b.Property<string>("UpdatedBy").HasColumnType("nvarchar(max)");
+                    b.Property<Guid>("UserId").HasColumnType("uniqueidentifier");
+                    b.HasKey("Id");
+                    b.HasIndex("NotificationId", "UserId").IsUnique();
+                    b.HasIndex("UserId", "ReadOn");
+                    b.ToTable("NotificationReadState", "IIROSA");
+                });
+
             modelBuilder.Entity("IIROSA.Domain.Entities.NotificationsLog", b =>
                 {
                     b.Property<Guid>("Id")

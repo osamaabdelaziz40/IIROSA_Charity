@@ -352,6 +352,7 @@ export interface UpdatePeriodicOrphanReportDto {
 export interface ReviewPeriodicReportDto {
   reportId: string;
   isApproved: boolean;
+  isReturned?: boolean;
   refuseReason?: string;
   refuseReasonId?: number;
   reviewComments?: string;

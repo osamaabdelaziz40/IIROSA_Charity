@@ -16,6 +16,9 @@ public class ReviewPeriodicReportDto
     [Required(ErrorMessage = "Approval decision is required")]
     public bool IsApproved { get; set; }
 
+    /// <summary>Return to the charity for correction without refusing the report.</summary>
+    public bool IsReturned { get; set; }
+
     /// <summary>
     /// Refuse reason (required when rejecting) - UC-6.13
     /// </summary>

@@ -111,6 +111,26 @@ public class NotificationController : ControllerBase
         }
     }
 
+    [HttpPost("my/read")]
+    public async Task<IActionResult> MarkMyNotificationsRead([FromBody] List<Guid> notificationIds)
+    {
+        var userId = CurrentUserId;
+        if (string.IsNullOrEmpty(userId) || !Guid.TryParse(userId, out var userGuid)) return Unauthorized();
+        var user = await _userManager.FindByIdAsync(userId);
+        await _notificationsLogService.MarkReadAsync(userGuid, user?.CharityId, notificationIds ?? new List<Guid>());
+        return NoContent();
+    }
+
+    [HttpPost("my/read-all")]
+    public async Task<IActionResult> MarkAllMyNotificationsRead()
+    {
+        var userId = CurrentUserId;
+        if (string.IsNullOrEmpty(userId) || !Guid.TryParse(userId, out var userGuid)) return Unauthorized();
+        var user = await _userManager.FindByIdAsync(userId);
+        await _notificationsLogService.MarkAllReadAsync(userGuid, user?.CharityId);
+        return NoContent();
+    }
+
     /// <summary>
     /// Detail read for the edit screen (UC-NTF edit).
     /// </summary>

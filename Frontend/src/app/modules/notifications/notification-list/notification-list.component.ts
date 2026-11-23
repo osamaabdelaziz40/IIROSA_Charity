@@ -9,7 +9,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -36,6 +36,8 @@ export class NotificationListComponent implements OnInit, OnDestroy {
   notifications: NotificationsLog[] = [];
   loading = false;
   resendingId: string | null = null;
+  selectedNotificationIds = new Set<string>();
+  markingRead = false;
 
   currentPage = 1;
   pageSize = 20;
@@ -53,6 +55,7 @@ export class NotificationListComponent implements OnInit, OnDestroy {
 
   /** Admin/SuperAdmin see the register and the management actions (server-authorised). */
   canManage = false;
+  recipientOnly = false;
 
   breadcrumbs: BreadcrumbItem[] = [
     { label: 'common.home', url: '/dashboard' },
@@ -67,6 +70,7 @@ export class NotificationListComponent implements OnInit, OnDestroy {
     private auth: AuthService,
     private signalRService: SignalRService,
     private router: Router,
+    private route: ActivatedRoute,
     private translate: TranslateService,
     private notification: NotificationService
   ) {
@@ -76,7 +80,8 @@ export class NotificationListComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.canManage = this.auth.hasAnyRole(['Admin', 'SuperAdmin']);
+    this.recipientOnly = this.route.snapshot.data['recipientOnly'] === true;
+    this.canManage = !this.recipientOnly && this.auth.hasAnyRole(['Admin', 'SuperAdmin']);
 
     if (this.canManage) {
       this.pageActions = [
@@ -131,6 +136,8 @@ export class NotificationListComponent implements OnInit, OnDestroy {
     read$.pipe(takeUntil(this.destroy$)).subscribe({
       next: response => {
         this.notifications = response.items || [];
+        const visibleIds = new Set(this.notifications.map(item => item.id));
+        this.selectedNotificationIds = new Set([...this.selectedNotificationIds].filter(id => visibleIds.has(id)));
         this.totalCount = response.totalCount || 0;
         this.totalPages = Math.ceil(this.totalCount / Math.max(1, this.pageSize));
         this.loading = false;
@@ -208,5 +215,50 @@ export class NotificationListComponent implements OnInit, OnDestroy {
 
   onPageChange(page: number): void {
     this.loadNotifications(page);
+  }
+
+  toggleNotificationSelection(id: string, checked: boolean): void {
+    if (checked) this.selectedNotificationIds.add(id);
+    else this.selectedNotificationIds.delete(id);
+  }
+
+  get selectedUnreadIds(): string[] {
+    return this.notifications.filter(item => this.selectedNotificationIds.has(item.id) && !item.isRead).map(item => item.id);
+  }
+
+  markNotificationRead(item: NotificationsLog): void {
+    if (item.isRead || this.markingRead) return;
+    this.markingRead = true;
+    this.notificationLogService.markMyNotificationsRead([item.id]).pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => { item.isRead = true; this.markingRead = false; this.selectedNotificationIds.delete(item.id); },
+      error: () => { this.markingRead = false; this.notification.error(this.translate.instant('notifications.markReadFailed')); }
+    });
+  }
+
+  markSelectedRead(): void {
+    const ids = this.selectedUnreadIds;
+    if (!ids.length || this.markingRead) return;
+    this.markingRead = true;
+    this.notificationLogService.markMyNotificationsRead(ids).pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => {
+        this.notifications.filter(item => ids.includes(item.id)).forEach(item => item.isRead = true);
+        ids.forEach(id => this.selectedNotificationIds.delete(id));
+        this.markingRead = false;
+      },
+      error: () => { this.markingRead = false; this.notification.error(this.translate.instant('notifications.markReadFailed')); }
+    });
+  }
+
+  markAllRead(): void {
+    if (this.markingRead) return;
+    this.markingRead = true;
+    this.notificationLogService.markAllMyNotificationsRead().pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => {
+        this.notifications.forEach(item => item.isRead = true);
+        this.selectedNotificationIds.clear();
+        this.markingRead = false;
+      },
+      error: () => { this.markingRead = false; this.notification.error(this.translate.instant('notifications.markReadFailed')); }
+    });
   }
 }

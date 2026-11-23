@@ -37,6 +37,12 @@ import { PermissionGuard } from '../../core/guards/permission.guard';
 
 const periodicOrphanReportsRoutes: Routes = [
   // ==================== PERIODIC ORPHAN REPORTS ====================
+  {
+    path: 'pending-reports',
+    component: PeriodicReportsListComponent,
+    canActivate: [AuthGuard, PermissionGuard],
+    data: { pageTitle: 'periodicReports.pendingReports', breadcrumb: 'periodicReports.pendingReports', permission: 'PeriodicReports.View', returnedOnly: true }
+  },
   // Register list §14.S.1 - UC-ORR-01 (tabs are not in the spec; status filtering is 9-9)
   {
     path: '',

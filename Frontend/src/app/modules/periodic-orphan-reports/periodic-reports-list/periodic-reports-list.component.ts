@@ -115,6 +115,9 @@ export class PeriodicReportsListComponent implements OnInit, OnDestroy {
     this.isHeadOffice = this.auth.hasRole('SuperAdmin') || this.auth.hasRole('Admin');
     this.buildCharityOptions();
     this.initializeStatusOptions();
+    if (this.route.snapshot.data['returnedOnly']) {
+      this.filterForm.patchValue({ reviewStatusFilter: 'returned' }, { emitEvent: false });
+    }
     if (this.isHeadOffice) {
       // Review P30a 2026-08-24: OnPush — the async dropdown fill happens outside
       // Angular's zone-visible bindings; without markForCheck the list stays empty.
@@ -187,7 +190,8 @@ export class PeriodicReportsListComponent implements OnInit, OnDestroy {
       { id: 'all', name: this.translate.instant('periodicReports.filters.all') },
       { id: 'pending', name: this.translate.instant('periodicReports.status.pending') },
       { id: 'approved', name: this.translate.instant('periodicReports.status.approved') },
-      { id: 'rejected', name: this.translate.instant('periodicReports.status.rejected') }
+      { id: 'rejected', name: this.translate.instant('periodicReports.status.rejected') },
+      { id: 'returned', name: this.translate.instant('periodicReports.status.returned') }
     ];
   }
 

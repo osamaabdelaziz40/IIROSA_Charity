@@ -26,6 +26,8 @@ public interface INotificationsLogService
     /// audience contains the user directly or through their charity.
     /// </summary>
     Task<NotificationsLogPagedResult> GetForUserAsync(Guid userId, Guid? charityId, NotificationsLogFilterDto filter);
+    Task MarkReadAsync(Guid userId, Guid? charityId, IEnumerable<Guid> notificationIds);
+    Task MarkAllReadAsync(Guid userId, Guid? charityId);
 
     /// <summary>
     /// Create and stage the first push (UC-NTF push): validates, persists the

@@ -3,8 +3,21 @@ import { RouterModule, Routes } from '@angular/router';
 import { MainLayoutComponent } from './layouts/main-layout/main-layout.component';
 import { AuthLayoutComponent } from './layouts/auth-layout/auth-layout.component';
 import { AuthGuard } from './core/guards/auth.guard';
+import { LandingLayoutComponent } from './layouts/landing-layout/landing-layout.component';
 
 const routes: Routes = [
+  {
+    path: '',
+    component: LandingLayoutComponent,
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        loadComponent: () => import('./LandingPage/landing-page.component').then(m => m.LandingPageComponent),
+        data: { title: 'IIROSA | Together, we make a difference' }
+      }
+    ]
+  },
   {
     path: 'auth',
     component: AuthLayoutComponent,
@@ -26,6 +39,11 @@ const routes: Routes = [
         path: 'dashboard',
         loadChildren: () => import('./modules/dashboard/dashboard.module').then(m => m.DashboardModule),
         data: { title: 'dashboard.title' }
+      },
+      {
+        path: 'profile',
+        loadComponent: () => import('./modules/user-management/user-profile/user-profile.component').then(m => m.UserProfileComponent),
+        data: { title: 'common.profile' }
       },
       {
         path: 'employees',

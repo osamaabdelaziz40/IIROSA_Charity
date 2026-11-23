@@ -1,0 +1,16 @@
+<header class="lp-header">
+  <a class="brand" href="#home"><span class="brand-mark">✳</span><span>IIROSA<small>{{ 'landing.charity_organization' | translate }}</small></span></a>
+  <button class="menu-toggle" (click)="open=!open" [attr.aria-label]="'landing.toggle_navigation' | translate">☰</button>
+  <nav [class.open]="open">
+    <a href="#about" (click)="open=false">{{ currentLang === 'ar' ? 'من نحن' : 'About' }}</a>
+    <a href="#programs" (click)="open=false">{{ currentLang === 'ar' ? 'أعمالنا' : 'Our work' }}</a>
+    <a href="#campaigns" (click)="open=false">{{ currentLang === 'ar' ? 'الحملات' : 'Campaigns' }}</a>
+    <a href="#stories" (click)="open=false">{{ currentLang === 'ar' ? 'قصصنا' : 'Stories' }}</a>
+    <a href="#contact" (click)="open=false">{{ currentLang === 'ar' ? 'تواصل معنا' : 'Contact' }}</a>
+    <button type="button" class="login-link language-toggle" (click)="toggleLanguage()">{{ currentLang === 'ar' ? 'English' : 'العربية' }}</button>
+    <a *ngIf="!isAuthenticated; else dashboardLink" class="login-link" routerLink="/auth/login" (click)="open=false">{{ currentLang === 'ar' ? 'تسجيل الدخول' : 'Login' }} ↗</a>
+    <ng-template #dashboardLink>
+      <a class="login-link" routerLink="/dashboard" (click)="open=false">{{ currentLang === 'ar' ? 'لوحة التحكم' : 'Dashboard' }} ↗</a>
+    </ng-template>
+  </nav>
+</header>

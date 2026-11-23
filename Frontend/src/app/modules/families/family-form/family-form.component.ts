@@ -94,6 +94,7 @@ export class FamilyFormComponent implements OnInit, OnDestroy {
   };
   private phoneCheckSubscriptions: Subscription[] = [];
   private nidCheckSubscriptions: Subscription[] = [];
+  private readonly idlePhoneCheck: PhoneCheckState = { status: 'idle' };
 
   // Relatives array for managing multiple relatives
   relatives: CreateRelativeDto[] = [];
@@ -178,6 +179,9 @@ export class FamilyFormComponent implements OnInit, OnDestroy {
     private translate: TranslateService
   ) {
     this.familyForm = this.createFamilyForm();
+    // The create form starts with one phone FormArray row; keep its duplicate
+    // check state aligned before the first template render.
+    this.phoneRowChecks = Array.from({ length: this.phonesArray.length }, () => ({ status: 'idle' }));
     this.fatherForm = this.createFatherForm();
     this.motherForm = this.createMotherForm();
     this.providerForm = this.createProviderForm();
@@ -707,6 +711,10 @@ export class FamilyFormComponent implements OnInit, OnDestroy {
 
   get phonesArray(): FormArray {
     return this.familyForm.get('phones') as FormArray;
+  }
+
+  phoneCheckFor(index: number): PhoneCheckState {
+    return this.phoneRowChecks[index] ?? this.idlePhoneCheck;
   }
 
   private appendPhoneRow(number = '', isDefault = false): void {

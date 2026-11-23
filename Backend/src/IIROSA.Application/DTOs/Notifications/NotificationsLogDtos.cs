@@ -18,6 +18,7 @@ public class NotificationsLogListDto
     public DateTime? LastSentOn { get; set; }
     public DateTime CreatedOn { get; set; }
     public string? CreatedBy { get; set; }
+    public bool IsRead { get; set; }
 
     /// <summary>
     /// Resolved push audience (direct users + every user of the selected charities)

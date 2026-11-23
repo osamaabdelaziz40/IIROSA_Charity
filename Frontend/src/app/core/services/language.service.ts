@@ -6,11 +6,11 @@ import { BehaviorSubject, Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class LanguageService {
-  private currentLangSubject = new BehaviorSubject<string>('en');
+  private currentLangSubject = new BehaviorSubject<string>('ar');
   public currentLang$: Observable<string> = this.currentLangSubject.asObservable();
 
   private readonly SUPPORTED_LANGUAGES = ['en', 'ar'];
-  private readonly DEFAULT_LANGUAGE = 'en';
+  private readonly DEFAULT_LANGUAGE = 'ar';
   private readonly STORAGE_KEY = 'lang';
 
   constructor(private translateService: TranslateService) {
@@ -29,10 +29,7 @@ export class LanguageService {
 
     // Load saved language preference or use browser language
     const savedLang = this.getStoredLanguage();
-    const browserLang = this.translateService.getBrowserLang() || null;
-    const initialLang: string = this.isValidLanguage(savedLang) ? savedLang ?? this.DEFAULT_LANGUAGE :
-                       this.isValidLanguage(browserLang) ? browserLang ?? this.DEFAULT_LANGUAGE :
-                       this.DEFAULT_LANGUAGE;
+    const initialLang: string = this.isValidLanguage(savedLang) ? savedLang ?? this.DEFAULT_LANGUAGE : this.DEFAULT_LANGUAGE;
 
     this.setLanguage(initialLang);
   }

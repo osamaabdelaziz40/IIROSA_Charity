@@ -83,6 +83,27 @@ public class NotificationsLogService : INotificationsLogService
         };
     }
 
+    public async Task MarkReadAsync(Guid userId, Guid? charityId, IEnumerable<Guid> notificationIds)
+    {
+        var ids = notificationIds.Distinct().ToList();
+        if (ids.Count == 0) return;
+        var userToken = $",{userId},";
+        var charityToken = charityId.HasValue ? $",{charityId.Value}," : string.Empty;
+        var hasCharity = charityId.HasValue;
+        var eligible = await _notificationsLogRepository.TableNoTracking
+            .Where(n => ids.Contains(n.Id) && ((n.IsUser && ("," + n.RecipientUserIds + ",").Contains(userToken))
+                || (n.IsCharity && hasCharity && ("," + n.RecipientCharityIds + ",").Contains(charityToken))))
+            .Select(n => n.Id).ToListAsync();
+        await _notificationsLogRepository.MarkNotificationsReadAsync(userId, eligible);
+        await _unitOfWork.SaveChangesAsync();
+    }
+
+    public async Task MarkAllReadAsync(Guid userId, Guid? charityId)
+    {
+        await _notificationsLogRepository.MarkAllNotificationsReadAsync(userId, charityId);
+        await _unitOfWork.SaveChangesAsync();
+    }
+
     /// <summary>
     /// Register statistics for the band above the admin notifications grid (UC-NTF list).
     /// </summary>
@@ -157,9 +178,14 @@ public class NotificationsLogService : INotificationsLogService
             filter.Page,
             filter.PageSize);
 
+        var rows = items.ToList();
+        var dtos = _mapper.Map<List<NotificationsLogListDto>>(rows);
+        var readIds = (await _notificationsLogRepository.GetReadNotificationIdsAsync(userId, rows.Select(x => x.Id))).ToHashSet();
+        foreach (var dto in dtos) dto.IsRead = readIds.Contains(dto.Id);
+
         return new NotificationsLogPagedResult
         {
-            Items = _mapper.Map<List<NotificationsLogListDto>>(items),
+            Items = dtos,
             TotalCount = totalCount,
             Page = filter.Page,
             PageSize = filter.PageSize

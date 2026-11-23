@@ -15,6 +15,16 @@ import { PermissionGuard } from '../../core/guards/permission.guard';
 
 const notificationsRoutes: Routes = [
   {
+    path: 'inbox',
+    component: NotificationListComponent,
+    canActivate: [AuthGuard, PermissionGuard],
+    data: {
+      pageTitle: 'notifications.myNotifications',
+      permission: 'Notifications.View',
+      recipientOnly: true
+    }
+  },
+  {
     path: '',
     component: NotificationListComponent,
     canActivate: [AuthGuard, PermissionGuard],

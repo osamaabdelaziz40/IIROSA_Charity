@@ -39,6 +39,14 @@ export class NotificationLogService {
     return this.http.get<NotificationsLogPagedResult>(`${this.apiBaseUrl}/my`, { params: this.buildParams(search) });
   }
 
+  markMyNotificationsRead(ids: string[]): Observable<void> {
+    return this.http.post<void>(`${this.apiBaseUrl}/my/read`, ids);
+  }
+
+  markAllMyNotificationsRead(): Observable<void> {
+    return this.http.post<void>(`${this.apiBaseUrl}/my/read-all`, {});
+  }
+
   /**
    * Register statistics for the band above the admin notifications grid (UC-NTF list) —
    * Admin/SuperAdmin only; describes the whole register the admin list shows.

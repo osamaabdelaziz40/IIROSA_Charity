@@ -18,6 +18,8 @@ import { NotificationService, NotificationMessage } from '../../core/services/no
 import { SelectedCharityService } from '../../core/services/selected-charity.service';
 import { CharityService } from '../../modules/charities/services/charity.service';
 import { CharityDto } from '../../modules/charities/models/charity.model';
+import { NotificationLogService } from '../../modules/notifications/services/notification-log.service';
+import { NotificationsLog } from '../../modules/notifications/models/notification.model';
 
 declare var $: any;  // jQuery declaration for Select2
 
@@ -33,6 +35,7 @@ export class MainLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   // TinyDash theme in effect — mirrors the "mode" key config.js reads.
   currentTheme: 'light' | 'dark' | 'navy' = 'light';
   unreadCount = 0; // retained for the future header badge — not rendered yet
+  latestNotifications: NotificationsLog[] = [];
   currentYear = new Date().getFullYear();
   appVersion = '1.0.0';
   startHeader: boolean = false;
@@ -102,7 +105,8 @@ export class MainLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
     private charityService: CharityService,
     private selectedCharityService: SelectedCharityService,
     private elementRef: ElementRef,
-    private translateService: TranslateService
+    private translateService: TranslateService,
+    private notificationLogService: NotificationLogService
   ) {
     // Load theme and language preferences from localStorage
     this.loadPreferences();
@@ -161,6 +165,7 @@ export class MainLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
     } catch (error) {
       console.warn('SignalR not available (this is expected):', error);
     }
+    this.openNotificationsModal();
   }
 
   ngAfterViewInit(): void {
@@ -316,13 +321,33 @@ export class MainLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   openNotificationsModal(): void {
-    // TODO: Implement notifications modal
+    this.notificationLogService.getMyNotifications({ page: 1, pageSize: 50 }).subscribe({
+      next: result => {
+        const unread = (result.items || []).filter(item => !item.isRead);
+        this.latestNotifications = unread.slice(0, 5);
+        this.unreadCount = unread.length;
+      },
+      error: () => this.latestNotifications = []
+    });
   }
 
   showNotifications(): void {
-    // Placeholder for notifications functionality
-    console.log('Show notifications');
     this.openNotificationsModal();
+  }
+
+  clearAllNotifications(): void {
+    this.notificationLogService.markAllMyNotificationsRead().subscribe({
+      next: () => {
+        this.latestNotifications = [];
+        this.unreadCount = 0;
+        (window as any).$?.('.modal-notif').modal('hide');
+      }
+    });
+  }
+
+  openNotificationList(): void {
+    (window as any).$?.('.modal-notif').modal('hide');
+    this.router.navigate(['/notifications/inbox']);
   }
 
   logout(): void {

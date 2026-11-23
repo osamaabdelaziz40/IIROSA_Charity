@@ -123,7 +123,7 @@
                        class="form-control"
                        formControlName="number"
                        [placeholder]="'families.phonePlaceholder' | translate"
-                       [ngClass]="{'is-invalid': phoneRowChecks[i]?.status === 'duplicate'}">
+                       [ngClass]="{'is-invalid': phoneCheckFor(i).status === 'duplicate'}">
                 <div class="input-group-append">
                   <button type="button" class="btn btn-outline-danger" (click)="removePhone(i)">
                     <i class="fe fe-trash"></i>
@@ -131,15 +131,15 @@
                 </div>
               </div>
               <small class="text-danger d-block"
-                     *ngIf="phoneRowChecks[i]?.status === 'duplicate'">
+                     *ngIf="phoneCheckFor(i).status === 'duplicate'">
                 <i class="fe fe-alert-circle"></i>
                 {{ 'orphanCoding.phoneDuplicate' | translate }}
-                <span *ngIf="phoneRowChecks[i]?.holderLabel">
-                  ({{ 'orphanCoding.phoneHeldBy' | translate }}: {{ phoneRowChecks[i].holderLabel }})
+                <span *ngIf="phoneCheckFor(i).holderLabel">
+                  ({{ 'orphanCoding.phoneHeldBy' | translate }}: {{ phoneCheckFor(i).holderLabel }})
                 </span>
               </small>
               <small class="text-muted d-block"
-                     *ngIf="phoneRowChecks[i]?.status === 'checking'">
+                     *ngIf="phoneCheckFor(i).status === 'checking'">
                 {{ 'orphanCoding.phoneChecking' | translate }}...
               </small>
             </div>

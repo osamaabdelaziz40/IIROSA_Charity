@@ -569,7 +569,13 @@ var app = builder.Build();
     });
 //}
 
-app.UseHttpsRedirection();
+// Development machines may not have a trusted localhost certificate. Keep the
+// configured HTTP listener usable by the Angular development server; production
+// continues to redirect every HTTP request to HTTPS.
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 // Global exception handling - MUST be early in the pipeline
 app.UseExceptionMiddleware();

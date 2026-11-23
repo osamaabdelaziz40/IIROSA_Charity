@@ -375,7 +375,7 @@ public class PeriodicOrphanReportService : IPeriodicOrphanReportService
         report.MissingDocumentsName = dto.MissingDocumentsName;
 
         // Resubmission: correcting a refused report sends it back to the review queue.
-        if (report.IsRefused)
+        if (report.IsRefused || string.Equals(report.ReviewStatus, "Returned", StringComparison.OrdinalIgnoreCase))
         {
             report.Reviewed = false;
             report.IsAccepted = false;
@@ -573,7 +573,19 @@ public class PeriodicOrphanReportService : IPeriodicOrphanReportService
         if (report.Reviewed)
             throw new BusinessException("This report has already been reviewed.");
 
-        if (dto.IsApproved)
+        if (dto.IsReturned)
+        {
+            report.Reviewed = true;
+            report.IsAccepted = false;
+            report.IsRefused = false;
+            report.ReviewStatus = "Returned";
+            report.ReviewedDate = DateTime.UtcNow;
+            report.ReviewerId = reviewerId;
+            report.ReviewComments = string.IsNullOrWhiteSpace(dto.ReviewComments) ? null : dto.ReviewComments.Trim();
+            report.RefuseReason = null;
+            report.RefuseReasonId = null;
+        }
+        else if (dto.IsApproved)
         {
             report.Reviewed = true;
             report.IsAccepted = true;
@@ -1108,9 +1120,12 @@ public class PeriodicOrphanReportService : IPeriodicOrphanReportService
             case "refused":
                 query = query.Where(r => r.Reviewed && r.IsRefused);
                 break;
+            case "returned":
+                query = query.Where(r => r.ReviewStatus == "Returned");
+                break;
             default:
                 throw new BusinessException(
-                    $"Unknown review status filter '{filter.ReviewStatus}'. Valid values: pending, approved, rejected.");
+                    $"Unknown review status filter '{filter.ReviewStatus}'. Valid values: pending, approved, rejected, returned.");
         }
 
         if (filter.Reviewed.HasValue)

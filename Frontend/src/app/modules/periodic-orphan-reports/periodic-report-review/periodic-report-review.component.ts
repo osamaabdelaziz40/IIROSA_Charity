@@ -222,11 +222,17 @@ export class PeriodicReportReviewComponent implements OnInit {
     this.submitReview();
   }
 
+  returnReport(): void {
+    if (!this.reportId || this.decisionBlocked) return;
+    this.reviewForm.patchValue({ isApproved: false });
+    this.submitReview(true);
+  }
+
   /**
    * Submit review - UC-6.13. Empty optional controls are omitted from the
    * payload (an empty-string refuseReasonId would fail int? binding).
    */
-  private submitReview(): void {
+  private submitReview(returned = false): void {
     if (!this.reportId) return;
 
     this.submitting = true;
@@ -237,6 +243,7 @@ export class PeriodicReportReviewComponent implements OnInit {
     const review: ReviewPeriodicReportDto = {
       reportId: this.reportId,
       isApproved: approved,
+      isReturned: returned,
       reviewComments: raw.reviewComments || undefined
     };
     if (!approved) {
@@ -255,7 +262,7 @@ export class PeriodicReportReviewComponent implements OnInit {
       next: () => {
         this.submitting = false;
         this.notification.show(
-          this.translate.instant(approved
+          this.translate.instant(returned ? 'periodicReports.review.returnedSuccessfully' : approved
             ? 'periodicReports.review.approvedSuccessfully'
             : 'periodicReports.review.rejectedSuccessfully'),
           'success'

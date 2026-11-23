@@ -18,6 +18,7 @@ export interface NotificationsLog {
   lastSentOn?: string | null;
   createdOn: string;
   createdBy?: string | null;
+  isRead?: boolean;
   /** Server-resolved hub audience — populated on create/resend responses only. */
   deliveredToUserIds?: string[];
 }

@@ -7,10 +7,18 @@ using Microsoft.AspNetCore.Mvc;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 namespace IIROSA.Api.Controllers
 {
+    public class UpdateMyProfileDto
+    {
+        public string? FullName { get; set; }
+        public string? Email { get; set; }
+        public string? PhoneNumber { get; set; }
+    }
+
     /// <summary>
     /// User Management API Controller
     /// Implements UC-1.2 to UC-1.6: User CRUD operations
@@ -36,6 +44,42 @@ namespace IIROSA.Api.Controllers
             _roleAppService = roleAppService;
             _charityRepository = charityRepository;
             _logger = logger;
+        }
+
+        [HttpGet("me/profile")]
+        public async Task<ActionResult<UserDetailDto>> GetMyProfile()
+        {
+            var idValue = User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? User.FindFirstValue("sub")
+                ?? User.FindFirstValue("userId");
+            if (!Guid.TryParse(idValue, out var userId)) return Unauthorized();
+            var user = await _userAppService.GetUserDetailAsync(userId);
+            if (user == null) return NotFound();
+            await EnrichUserWithCharityNameAsync(user);
+            return Ok(user);
+        }
+
+        /// <summary>Update the signed-in user's own contact and name details.</summary>
+        [HttpPut("me/profile")]
+        public async Task<ActionResult<UserDetailDto>> UpdateMyProfile([FromBody] UpdateMyProfileDto model)
+        {
+            var idValue = User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? User.FindFirstValue("sub")
+                ?? User.FindFirstValue("userId");
+            if (!Guid.TryParse(idValue, out var userId)) return Unauthorized();
+
+            var result = await _userAppService.UpdateUserDetailAsync(userId, new UpdateUserDto
+            {
+                FullName = model.FullName,
+                Email = model.Email,
+                PhoneNumber = model.PhoneNumber
+            });
+            if (result == Guid.Empty) return BadRequest(new { message = "Failed to update profile" });
+
+            var updated = await _userAppService.GetUserDetailAsync(userId);
+            if (updated == null) return NotFound();
+            await EnrichUserWithCharityNameAsync(updated);
+            return Ok(updated);
         }
 
         private async Task EnrichUserWithCharityNameAsync(UserDetailDto user)

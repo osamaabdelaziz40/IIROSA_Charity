@@ -9,6 +9,9 @@ namespace IIROSA.Domain.Interfaces;
 /// </summary>
 public interface INotificationsLogRepository : IRepository<NotificationsLog>
 {
+    Task<List<Guid>> GetReadNotificationIdsAsync(Guid userId, IEnumerable<Guid> notificationIds);
+    Task MarkNotificationsReadAsync(Guid userId, IEnumerable<Guid> notificationIds);
+    Task MarkAllNotificationsReadAsync(Guid userId, Guid? charityId);
     /// <summary>
     /// Paged read with an optional filter and ordering — both list reads (the
     /// admin register and the recipient's my-notifications) share it.

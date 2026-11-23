@@ -8,3 +8,34 @@
 .badge {
   white-space: nowrap;
 }
+
+.recipient-notification {
+  border: 0;
+  border-radius: 0.35rem;
+}
+
+.notification-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--primary, #2c7be5);
+  background: rgba(44, 123, 229, 0.1);
+}
+
+.notification-message {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.notification-select {
+  align-self: center;
+  padding-top: 0.35rem;
+}
+
+.notification-read {
+  opacity: 0.72;
+}

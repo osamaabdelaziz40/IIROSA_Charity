@@ -114,7 +114,42 @@
       </div>
     </div>
 
-    <div *ngIf="!loading" class="table-responsive">
+    <div *ngIf="!loading && recipientOnly" class="recipient-notification-list">
+      <div class="d-flex flex-wrap justify-content-end mb-3 notification-actions">
+        <button class="btn btn-outline-primary mr-2 mb-2" type="button" [disabled]="!selectedUnreadIds.length || markingRead" (click)="markSelectedRead()">
+          <i class="fe fe-check-square mr-1"></i>{{ 'notifications.markSelectedRead' | translate }}
+        </button>
+        <button class="btn btn-primary mb-2" type="button" [disabled]="markingRead || totalCount === 0" (click)="markAllRead()">
+          <i class="fe fe-check mr-1"></i>{{ 'notifications.markAllRead' | translate }}
+        </button>
+      </div>
+      <article class="card shadow-sm mb-3 recipient-notification" [class.notification-read]="item.isRead" *ngFor="let item of notifications; trackBy: trackNotification">
+        <div class="card-body">
+          <div class="d-flex align-items-start">
+            <label class="notification-select mr-3 mb-0" [attr.aria-label]="'notifications.selectNotification' | translate">
+              <input type="checkbox" [checked]="selectedNotificationIds.has(item.id)" [disabled]="item.isRead" (change)="toggleNotificationSelection(item.id, $any($event.target).checked)" />
+            </label>
+            <span class="notification-icon mr-3"><i class="fe fe-bell fe-20"></i></span>
+            <div class="flex-grow-1">
+              <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+                <h5 class="mb-1">{{ item.title }} <span *ngIf="!item.isRead" class="badge badge-primary ml-1">{{ 'notifications.unread' | translate }}</span></h5>
+                <small class="badge badge-pill badge-light text-muted">{{ (item.lastSentOn || item.createdOn) | date:'medium' }}</small>
+              </div>
+              <p class="text-muted mb-0 notification-message">{{ item.message }}</p>
+            </div>
+            <button *ngIf="!item.isRead" class="btn btn-sm btn-outline-primary ml-3" type="button" [disabled]="markingRead" (click)="markNotificationRead(item)">
+              {{ 'notifications.markRead' | translate }}
+            </button>
+          </div>
+        </div>
+      </article>
+      <div *ngIf="notifications.length === 0" class="card shadow-sm text-center py-5">
+        <i class="fe fe-inbox fe-32 text-muted mb-2"></i>
+        <p class="text-muted mb-0">{{ 'notifications.noNotifications' | translate }}</p>
+      </div>
+    </div>
+
+    <div *ngIf="!loading && !recipientOnly" class="table-responsive">
       <table class="table table-hover table-striped">
         <thead>
           <tr>
