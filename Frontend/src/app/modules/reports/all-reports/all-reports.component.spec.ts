@@ -37,13 +37,13 @@ describe('AllReportsComponent', () => {
   it('shows every card when the caller holds both report permissions', () => {
     authService.hasPermission.and.returnValue(true);
     fixture.detectChanges();
-    expect(component.cards.length).toBe(26);
+    expect(component.cards.length).toBe(27);
   });
 
   it('hides the Families.FollowUp card when the caller lacks that permission', () => {
     authService.hasPermission.and.callFake(permission => permission !== 'Families.FollowUp');
     fixture.detectChanges();
-    expect(component.cards.length).toBe(25);
+    expect(component.cards.length).toBe(26);
     expect(component.cards.some(card => card.route === '/reports/family-orphans')).toBeFalse();
   });
 

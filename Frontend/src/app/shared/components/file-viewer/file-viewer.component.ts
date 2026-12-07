@@ -7,6 +7,7 @@ export interface FileViewerOptions {
   width?: string;
   height?: string;
   class?: string;
+  imageClass?: string;
   showDownload?: boolean;
   lazy?: boolean;
 }

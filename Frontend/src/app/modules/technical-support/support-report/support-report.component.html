@@ -103,7 +103,7 @@
               {{ 'technicalSupport.reports.title' | translate }}
             </h4>
             <small class="text-muted">
-              {{ report.startDate | date:'mediumDate' }} - {{ report.endDate | date:'mediumDate' }}
+              {{ report.startDate | date:'dd/MM/yyyy' }} - {{ report.endDate | date:'dd/MM/yyyy' }}
             </small>
           </div>
           <div class="col-auto">
@@ -306,6 +306,7 @@
             <table class="table table-sm table-hover">
               <thead>
                 <tr>
+                  <th>{{ 'technicalSupport.ticketNumber' | translate }}</th>
                   <th>{{ 'technicalSupport.ticketTitle' | translate }}</th>
                   <th>{{ 'technicalSupport.category' | translate }}</th>
                   <th>{{ 'technicalSupport.priority' | translate }}</th>
@@ -316,12 +317,13 @@
               </thead>
               <tbody>
                 <tr *ngFor="let ticket of report.tickets; trackBy: trackByTicketId">
+                  <td>{{ ticket.ticketNumber }}</td>
                   <td>{{ ticket.title }}</td>
                   <td>{{ ticket.categoryName }}</td>
                   <td>{{ ticket.priorityName }}</td>
                   <td>{{ ticket.statusName }}</td>
                   <td>{{ ticket.createdByUserName }}</td>
-                  <td>{{ ticket.createdOn | date:'mediumDate' }}</td>
+                  <td>{{ ticket.createdOn | date:'dd/MM/yyyy' }}</td>
                 </tr>
               </tbody>
             </table>

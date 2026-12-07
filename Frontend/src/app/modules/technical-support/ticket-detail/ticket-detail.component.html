@@ -1,11 +1,11 @@
-<div class="page-header">
+<div class="page-header support-page-header">
   <div class="row align-items-center">
     <div class="col">
       <h3 class="page-title">
         <i class="fe fe-life-buoy mr-2"></i>
         {{ 'technicalSupport.ticketDetails' | translate }}
         <span class="badge badge-primary ml-2" *ngIf="ticket">
-          #{{ shortId(ticket.id) }}
+          #{{ ticket.ticketNumber }}
         </span>
       </h3>
       <app-breadcrumb [items]="breadcrumbs"></app-breadcrumb>
@@ -25,11 +25,11 @@
 </div>
 
 <!-- Ticket Content -->
-<div class="row" *ngIf="!loading && ticket && canViewTicket()">
+<div class="row support-layout" *ngIf="!loading && ticket && canViewTicket()">
   <!-- Main Ticket Details -->
-  <div class="col-lg-8">
+  <div [ngClass]="canPerformActions() ? 'col-lg-8' : 'col-lg-12'">
     <!-- Ticket Summary (title + badges + core metadata) -->
-    <div class="card mb-4">
+    <div class="card mb-4 ticket-overview">
       <div class="card-header">
         <div class="row align-items-center">
           <div class="col">
@@ -53,8 +53,8 @@
         <div class="row">
           <div class="col-md-6">
             <dl class="row">
-              <dt class="col-sm-4">{{ 'technicalSupport.ticketId' | translate }}</dt>
-              <dd class="col-sm-8">{{ ticket.id }}</dd>
+              <dt class="col-sm-4">{{ 'technicalSupport.ticketNumber' | translate }}</dt>
+              <dd class="col-sm-8">{{ ticket.ticketNumber }}</dd>
 
               <dt class="col-sm-4">{{ 'technicalSupport.category' | translate }}</dt>
               <dd class="col-sm-8">
@@ -80,10 +80,10 @@
               </dd>
 
               <dt class="col-sm-4">{{ 'technicalSupport.createdDate' | translate }}</dt>
-              <dd class="col-sm-8">{{ ticket.createdOn | date:'medium' }}</dd>
+              <dd class="col-sm-8">{{ ticket.createdOn | date:'dd/MM/yyyy HH:mm' }}</dd>
 
               <dt class="col-sm-4">{{ 'technicalSupport.lastUpdated' | translate }}</dt>
-              <dd class="col-sm-8">{{ ticket.updatedOn | date:'medium' }}</dd>
+              <dd class="col-sm-8">{{ ticket.updatedOn | date:'dd/MM/yyyy HH:mm' }}</dd>
             </dl>
           </div>
         </div>
@@ -179,7 +179,7 @@
       <div class="card-body">
         <p class="mb-2">{{ ticket.resolutionDescription }}</p>
         <div *ngIf="ticket.resolvedOn" class="small text-muted">
-          <em>{{ 'technicalSupport.resolutionDate' | translate }}: {{ ticket.resolvedOn | date:'medium' }}</em>
+          <em>{{ 'technicalSupport.resolutionDate' | translate }}: {{ ticket.resolvedOn | date:'dd/MM/yyyy HH:mm' }}</em>
         </div>
       </div>
     </div>
@@ -282,20 +282,20 @@
                 <div class="response-header mb-2">
                   <div class="d-flex justify-content-between align-items-start">
                     <div>
-                      <strong>{{ response.responderName || ('technicalSupport.unknownUser' | translate) }}</strong>
+                      <strong>{{ getResponderLabel(response) }}</strong>
                       <span class="badge badge-warning ml-2" *ngIf="response.isInternalNote">
                         <i class="fe fe-lock"></i>
                         {{ 'technicalSupport.internalNote' | translate }}
                       </span>
                     </div>
                     <small class="text-muted">
-                      {{ response.createdOn | date:'medium' }}
+                      {{ response.createdOn | date:'dd/MM/yyyy HH:mm' }}
                     </small>
                   </div>
                 </div>
 
                 <div class="response-content mb-2">
-                  <p class="text-pre-wrap mb-0">{{ response.responseText }}</p>
+                  <p class="text-pre-wrap mb-0">{{ formatResponseText(response) }}</p>
                 </div>
 
                 <div class="response-attachment" *ngIf="response.attachmentFileName">
@@ -307,6 +307,15 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <div class="card mb-4" *ngIf="isOwner && ticket.statusId === closedStatusId">
+    <div class="card-body">
+      <p>{{ 'technicalSupport.messages.closedTicketReopenHint' | translate }}</p>
+      <button class="btn btn-primary" (click)="reopenTicket()">
+        {{ 'technicalSupport.reopenTicket' | translate }}
+      </button>
     </div>
   </div>
 
@@ -338,113 +347,21 @@
         </h4>
       </div>
       <div class="card-body">
-        <div *ngIf="!updatingStatus">
-          <p class="text-muted">
-            {{ 'technicalSupport.status' | translate }}:
-            <span class="badge text-white" [style.background]="ticket.statusColor || '#6c757d'">
-              {{ ticket.statusName }}
-            </span>
-          </p>
-          <button class="btn btn-outline-primary btn-sm btn-block"
-                  (click)="toggleStatusUpdate()">
-            <i class="fe fe-edit mr-1"></i>
-            {{ 'technicalSupport.updateStatus' | translate }}
-          </button>
-        </div>
-        <div *ngIf="updatingStatus">
-          <select class="form-control mb-2"
-                  [(ngModel)]="selectedStatusId">
-            <option *ngFor="let sta of statuses; trackBy: trackByLookupId" [ngValue]="sta.id">
-              {{ sta.name }}
-            </option>
-          </select>
-          <div class="btn-group">
-            <button class="btn btn-primary btn-sm"
-                    (click)="updateTicketStatus()"
-                    [disabled]="selectedStatusId === null">
-              {{ 'common.save' | translate }}
-            </button>
-            <button class="btn btn-secondary btn-sm"
-                    (click)="toggleStatusUpdate()">
-              {{ 'common.cancel' | translate }}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Mark as Solved -->
-    <div class="card mb-4" *ngIf="!ticket.isSolved && ticket.statusId !== closedStatusId">
-      <div class="card-header">
-        <h4 class="card-title mb-0">
-          <i class="fe fe-check-circle mr-2"></i>
-          {{ 'technicalSupport.markAsSolved' | translate }}
-        </h4>
-      </div>
-      <div class="card-body">
-        <div *ngIf="!showSolveForm">
-          <button class="btn btn-success btn-sm btn-block"
-                  (click)="toggleSolveForm()">
-            <i class="fe fe-check-circle mr-1"></i>
-            {{ 'technicalSupport.markAsSolved' | translate }}
-          </button>
-        </div>
-        <div *ngIf="showSolveForm">
-          <form [formGroup]="solveForm" (ngSubmit)="markAsSolved()">
-            <div class="form-group">
-              <label>
-                {{ 'technicalSupport.resolutionDescription' | translate }}
-                <span class="text-danger">*</span>
-              </label>
-              <textarea
-                class="form-control"
-                [class.is-invalid]="isSolveFieldInvalid('resolutionDescription')"
-                formControlName="resolutionDescription"
-                rows="3"
-                [placeholder]="'technicalSupport.placeholders.resolution' | translate"></textarea>
-              <div class="invalid-feedback" *ngIf="isSolveFieldInvalid('resolutionDescription')">
-                {{ getSolveErrorMessage('resolutionDescription') }}
-              </div>
-            </div>
-            <div class="form-group">
-              <label>{{ 'technicalSupport.solutionSteps' | translate }}</label>
-              <textarea
-                class="form-control"
-                formControlName="solutionSteps"
-                rows="3"
-                [placeholder]="'technicalSupport.placeholders.solutionSteps' | translate"></textarea>
-            </div>
-            <div class="btn-group">
-              <button type="submit"
-                      class="btn btn-success btn-sm"
-                      [disabled]="submitting || solveForm.invalid">
-                <i class="fe fe-check mr-1"></i>
-                {{ 'technicalSupport.markAsSolved' | translate }}
-              </button>
-              <button type="button"
-                      class="btn btn-secondary btn-sm"
-                      (click)="toggleSolveForm()">
-                {{ 'common.cancel' | translate }}
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
-
-    <!-- Close Ticket -->
-    <div class="card mb-4" *ngIf="ticket.statusId !== closedStatusId">
-      <div class="card-header">
-        <h4 class="card-title mb-0">
-          <i class="fe fe-x-circle mr-2"></i>
-          {{ 'technicalSupport.closeTicket' | translate }}
-        </h4>
-      </div>
-      <div class="card-body">
-        <button class="btn btn-danger btn-sm btn-block"
-                (click)="closeTicket()">
-          <i class="fe fe-x-circle mr-1"></i>
-          {{ 'technicalSupport.closeTicket' | translate }}
+        <p class="text-muted">
+          {{ 'technicalSupport.status' | translate }}:
+          <span class="badge text-white" [style.background]="ticket.statusColor || '#6c757d'">
+            {{ ticket.statusName }}
+          </span>
+        </p>
+        <select class="form-control mb-2" [(ngModel)]="selectedStatusId"
+                [attr.aria-label]="'technicalSupport.updateStatus' | translate">
+          <option *ngFor="let sta of statuses; trackBy: trackByLookupId" [ngValue]="sta.id">
+            {{ sta.name }}
+          </option>
+        </select>
+        <button class="btn btn-primary btn-sm" (click)="updateTicketStatus()"
+                [disabled]="selectedStatusId === null || selectedStatusId === ticket.statusId">
+          {{ 'common.save' | translate }}
         </button>
       </div>
     </div>
@@ -487,3 +404,39 @@
     </div>
   </div>
 </div>
+
+<ng-container *ngIf="showReopenModal">
+  <div class="modal-backdrop fade show"></div>
+  <div class="modal d-block" tabindex="-1" role="dialog" aria-modal="true"
+       [attr.aria-label]="'technicalSupport.reopenTicket' | translate">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">{{ 'technicalSupport.reopenTicket' | translate }}</h5>
+          <button type="button" class="close" (click)="closeReopenModal()" [disabled]="reopeningTicket" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p>{{ 'technicalSupport.messages.reopenReasonPrompt' | translate }}</p>
+          <textarea class="form-control" rows="4" maxlength="1000" [(ngModel)]="reopenReason"
+                    name="reopenReason" [class.is-invalid]="reopenReasonSubmitted && reopenReason.trim().length < 3"
+                    [placeholder]="'technicalSupport.messages.reopenReasonPrompt' | translate"
+                    [disabled]="reopeningTicket" autofocus></textarea>
+          <div class="invalid-feedback" *ngIf="reopenReasonSubmitted && reopenReason.trim().length < 3">
+            {{ 'technicalSupport.messages.reopenReasonRequired' | translate }}
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" (click)="closeReopenModal()" [disabled]="reopeningTicket">
+            {{ 'common.cancel' | translate }}
+          </button>
+          <button type="button" class="btn btn-primary" (click)="submitReopenTicket()" [disabled]="reopeningTicket">
+            <span class="spinner-border spinner-border-sm mr-1" *ngIf="reopeningTicket"></span>
+            {{ 'technicalSupport.reopenTicket' | translate }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-container>

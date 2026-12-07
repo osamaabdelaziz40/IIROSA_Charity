@@ -3,9 +3,15 @@ using Microsoft.AspNetCore.Authorization;
 using System.ComponentModel.DataAnnotations;
 using IIROSA.Application.Interfaces;
 using IIROSA.Application.DTOs.Charity;
+using IIROSA.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 namespace IIROSA.Api.Controllers;
+
+public sealed class ResetCharityPasswordDto
+{
+    public string? NewPassword { get; set; }
+}
 
 /// <summary>
 /// Charities Controller
@@ -24,17 +30,20 @@ public class CharitiesController : ControllerBase
     private readonly ICharityService _charityService;
     private readonly ICurrentUserService _currentUser;
     private readonly IAuditService _auditService;
+    private readonly NotificationDispatcher _notificationDispatcher;
     private readonly ILogger<CharitiesController> _logger;
 
     public CharitiesController(
         ICharityService charityService,
         ICurrentUserService currentUser,
         IAuditService auditService,
+        NotificationDispatcher notificationDispatcher,
         ILogger<CharitiesController> logger)
     {
         _charityService = charityService;
         _currentUser = currentUser;
         _auditService = auditService;
+        _notificationDispatcher = notificationDispatcher;
         _logger = logger;
     }
 
@@ -46,7 +55,7 @@ public class CharitiesController : ControllerBase
     [HttpGet]
     // A charity user may call this; CharityService scopes the result to their own record, so the
     // list is the same screen for both audiences and the scoping decision stays server-side.
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(IEnumerable<CharityListDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<(IEnumerable<CharityListDto> Items, int TotalCount)>> GetCharities(
         [FromQuery] CharityFilterDto filter)
@@ -71,7 +80,7 @@ public class CharitiesController : ControllerBase
     // Literal segment beats the {id} route, but it stays above it by convention so the
     // pairing is visible where GetCharity is read.
     [HttpGet("statistics")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(CharityStatisticsDto), StatusCodes.Status200OK)]
     public async Task<ActionResult<CharityStatisticsDto>> GetStatistics()
     {
@@ -91,7 +100,7 @@ public class CharitiesController : ControllerBase
     /// Get charity by ID
     /// </summary>
     [HttpGet("{id}")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(CharityDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CharityDto>> GetCharity(Guid id)
@@ -127,7 +136,7 @@ public class CharitiesController : ControllerBase
     /// Same access rule as GetCharity — the tenancy claim decides, head office may read any.
     /// </summary>
     [HttpGet("{id}/audit-logs")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(CharityAuditLogsDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> GetCharityAuditLogs(
@@ -162,7 +171,7 @@ public class CharitiesController : ControllerBase
     /// Get charity profile (UC-3.11)
     /// </summary>
     [HttpGet("{id}/profile")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(CharityProfileDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CharityProfileDto>> GetCharityProfile(Guid id)
@@ -196,7 +205,7 @@ public class CharitiesController : ControllerBase
     /// Get my profile (for Charity users)
     /// </summary>
     [HttpGet("my-profile")]
-    [Authorize(Roles = "Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "Charity")]
     [ProducesResponseType(typeof(CharityDto), StatusCodes.Status200OK)]
     public async Task<ActionResult<CharityDto>> GetMyProfile()
     {
@@ -244,7 +253,7 @@ public class CharitiesController : ControllerBase
     /// to enumerate the register by probing names.
     /// </remarks>
     [HttpGet("check-name")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(typeof(CharityNameAvailabilityDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<CharityNameAvailabilityDto>> CheckNameAvailability(
@@ -291,7 +300,7 @@ public class CharitiesController : ControllerBase
     /// Create new charity (UC-3.1)
     /// </summary>
     [HttpPost]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(typeof(CharityDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<CharityDto>> CreateCharity([FromBody] CreateCharityDto dto)
@@ -304,6 +313,13 @@ public class CharitiesController : ControllerBase
             }
 
             var charity = await _charityService.CreateCharityAsync(dto);
+            if (!string.IsNullOrWhiteSpace(charity.UserId) && Guid.TryParse(charity.UserId, out var charityUserId))
+            {
+                await _notificationDispatcher.RecordAndSendToUsersAsync(
+                    "Welcome to IIROSA",
+                    $"Welcome to IIROSA, {charity.Name}. Your charity account is ready. You can now sign in to the system.",
+                    new[] { charityUserId });
+            }
             return CreatedAtAction(nameof(GetCharity), new { id = charity.Id }, charity);
         }
         // Must precede the catch-all: ValidationException derives from Exception, so without this
@@ -336,7 +352,7 @@ public class CharitiesController : ControllerBase
     /// Update charity (UC-3.2)
     /// </summary>
     [HttpPut("{id}")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(typeof(CharityDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -389,7 +405,7 @@ public class CharitiesController : ControllerBase
     /// Delete charity
     /// </summary>
     [HttpDelete("{id}")]
-    [Authorize(Roles = "SuperAdmin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> DeleteCharity(Guid id)
@@ -418,7 +434,7 @@ public class CharitiesController : ControllerBase
     /// Activate charity (UC-3.3)
     /// </summary>
     [HttpPost("{id}/activate")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> ActivateCharity(Guid id)
@@ -443,7 +459,7 @@ public class CharitiesController : ControllerBase
     /// Deactivate charity (UC-3.4)
     /// </summary>
     [HttpPost("{id}/deactivate")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> DeactivateCharity(Guid id)
@@ -472,14 +488,25 @@ public class CharitiesController : ControllerBase
     /// Reset charity password (UC-3.5)
     /// </summary>
     [HttpPost("{id}/reset-password")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(typeof(CharityPasswordResetResultDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<CharityPasswordResetResultDto>> ResetPassword(Guid id)
+    public async Task<ActionResult<CharityPasswordResetResultDto>> ResetPassword(Guid id, [FromBody] ResetCharityPasswordDto model)
     {
         try
         {
-            var result = await _charityService.ResetPasswordAsync(id);
+            var charity = await _charityService.GetByIdAsync(id);
+            var result = await _charityService.ResetPasswordAsync(id, model.NewPassword);
+
+            if (Guid.TryParse(charity?.UserId, out var charityUserId))
+            {
+                var changedBy = await _notificationDispatcher.GetUserDisplayNameAsync(
+                    User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value);
+                await _notificationDispatcher.RecordAndSendToUsersAsync(
+                    "Your password was changed",
+                    $"{changedBy} changed your password. Please sign in with your new credentials.",
+                    new[] { charityUserId });
+            }
 
             // The new password travels back once, for the operator to read off the popup and hand to
             // the charity. There is no second chance to display it.
@@ -513,7 +540,7 @@ public class CharitiesController : ControllerBase
     /// Enable/Disable add rights (UC-3.6)
     /// </summary>
     [HttpPut("{id}/add-rights")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> SetAddRights(Guid id, [FromBody] bool isEnabled)
@@ -538,7 +565,7 @@ public class CharitiesController : ControllerBase
     /// Enable/Disable update rights (UC-3.7)
     /// </summary>
     [HttpPut("{id}/update-rights")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> SetUpdateRights(Guid id, [FromBody] bool isEnabled)
@@ -567,7 +594,7 @@ public class CharitiesController : ControllerBase
     /// Lock charity (UC-3.8)
     /// </summary>
     [HttpPost("{id}/lock")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> LockCharity(Guid id)
@@ -592,7 +619,7 @@ public class CharitiesController : ControllerBase
     /// Unlock charity
     /// </summary>
     [HttpPost("{id}/unlock")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> UnlockCharity(Guid id)
@@ -621,7 +648,7 @@ public class CharitiesController : ControllerBase
     /// Set bank account details (UC-3.9)
     /// </summary>
     [HttpPut("{id}/bank-details")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> SetBankDetails(Guid id, [FromBody] CharityBankDetailsDto dto)
@@ -659,7 +686,7 @@ public class CharitiesController : ControllerBase
     /// Assign charity to center (UC-3.12)
     /// </summary>
     [HttpPut("{id}/location")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> SetLocation(Guid id, [FromBody] CharityLocationDto dto)
@@ -693,7 +720,7 @@ public class CharitiesController : ControllerBase
     /// Update management contacts (UC-3.13)
     /// </summary>
     [HttpPut("{id}/management-contacts")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> UpdateManagementContacts(Guid id, [FromBody] CharityManagementContactsDto dto)
@@ -735,7 +762,7 @@ public class CharitiesController : ControllerBase
     /// Set map location (UC-3.14)
     /// </summary>
     [HttpPut("{id}/map-location")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> SetMapLocation(Guid id, [FromBody] string mapLocation)

@@ -90,6 +90,10 @@ public class ApplicationDbContext : BaseDbContext<ApplicationDbContext>, IAppDbC
         // Auto-discover and apply all entity configurations from IIROSA.Domain assembly
         builder.ApplyConfigurationsFromAssembly(typeof(FullAuditedEntity).Assembly);
 
+        builder.Entity<IIROSA.Domain.Entities.TechnicalSupport.SupportTicket>()
+            .Property(ticket => ticket.TicketNumber)
+            .UseIdentityColumn();
+
         // ApplicationUser reaches this model only through navigations (Mission.AssignedUser).
         // By convention it mapped to dbo.ApplicationUser — an empty duplicate of the users table
         // that drifted behind the entity (no CharityId/CountryId columns), so every assignee join

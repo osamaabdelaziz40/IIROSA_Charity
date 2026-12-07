@@ -9,6 +9,9 @@ import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components'
 import { FileViewerComponent } from '../../../shared/components/file-viewer';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { CharityAuditLogComponent } from '../charity-audit-log/charity-audit-log.component';
+import { User } from '../../../core/models/user.model';
+import { UserManagementService } from '../../user-management/services/user-management.service';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-charity-detail',
@@ -22,6 +25,9 @@ export class CharityDetailComponent implements OnInit {
   loading = false;
   isMyProfile = false;
   canEdit = false;
+  charityUsers: User[] = [];
+  charityUsersCount = 0;
+  usersLoading = false;
 
   // User roles
   userRole: string | null = null;
@@ -37,7 +43,8 @@ export class CharityDetailComponent implements OnInit {
     private route: ActivatedRoute,
     private charityService: CharityService,
     private notification: NotificationService,
-    private translate: TranslateService
+    private translate: TranslateService,
+    private userManagementService: UserManagementService
   ) {}
 
   private getTranslation(key: string, params?: any): string {
@@ -69,11 +76,29 @@ export class CharityDetailComponent implements OnInit {
       next: (charity: CharityDto) => {
         this.charity = charity;
         this.loading = false;
+        this.loadCharityUsers(charity.id);
       },
       error: (error: any) => {
         console.error('Error loading profile:', error);
         this.notification.error(this.getTranslation('charities.loadProfileFailed'));
         this.loading = false;
+      }
+    });
+  }
+
+  private loadCharityUsers(charityId: string): void {
+    this.usersLoading = true;
+    this.userManagementService.getUsers({ charityId, page: 1, pageSize: 100 }).subscribe({
+      next: result => {
+        this.charityUsers = result.items ?? [];
+        this.charityUsersCount = result.totalCount ?? this.charityUsers.length;
+        this.usersLoading = false;
+      },
+      error: error => {
+        console.error('Error loading charity users:', error);
+        this.charityUsers = [];
+        this.charityUsersCount = 0;
+        this.usersLoading = false;
       }
     });
   }
@@ -84,6 +109,7 @@ export class CharityDetailComponent implements OnInit {
       next: (charity: CharityDto) => {
         this.charity = charity;
         this.loading = false;
+        this.loadCharityUsers(charity.id);
       },
       error: (error: any) => {
         console.error('Error loading charity:', error);
@@ -193,15 +219,21 @@ export class CharityDetailComponent implements OnInit {
       return;
     }
 
-    const confirmed = await this.notification.confirm(
-      this.getTranslation('charities.confirmResetPassword', { name: this.charity.name })
-    );
+    const passwordPrompt = await Swal.fire({
+      title: this.getTranslation('charities.resetPassword'),
+      text: this.getTranslation('charities.enterNewPassword', { name: this.charity.name }),
+      input: 'password',
+      inputAttributes: { autocomplete: 'new-password', autocapitalize: 'off' },
+      inputPlaceholder: this.getTranslation('charities.newPassword'),
+      inputValidator: value => !value?.trim() ? this.getTranslation('charities.passwordRequired') : undefined,
+      showCancelButton: true,
+      confirmButtonText: this.getTranslation('charities.resetPassword'),
+      cancelButtonText: this.getTranslation('common.cancel'),
+      reverseButtons: document.documentElement.dir === 'rtl'
+    });
+    if (!passwordPrompt.isConfirmed || !passwordPrompt.value) return;
 
-    if (!confirmed) {
-      return;
-    }
-
-    this.charityService.resetPassword(this.charity.id).subscribe({
+    this.charityService.resetPassword(this.charity.id, passwordPrompt.value).subscribe({
       next: (result: CharityPasswordResetResult) => {
         this.notification.showGeneratedPassword({
           title: this.getTranslation('charities.resetPasswordSuccess'),
@@ -220,7 +252,8 @@ export class CharityDetailComponent implements OnInit {
       error: (error: any) => {
         console.error('Error resetting password:', error);
         const failed = this.getTranslation('charities.resetPasswordFailed');
-        this.notification.error(error?.message ? `${failed}: ${error.message}` : failed);
+        const message = error?.error?.message || error?.message;
+        this.notification.error(message ? `${failed}: ${message}` : failed);
       }
     });
   }

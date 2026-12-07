@@ -1,22 +1,6 @@
-<div class="page-header">
-  <div class="row align-items-center">
-    <div class="col-6">
-      <h3 class="page-title">{{ 'lookupManagement.housingBuildings.title' | translate }}</h3>
-      <nav aria-label="breadcrumb" class="mt-2">
-        <ol class="breadcrumb">
-          <li class="breadcrumb-item"><a routerLink="/lookup-management">{{ 'lookupManagement.title' | translate }}</a></li>
-          <li class="breadcrumb-item active" aria-current="page">{{ 'lookupManagement.housingBuildings.title' | translate }}</li>
-        </ol>
-      </nav>
-    </div>
-    <div class="col-6 text-end">
-      <button class="btn btn-primary" (click)="openCreateModal()">
-        <i class="fe fe-plus"></i>
-        {{ 'lookupManagement.addHousingBuilding' | translate }}
-      </button>
-    </div>
-  </div>
-</div>
+<app-breadcrumb [items]="breadcrumbs"></app-breadcrumb>
+
+<app-page-header [title]="'lookupManagement.housingBuildings.title'" [actions]="pageActions"></app-page-header>
 
 <div class="container-fluid">
   <div class="row">
@@ -52,10 +36,6 @@
                   <button class="btn btn-outline-secondary ml-2" (click)="clearFilters()">
                     <i class="fe fe-x mr-1"></i>
                     {{ 'common.clear' | translate }}
-                  </button>
-                  <button class="btn btn-outline-success ml-2" (click)="exportBuildings()" [disabled]="loading">
-                    <i class="fe fe-download mr-1"></i>
-                    {{ 'common.export' | translate }}
                   </button>
                 </div>
               </div>

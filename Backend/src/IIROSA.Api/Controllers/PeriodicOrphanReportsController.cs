@@ -36,7 +36,7 @@ public class PeriodicOrphanReportsController : ApiController
     /// Create new periodic orphan report - UC-ORR-03
     /// </summary>
     [HttpPost]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(PeriodicOrphanReportDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<PeriodicOrphanReportDto>> CreateReport([FromBody] CreatePeriodicOrphanReportDto dto)
@@ -77,7 +77,7 @@ public class PeriodicOrphanReportsController : ApiController
     /// Get report by ID - UC-ORR-04 (view a periodic report)
     /// </summary>
     [HttpGet("{id}")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,Employee,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,Employee,Charity")]
     [ProducesResponseType(typeof(PeriodicOrphanReportDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<PeriodicOrphanReportDto>> GetReport(Guid id)
@@ -101,7 +101,7 @@ public class PeriodicOrphanReportsController : ApiController
     /// Update periodic orphan report - UC-ORR-05
     /// </summary>
     [HttpPut("{id}")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(PeriodicOrphanReportDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -144,7 +144,7 @@ public class PeriodicOrphanReportsController : ApiController
     /// Delete periodic orphan report (soft delete) - UC-ORR-06
     /// </summary>
     [HttpDelete("{id}")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -180,7 +180,7 @@ public class PeriodicOrphanReportsController : ApiController
     /// unknown or outside the caller's scope.
     /// </summary>
     [HttpGet("by-code/{code}")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,Employee,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,Employee,Charity")]
     [ProducesResponseType(typeof(OrphanLookupDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<OrphanLookupDto>> GetOrphanByCode(string code)
@@ -209,7 +209,7 @@ public class PeriodicOrphanReportsController : ApiController
     /// Only Super Admin, Admin, Accountant, and Employee can review
     /// </summary>
     [HttpPost("{id}/review")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,Employee")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,Employee")]
     [ProducesResponseType(typeof(PeriodicOrphanReportDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -262,7 +262,7 @@ public class PeriodicOrphanReportsController : ApiController
     /// Get periodic reports with filtering and pagination - UC-ORR-01 / UC-ORR-09
     /// </summary>
     [HttpGet]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,Employee,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,Employee,Charity")]
     [ProducesResponseType(typeof(PeriodicOrphanReportPagedResult<PeriodicOrphanReportListDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<PeriodicOrphanReportPagedResult<PeriodicOrphanReportListDto>>> GetReports(
         [FromQuery] PeriodicOrphanReportFilterDto filter)
@@ -297,7 +297,7 @@ public class PeriodicOrphanReportsController : ApiController
     /// service from the token (charity pin or country pin).
     /// </summary>
     [HttpGet("statistics")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,Employee,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,Employee,Charity")]
     [ProducesResponseType(typeof(PeriodicOrphanReportStatisticsDto), StatusCodes.Status200OK)]
     public async Task<ActionResult<PeriodicOrphanReportStatisticsDto>> GetStatistics()
     {
@@ -316,7 +316,7 @@ public class PeriodicOrphanReportsController : ApiController
     /// Get accepted reports - UC-ORR-12
     /// </summary>
     [HttpGet("approved")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,Employee,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,Employee,Charity")]
     [ProducesResponseType(typeof(PeriodicOrphanReportPagedResult<PeriodicOrphanReportListDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<PeriodicOrphanReportPagedResult<PeriodicOrphanReportListDto>>> GetApprovedReports(
         [FromQuery] PeriodicOrphanReportFilterDto filter)
@@ -349,7 +349,7 @@ public class PeriodicOrphanReportsController : ApiController
     /// Get refused reports - UC-ORR-13
     /// </summary>
     [HttpGet("rejected")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,Employee,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,Employee,Charity")]
     [ProducesResponseType(typeof(PeriodicOrphanReportPagedResult<PeriodicOrphanReportListDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<PeriodicOrphanReportPagedResult<PeriodicOrphanReportListDto>>> GetRejectedReports(
         [FromQuery] PeriodicOrphanReportFilterDto filter)
@@ -386,7 +386,7 @@ public class PeriodicOrphanReportsController : ApiController
     /// guardian (beneficiaryId = provider id) and lists the family's guardian reports.
     /// </summary>
     [HttpGet("by-orphan/{orphanId}")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,Employee,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,Employee,Charity")]
     [ProducesResponseType(typeof(PeriodicOrphanReportPagedResult<PeriodicOrphanReportListDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -439,7 +439,7 @@ public class PeriodicOrphanReportsController : ApiController
     /// Get orphan report counters - UC-ORR-01
     /// </summary>
     [HttpGet("by-orphan/{orphanId}/summary")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,Employee,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,Employee,Charity")]
     [ProducesResponseType(typeof(PeriodicOrphanReportSummaryDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<PeriodicOrphanReportSummaryDto>> GetOrphanReportSummary(Guid orphanId)
@@ -468,7 +468,7 @@ public class PeriodicOrphanReportsController : ApiController
     /// Export periodic reports to Excel - UC-ORR-11
     /// </summary>
     [HttpPost("export")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,Employee,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,Employee,Charity")]
     [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK)]
     public async Task<IActionResult> ExportToExcel(
         [FromBody] PeriodicOrphanReportFilterDto filter, [FromQuery] bool includeAllFields = false)
@@ -490,7 +490,7 @@ public class PeriodicOrphanReportsController : ApiController
     /// Export orphan's report history to Excel - UC-ORR-01 / UC-ORR-11
     /// </summary>
     [HttpPost("by-orphan/{orphanId}/export")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,Employee,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,Employee,Charity")]
     [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK)]
     public async Task<IActionResult> ExportOrphanHistoryToExcel(Guid orphanId)
     {
@@ -515,7 +515,7 @@ public class PeriodicOrphanReportsController : ApiController
     /// Lock report (prevent modifications)
     /// </summary>
     [HttpPost("{id}/lock")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> LockReport(Guid id)
@@ -540,7 +540,7 @@ public class PeriodicOrphanReportsController : ApiController
     /// Unlock report - Only Super Admin and Admin can unlock
     /// </summary>
     [HttpPost("{id}/unlock")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> UnlockReport(Guid id)
@@ -565,7 +565,7 @@ public class PeriodicOrphanReportsController : ApiController
     /// Activate report
     /// </summary>
     [HttpPost("{id}/activate")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> ActivateReport(Guid id)
@@ -590,7 +590,7 @@ public class PeriodicOrphanReportsController : ApiController
     /// Deactivate report
     /// </summary>
     [HttpPost("{id}/deactivate")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> DeactivateReport(Guid id)
@@ -619,7 +619,7 @@ public class PeriodicOrphanReportsController : ApiController
     /// Check if report can be edited (not locked, not accepted)
     /// </summary>
     [HttpGet("{id}/can-edit")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(object), StatusCodes.Status200OK)]
     public async Task<ActionResult<bool>> CanEditReport(Guid id)
     {
@@ -639,7 +639,7 @@ public class PeriodicOrphanReportsController : ApiController
     /// Check if the current user can review reports - UC-ORR-07 / UC-ORR-08 gate
     /// </summary>
     [HttpGet("can-review")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,Employee,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,Employee,Charity")]
     [ProducesResponseType(typeof(object), StatusCodes.Status200OK)]
     public async Task<ActionResult<bool>> CanReviewReports()
     {

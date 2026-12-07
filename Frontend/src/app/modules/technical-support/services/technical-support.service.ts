@@ -87,6 +87,10 @@ export class TechnicalSupportService {
     });
   }
 
+  reopenTicket(id: string, reason: string): Observable<{ message: string }> {
+    return this.api.post<{ message: string }>(`${this.endpoint}/${id}/reopen`, { reason });
+  }
+
   markTicketAsSolved(
     id: string,
     request: MarkTicketSolvedRequest

@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using IIROSA.Api.Authorization;
 
 namespace IIROSA.Api.Controllers
 {
@@ -35,7 +36,7 @@ namespace IIROSA.Api.Controllers
         /// Get all roles (UC-1.8: Update Role Permissions - View Roles)
         /// </summary>
         [HttpGet]
-        [Authorize(Policy = "AllRoles")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Policy = "AllRoles")]
         public async Task<ActionResult<IEnumerable<RoleListDto>>> GetRoles()
         {
             try
@@ -71,7 +72,7 @@ namespace IIROSA.Api.Controllers
         /// Get role by ID
         /// </summary>
         [HttpGet("{id}")]
-        [Authorize(Policy = "AllRoles")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Policy = "AllRoles")]
         public async Task<ActionResult<RoleDetailDto>> GetRole(Guid id)
         {
             try
@@ -95,7 +96,7 @@ namespace IIROSA.Api.Controllers
         /// Create new role (UC-1.7: Create Role)
         /// </summary>
         [HttpPost]
-        [Authorize(Policy = "CanManageRoles")]
+        [AccessAuthorize(Roles = "SuperAdmin")]
         public async Task<ActionResult<RoleDetailDto>> CreateRole([FromBody] CreateRoleDto model)
         {
             try
@@ -130,7 +131,7 @@ namespace IIROSA.Api.Controllers
         /// Update role (UC-1.8: Update Role Permissions)
         /// </summary>
         [HttpPut("{id}")]
-        [Authorize(Policy = "CanManageRoles")]
+        [AccessAuthorize(Roles = "SuperAdmin")]
         public async Task<ActionResult<RoleDetailDto>> UpdateRole(Guid id, [FromBody] UpdateRoleDto model)
         {
             try
@@ -158,7 +159,7 @@ namespace IIROSA.Api.Controllers
         /// Delete role
         /// </summary>
         [HttpDelete("{id}")]
-        [Authorize(Policy = "CanManageRoles")]
+        [AccessAuthorize(Roles = "SuperAdmin")]
         public async Task<ActionResult> DeleteRole(Guid id)
         {
             try
@@ -191,7 +192,7 @@ namespace IIROSA.Api.Controllers
         /// Get users in role
         /// </summary>
         [HttpGet("{id}/users")]
-        [Authorize(Policy = "ManagementOnly")]
+        [AccessAuthorize(Roles = "SuperAdmin,Admin")]
         public async Task<ActionResult<IEnumerable<UserBasicDto>>> GetUsersInRole(Guid id)
         {
             try
@@ -223,7 +224,7 @@ namespace IIROSA.Api.Controllers
         /// Manage role permissions (placeholder for future permission management)
         /// </summary>
         [HttpPut("{id}/permissions")]
-        [Authorize(Policy = "CanManageRoles")]
+        [AccessAuthorize(Roles = "SuperAdmin")]
         public async Task<ActionResult> UpdateRolePermissions(Guid id, [FromBody] RolePermissionsDto model)
         {
             try

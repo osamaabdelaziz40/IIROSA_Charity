@@ -56,6 +56,12 @@ export class EmployeeListComponent implements OnInit, OnDestroy {
       type: 'primary',
       icon: 'fe-plus',
       click: () => this.createEmployee()
+    },
+    {
+      label: 'common.export',
+      type: 'success',
+      icon: 'fe-download',
+      click: () => this.exportEmployees()
     }
   ];
 

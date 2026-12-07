@@ -59,7 +59,7 @@ public class DashboardController : ControllerBase
     /// plus a message, never an error (AC 4).
     /// </summary>
     [HttpGet("payment-summary")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(typeof(PaymentSummaryDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]

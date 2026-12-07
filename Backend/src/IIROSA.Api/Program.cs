@@ -6,6 +6,7 @@ using Framework.Core.SharedServices.Services;
 using Framework.Identity.Data;
 using IIROSA.Api.Hubs;
 using IIROSA.Api.Middleware;
+using IIROSA.Api.Services;
 using IIROSA.Application;
 using IIROSA.Application.Profiles;
 using IIROSA.Application.Services;
@@ -107,6 +108,7 @@ builder.Services.AddApplicationServices();
 // Resolves the caller's identity, charity and country from the access token so application
 // services can scope their queries server-side.
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<IIROSA.Api.Authorization.IAccessAuthorizationService, IIROSA.Api.Authorization.AccessAuthorizationService>();
 builder.Services.AddScoped<IIROSA.Application.Interfaces.ICurrentUserService, IIROSA.Api.Services.CurrentUserService>();
 // Enforces Charity.IsLocked / IsAddEnabled / IsUpdateEnabled on charity-facing writes (UC-CHR-07/08/09).
 builder.Services.AddScoped<IIROSA.Application.Interfaces.ICharityWriteGuard, IIROSA.Application.Services.CharityWriteGuard>();
@@ -277,6 +279,8 @@ builder.Services.AddSwaggerGen(options =>
 });
 builder.Services.AddHttpClient();
 builder.Services.AddSignalR();
+builder.Services.AddSingleton<UserPresenceTracker>();
+builder.Services.AddScoped<NotificationDispatcher>();
 
 // Add Application services (Token, Settings, Notifications, Attachments)
 

@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { environment } from '../../../environments/environment';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, BehaviorSubject, tap, of, throwError, timer } from 'rxjs';
 import { catchError, map, switchMap, first } from 'rxjs/operators';
@@ -62,6 +63,15 @@ export interface TokenInfo {
  * both look like bugs to the user, so they are kept in step deliberately.
  */
 const PERMISSION_ROLES: Record<string, string[]> = {
+  // Charity users can view the users associated with their own charity. The API scopes
+  // the list and detail endpoints to the caller's CharityId; user management writes remain HQ-only.
+  'users.view': ['SuperAdmin', 'Admin', 'Charity'],
+  'users.create': ['SuperAdmin', 'Admin', 'Charity'],
+  'users.edit': ['SuperAdmin', 'Admin', 'Charity'],
+  'users.activate': ['SuperAdmin', 'Admin', 'Charity'],
+  'users.resetPassword': ['SuperAdmin', 'Admin', 'Charity'],
+  'users.permissions': ['SuperAdmin', 'Admin', 'Charity'],
+  'users.delete': ['SuperAdmin', 'Admin', 'Charity'],
   // GET /api/Charities and GET /api/Charities/{id} admit Charity too; the service scopes the
   // result to the caller's own record.
   'Charities.View': ['SuperAdmin', 'Admin', 'Charity'],
@@ -206,7 +216,7 @@ const PERMISSION_ROLES: Record<string, string[]> = {
   providedIn: 'root'
 })
 export class AuthService {
-  private apiUrl = 'https://localhost:60960/api/auth';
+  private apiUrl = `${environment.apiUrl}/api/auth`;
   private currentUserSubject = new BehaviorSubject<User | null>(null);
   public currentUser$ = this.currentUserSubject.asObservable();
 
@@ -515,6 +525,29 @@ export class AuthService {
   hasPermission(permission: string): boolean {
     if (!this.isAuthenticated()) {
       return false;
+    }
+
+    // Head-office administrators are not constrained by stale or incomplete permission claims.
+    if (this.hasAnyRole(['SuperAdmin', 'Admin'])) return true;
+
+    // The API grants Charity role users read and edit access to users within their own
+    // charity regardless of optional permission claims on the token.
+    if (permission.startsWith('users.') && this.hasAnyRole(['SuperAdmin', 'Admin'])) {
+      return true;
+    }
+    if (permission.startsWith('users.') && this.hasRole('Charity')) {
+      return true;
+    }
+
+    const token = this.getAccessToken();
+    if (token) {
+      try {
+        const payload = this.parseJwt(token);
+        const claims = payload['permission'];
+        const userPermissions = Array.isArray(claims) ? claims : (claims ? [claims] : []);
+        if (userPermissions.includes(permission)) return true;
+        if (permission.startsWith('users.') && userPermissions.length > 0) return false;
+      } catch { /* use the role policy fallback below */ }
     }
 
     const allowedRoles = PERMISSION_ROLES[permission];

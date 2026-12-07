@@ -158,7 +158,9 @@ export class RoleAssignmentDialogComponent implements OnInit {
   }
 
   isSystemRole(role: Role): boolean {
-    return role.isSystemRole;
+    return role.isSystemRole ||
+      ['SuperAdmin', 'Admin', 'Charity', 'Accountant', 'FinancialOfficer']
+        .some(name => name.toLowerCase() === role.name.toLowerCase());
   }
 
   getSystemRoles(): Role[] {

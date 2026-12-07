@@ -266,10 +266,10 @@ export class CharityService {
    * place the value ever appears, so the caller has to display it to the operator straight away
    * (see `NotificationService.showGeneratedPassword`).
    */
-  resetPassword(charityId: string): Observable<CharityPasswordResetResult> {
+  resetPassword(charityId: string, newPassword?: string): Observable<CharityPasswordResetResult> {
     return this.http.post<CharityPasswordResetResult>(
       `${this.apiUrl}/${charityId}/reset-password`,
-      null,
+      { newPassword },
       { headers: this.getHeaders() }
     ).pipe(
       catchError(this.handleError)

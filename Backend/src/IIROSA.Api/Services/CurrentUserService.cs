@@ -18,10 +18,14 @@ public class CurrentUserService : ICurrentUserService
     private static readonly string[] HeadOfficeRoles = { "SuperAdmin", "Admin" };
 
     private readonly IHttpContextAccessor _httpContextAccessor;
+    private readonly IIROSA.Api.Authorization.IAccessAuthorizationService _accessAuthorization;
 
-    public CurrentUserService(IHttpContextAccessor httpContextAccessor)
+    public CurrentUserService(
+        IHttpContextAccessor httpContextAccessor,
+        IIROSA.Api.Authorization.IAccessAuthorizationService accessAuthorization)
     {
         _httpContextAccessor = httpContextAccessor;
+        _accessAuthorization = accessAuthorization;
     }
 
     private ClaimsPrincipal? Principal => _httpContextAccessor.HttpContext?.User;
@@ -51,4 +55,14 @@ public class CurrentUserService : ICurrentUserService
         IsAuthenticated && !CharityId.HasValue && HeadOfficeRoles.Any(IsInRole);
 
     public bool IsInRole(string role) => Principal?.IsInRole(role) ?? false;
+
+    public bool HasPermission(string permission) => Principal?.Claims.Any(claim =>
+        claim.Type == "permission" && string.Equals(claim.Value, permission, StringComparison.OrdinalIgnoreCase)) ?? false;
+
+    public bool HasClaim(string claimType, string? claimValue = null) => Principal?.Claims.Any(claim =>
+        string.Equals(claim.Type, claimType, StringComparison.OrdinalIgnoreCase) &&
+        (string.IsNullOrWhiteSpace(claimValue) || string.Equals(claim.Value, claimValue, StringComparison.OrdinalIgnoreCase))) ?? false;
+
+    public bool IsAuthorized(string? roles = null, string? permissions = null, string? claimType = null, string? claimValue = null) =>
+        Principal != null && _accessAuthorization.IsAuthorized(Principal, roles, permissions, claimType, claimValue);
 }

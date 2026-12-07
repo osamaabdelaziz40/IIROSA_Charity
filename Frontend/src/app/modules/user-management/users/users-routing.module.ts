@@ -4,28 +4,39 @@ import { UserListComponent } from './user-list/user-list.component';
 import { UserDetailComponent } from './user-detail/user-detail.component';
 import { UserFormComponent } from './user-form/user-form.component';
 import { RoleAssignmentDialogComponent } from '../roles/role-assignment-dialog/role-assignment-dialog.component';
+import { PermissionGuard } from '../../../core/guards/permission.guard';
 
 const routes: Routes = [
   {
     path: '',
     component: UserListComponent,
-    pathMatch: 'full'
+    pathMatch: 'full',
+    canActivate: [PermissionGuard],
+    data: { permission: 'users.view' }
   },
   {
     path: 'create',
-    component: UserFormComponent
+    component: UserFormComponent,
+    canActivate: [PermissionGuard],
+    data: { permission: 'users.create' }
   },
   {
     path: ':id',
-    component: UserDetailComponent
+    component: UserDetailComponent,
+    canActivate: [PermissionGuard],
+    data: { permission: 'users.view' }
   },
   {
     path: ':id/edit',
-    component: UserFormComponent
+    component: UserFormComponent,
+    canActivate: [PermissionGuard],
+    data: { permission: 'users.edit' }
   },
   {
     path: ':id/roles',
-    component: RoleAssignmentDialogComponent
+    component: RoleAssignmentDialogComponent,
+    canActivate: [PermissionGuard],
+    data: { permission: 'users.permissions' }
   }
 ];
 

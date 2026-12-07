@@ -26,6 +26,7 @@ public interface INotificationsLogService
     /// audience contains the user directly or through their charity.
     /// </summary>
     Task<NotificationsLogPagedResult> GetForUserAsync(Guid userId, Guid? charityId, NotificationsLogFilterDto filter);
+    Task<int> GetUnreadCountForUserAsync(Guid userId, Guid? charityId);
     Task MarkReadAsync(Guid userId, Guid? charityId, IEnumerable<Guid> notificationIds);
     Task MarkAllReadAsync(Guid userId, Guid? charityId);
 

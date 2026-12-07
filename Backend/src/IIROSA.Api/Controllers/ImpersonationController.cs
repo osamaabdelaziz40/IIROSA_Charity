@@ -39,7 +39,7 @@ public class ImpersonationController : ControllerBase
     /// Start impersonation session (UC-19.1, UC-19.5)
     /// </summary>
     [HttpPost("start")]
-    [Authorize(Policy = "AdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "AdminOnly")]
     public async Task<ActionResult<StartImpersonationResponse>> StartImpersonation([FromBody] StartImpersonationRequest request)
     {
         try
@@ -130,7 +130,7 @@ public class ImpersonationController : ControllerBase
     /// Super Admin only
     /// </summary>
     [HttpGet("active")]
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     public async Task<ActionResult<List<ActiveImpersonationSessionDto>>> GetActiveSessions()
     {
         try
@@ -150,7 +150,7 @@ public class ImpersonationController : ControllerBase
     /// Super Admin only
     /// </summary>
     [HttpPost("terminate/{sessionId}")]
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     public async Task<ActionResult> TerminateSession(Guid sessionId, [FromBody] TerminateSessionRequest? request = null)
     {
         try
@@ -183,7 +183,7 @@ public class ImpersonationController : ControllerBase
     /// Search for users to impersonate (UC-19.5)
     /// </summary>
     [HttpGet("search")]
-    [Authorize(Policy = "AdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "AdminOnly")]
     public async Task<ActionResult<List<UserSearchResult>>> SearchUsers([FromQuery] string term)
     {
         try
@@ -208,7 +208,7 @@ public class ImpersonationController : ControllerBase
     /// Super Admin only
     /// </summary>
     [HttpPost("history")]
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     public async Task<ActionResult<List<ImpersonationSessionHistoryDto>>> GetHistory([FromBody] ImpersonationHistoryFilter? filter = null)
     {
         try
@@ -246,7 +246,7 @@ public class ImpersonationController : ControllerBase
     /// Super Admin only
     /// </summary>
     [HttpGet("settings")]
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     public async Task<ActionResult<ImpersonationSettingsDto>> GetSettings()
     {
         try
@@ -266,7 +266,7 @@ public class ImpersonationController : ControllerBase
     /// Super Admin only
     /// </summary>
     [HttpPut("settings")]
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     public async Task<ActionResult> UpdateSettings([FromBody] ImpersonationSettingsDto settings)
     {
         try
@@ -306,7 +306,7 @@ public class ImpersonationController : ControllerBase
     /// Validate if current user can impersonate target user
     /// </summary>
     [HttpGet("validate/{targetUserId}")]
-    [Authorize(Policy = "AdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "AdminOnly")]
     public async Task<ActionResult> ValidateImpersonation(Guid targetUserId)
     {
         try

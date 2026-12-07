@@ -248,7 +248,9 @@ export class TicketFormComponent implements OnInit {
       return `${this.translate.instant('technicalSupport.' + fieldName)} ${this.translate.instant('validation.required')}`;
     }
     if (errors['minlength']) {
-      return `${this.translate.instant('validation.minLength')} ${errors['minlength'].requiredLength}`;
+      return this.translate.instant('validation.minLength', {
+        minLength: errors['minlength'].requiredLength
+      });
     }
     if (errors['maxlength']) {
       return `${this.translate.instant('validation.maxLength')} ${errors['maxlength'].requiredLength}`;

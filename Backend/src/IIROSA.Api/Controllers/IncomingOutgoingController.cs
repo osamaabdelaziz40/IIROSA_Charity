@@ -13,7 +13,7 @@ namespace IIROSA.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Roles = "Admin,SuperAdmin")]
+[IIROSA.Api.Authorization.AccessAuthorize(Roles = "Admin,SuperAdmin")]
 public class IncomingOutgoingController : ControllerBase
 {
     private readonly IIncomingService _incomingService;
@@ -161,7 +161,7 @@ public class IncomingOutgoingController : ControllerBase
 
     /// <summary>Delete an incoming letter (UC-COR-07) — the General Director's alone (SuperAdmin only).</summary>
     [HttpDelete("incoming/{id:guid}")]
-    [Authorize(Roles = "SuperAdmin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin")]
     public async Task<IActionResult> DeleteIncomingLetter(Guid id)
     {
         try
@@ -404,7 +404,7 @@ public class IncomingOutgoingController : ControllerBase
 
     /// <summary>Delete an outgoing letter (UC-COR-16) — the General Director's alone (SuperAdmin only).</summary>
     [HttpDelete("outgoing/{id:guid}")]
-    [Authorize(Roles = "SuperAdmin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin")]
     public async Task<IActionResult> DeleteOutgoingLetter(Guid id)
     {
         try

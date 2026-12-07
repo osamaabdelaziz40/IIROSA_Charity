@@ -14,7 +14,7 @@ namespace IIROSA.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Roles = "Admin,SuperAdmin")]
+[IIROSA.Api.Authorization.AccessAuthorize(Roles = "Admin,SuperAdmin")]
 public class MissionManagementController : ControllerBase
 {
     private readonly IMissionService _missionService;
@@ -176,7 +176,7 @@ public class MissionManagementController : ControllerBase
     /// Delete mission (UC-MSN-08) — the General Director's alone (SuperAdmin only).
     /// </summary>
     [HttpDelete("{id}")]
-    [Authorize(Roles = "SuperAdmin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin")]
     public async Task<ActionResult> DeleteMission(Guid id)
     {
         try

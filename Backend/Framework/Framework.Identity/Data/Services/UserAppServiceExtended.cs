@@ -5,6 +5,7 @@ using Framework.Core.Extensions;
 using Framework.Core.Globalization;
 using Framework.Core.SharedServices.Services;
 using Framework.Identity.Data.Dtos;
+using Framework.Identity.Data;
 using Framework.Identity.Data.Entities;
 using Framework.Identity.Data.Extensions;
 using Framework.Identity.Data.Repositories;
@@ -40,6 +41,7 @@ namespace Framework.Identity.Data.Services
         private readonly IWebHostEnvironment _environment;
         private readonly IRoleAppService _roleAppService;
         private readonly ILogger<UserAppService> _logger;
+        private readonly AppIdentityDbContext _identityContext;
 
         public UserAppServiceExtended(
             UserManager<ApplicationUser> userManager,
@@ -52,6 +54,7 @@ namespace Framework.Identity.Data.Services
             UserRoleAppService userRoleAppService,
             IWebHostEnvironment environment,
             IRoleAppService roleAppService,
+            AppIdentityDbContext identityContext,
             ILogger<UserAppService> logger)
             : base(userManager, httpContextAccessor, roleRepository, userRolesRepository,
                   appSettingsService, userRepository, signInManager, userRoleAppService,
@@ -68,6 +71,7 @@ namespace Framework.Identity.Data.Services
             _environment = environment;
             _roleAppService = roleAppService;
             _logger = logger;
+            _identityContext = identityContext;
         }
 
         #region NEW METHODS for IIROSA User Role Management
@@ -96,7 +100,9 @@ namespace Framework.Identity.Data.Services
                 PhoneNumber = user.PhoneNumber,
                 PreferredNotificationLanguage = user.PreferredNotificationLanguage ?? "ar",
                 CharityId = user.CharityId,
-                CountryId = user.CountryId
+                CountryId = user.CountryId,
+                ProfilePhotoAttachmentId = user.ProfilePhotoAttachmentId,
+                LastLogin = await GetLastLoginAsync(user.Id)
             };
         }
 
@@ -140,7 +146,8 @@ namespace Framework.Identity.Data.Services
                 // Tenancy. This is the path the admin user-management UI uses; without these the
                 // accounts it creates carry no charity or country claim.
                 CharityId = userDto.CharityId,
-                CountryId = userDto.CountryId
+                CountryId = userDto.CountryId,
+                ProfilePhotoAttachmentId = userDto.ProfilePhotoAttachmentId
             };
 
             // Use default password if not provided
@@ -220,6 +227,11 @@ namespace Framework.Identity.Data.Services
             if (userDto.CountryId.HasValue)
             {
                 user.CountryId = userDto.CountryId.Value;
+            }
+
+            if (userDto.ProfilePhotoChanged)
+            {
+                user.ProfilePhotoAttachmentId = userDto.ProfilePhotoAttachmentId;
             }
 
             user.UpdatedBy = CurrentUserName;
@@ -354,6 +366,9 @@ namespace Framework.Identity.Data.Services
         {
             var users = _userManager.Users.AsQueryable();
 
+            if (filter.CharityId.HasValue)
+                users = users.Where(u => u.CharityId == filter.CharityId.Value);
+
             // Apply search filter
             if (!string.IsNullOrEmpty(filter.SearchText))
             {
@@ -401,7 +416,7 @@ namespace Framework.Identity.Data.Services
                     Roles = roles.ToList(),
                     IsActive = user.IsActive,
                     CreatedOn = user.CreatedOn,
-                    LastLogin = null // Can be populated from UserLogins if needed
+                    LastLogin = await GetLastLoginAsync(user.Id)
                 });
             }
 
@@ -413,6 +428,36 @@ namespace Framework.Identity.Data.Services
                 PageSize = filter.PageSize,
                 TotalPages = (int)Math.Ceiling((double)totalCount / filter.PageSize)
             };
+        }
+
+        private Task<DateTime?> GetLastLoginAsync(Guid userId) => _identityContext.RefreshTokens
+            .AsNoTracking()
+            .Where(token => token.UserId == userId)
+            .OrderByDescending(token => token.CreatedOn)
+            .Select(token => (DateTime?)token.CreatedOn)
+            .FirstOrDefaultAsync();
+
+        public async Task<IList<System.Security.Claims.Claim>> GetUserClaimsAsync(Guid userId)
+        {
+            var user = await _userManager.FindByIdAsync(userId.ToString());
+            return user == null ? new List<System.Security.Claims.Claim>() : await _userManager.GetClaimsAsync(user);
+        }
+
+        public async Task<bool> SetUserClaimsAsync(Guid userId, IEnumerable<System.Security.Claims.Claim> claims)
+        {
+            var user = await _userManager.FindByIdAsync(userId.ToString());
+            if (user == null) return false;
+            var existing = await _userManager.GetClaimsAsync(user);
+            var permissions = existing.Where(c => c.Type == "permission").ToList();
+            if (permissions.Count > 0)
+            {
+                var removed = await _userManager.RemoveClaimsAsync(user, permissions);
+                if (!removed.Succeeded) return false;
+            }
+            var requested = claims.Where(c => c.Type == "permission" && !string.IsNullOrWhiteSpace(c.Value)).DistinctBy(c => c.Value).ToList();
+            if (requested.Count == 0) return true;
+            var added = await _userManager.AddClaimsAsync(user, requested);
+            return added.Succeeded;
         }
 
         #endregion

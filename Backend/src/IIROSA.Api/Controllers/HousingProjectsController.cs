@@ -22,7 +22,7 @@ namespace IIROSA.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Roles = "SuperAdmin,Admin,Charity")]
+[IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
 public class HousingProjectsController : ControllerBase
 {
     private readonly IFamilyService _familyService;

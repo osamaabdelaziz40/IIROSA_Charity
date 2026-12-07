@@ -18,8 +18,6 @@ public class SupportTicketMappingProfile : Profile
             .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.Category != null ? (src.Category.NameAr ?? src.Category.NameEn) : null))
             .ForMember(dest => dest.PriorityName, opt => opt.MapFrom(src => src.Priority != null ? (src.Priority.NameAr ?? src.Priority.NameEn) : null))
             .ForMember(dest => dest.StatusName, opt => opt.MapFrom(src => src.Status != null ? (src.Status.NameAr ?? src.Status.NameEn) : null))
-            .ForMember(dest => dest.CreatedByUserName, opt => opt.MapFrom(src => src.CreatedByUserId))
-            .ForMember(dest => dest.CreatedByEmail, opt => opt.MapFrom(src => src.CreatedByUserId))
             .ForMember(dest => dest.AssignedToName, opt => opt.MapFrom(src => src.AssignedTo))
             .ForMember(dest => dest.ResponseCount, opt => opt.Ignore());
 
@@ -27,7 +25,6 @@ public class SupportTicketMappingProfile : Profile
             .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.Category != null ? (src.Category.NameAr ?? src.Category.NameEn) : null))
             .ForMember(dest => dest.PriorityName, opt => opt.MapFrom(src => src.Priority != null ? (src.Priority.NameAr ?? src.Priority.NameEn) : null))
             .ForMember(dest => dest.StatusName, opt => opt.MapFrom(src => src.Status != null ? (src.Status.NameAr ?? src.Status.NameEn) : null))
-            .ForMember(dest => dest.CreatedByUserName, opt => opt.MapFrom(src => src.CreatedByUserId))
             .ForMember(dest => dest.AssignedToName, opt => opt.MapFrom(src => src.AssignedTo))
             .ForMember(dest => dest.ResponseCount, opt => opt.Ignore())
             .ForMember(dest => dest.PriorityColor, opt => opt.MapFrom(src => src.Priority.ColorCode))
@@ -37,8 +34,6 @@ public class SupportTicketMappingProfile : Profile
             .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.Category != null ? (src.Category.NameAr ?? src.Category.NameEn) : null))
             .ForMember(dest => dest.PriorityName, opt => opt.MapFrom(src => src.Priority != null ? (src.Priority.NameAr ?? src.Priority.NameEn) : null))
             .ForMember(dest => dest.StatusName, opt => opt.MapFrom(src => src.Status != null ? (src.Status.NameAr ?? src.Status.NameEn) : null))
-            .ForMember(dest => dest.CreatedByUserName, opt => opt.MapFrom(src => src.CreatedByUserId))
-            .ForMember(dest => dest.CreatedByEmail, opt => opt.MapFrom(src => src.CreatedByUserId))
             .ForMember(dest => dest.AssignedToName, opt => opt.MapFrom(src => src.AssignedTo))
             .ForMember(dest => dest.PriorityColor, opt => opt.MapFrom(src => src.Priority.ColorCode))
             .ForMember(dest => dest.StatusColor, opt => opt.MapFrom(src => src.Status.ColorCode))

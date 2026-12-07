@@ -1,5 +1,6 @@
 using IIROSA.Application.DTOs.EmployeeManagement;
 using IIROSA.Application.Interfaces;
+using IIROSA.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -17,13 +18,16 @@ namespace IIROSA.Api.Controllers
     public class EmployeeManagementController : ControllerBase
     {
         private readonly IEmployeeService _employeeService;
+        private readonly NotificationDispatcher _notificationDispatcher;
         private readonly ILogger<EmployeeManagementController> _logger;
 
         public EmployeeManagementController(
             IEmployeeService employeeService,
+            NotificationDispatcher notificationDispatcher,
             ILogger<EmployeeManagementController> logger)
         {
             _employeeService = employeeService;
+            _notificationDispatcher = notificationDispatcher;
             _logger = logger;
         }
 
@@ -31,7 +35,7 @@ namespace IIROSA.Api.Controllers
         /// Get all employees with filtering and pagination (UC-2.5: View Employees List)
         /// </summary>
         [HttpGet]
-        [Authorize(Policy = "ManagementOnly")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Policy = "ManagementOnly")]
         public async Task<ActionResult<EmployeePagedResult<EmployeeListDto>>> GetEmployees(
             [FromQuery] string? search = null,
             [FromQuery] int? departmentId = null,
@@ -71,7 +75,7 @@ namespace IIROSA.Api.Controllers
         // Literal segment beats the {id} route; declared here so the pairing with the list
         // read stays visible where GetEmployees is read.
         [HttpGet("statistics")]
-        [Authorize(Policy = "ManagementOnly")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Policy = "ManagementOnly")]
         public async Task<ActionResult<EmployeeStatisticsDto>> GetStatistics()
         {
             try
@@ -92,7 +96,7 @@ namespace IIROSA.Api.Controllers
         /// spares an employee's own account when editing.
         /// </summary>
         [HttpGet("check-username")]
-        [Authorize(Policy = "ManagementOnly")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Policy = "ManagementOnly")]
         public async Task<ActionResult<EmployeeUserNameAvailabilityDto>> CheckUserName(
             [FromQuery] string? userName,
             [FromQuery] Guid? excludeEmployeeId = null)
@@ -114,7 +118,7 @@ namespace IIROSA.Api.Controllers
         /// Get employee by ID (UC-2.7: View Employee Profile)
         /// </summary>
         [HttpGet("{id}")]
-        [Authorize(Policy = "ManagementOnly")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Policy = "ManagementOnly")]
         public async Task<ActionResult<EmployeeDetailDto>> GetEmployee(Guid id)
         {
             try
@@ -138,12 +142,19 @@ namespace IIROSA.Api.Controllers
         /// Create new employee (UC-2.1: Add Employee)
         /// </summary>
         [HttpPost]
-        [Authorize(Policy = "CanManageUsers")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Policy = "CanManageUsers")]
         public async Task<ActionResult<EmployeeDetailDto>> CreateEmployee([FromBody] CreateEmployeeDto model)
         {
             try
             {
                 var employee = await _employeeService.CreateEmployeeAsync(model);
+                if ((User.IsInRole("Admin") || User.IsInRole("SuperAdmin")) && employee.FK_UserId.HasValue)
+                {
+                    await _notificationDispatcher.RecordAndSendToUsersAsync(
+                        "Welcome to IIROSA",
+                        $"Welcome, {employee.FullName}. Your account is ready. You can now sign in to the system.",
+                        new[] { employee.FK_UserId.Value });
+                }
                 return CreatedAtAction(nameof(GetEmployee), new { id = employee.Id }, employee);
             }
             catch (InvalidOperationException ex)
@@ -161,7 +172,7 @@ namespace IIROSA.Api.Controllers
         /// Update employee (UC-2.2: Update Employee Information)
         /// </summary>
         [HttpPut("{id}")]
-        [Authorize(Policy = "CanManageUsers")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Policy = "CanManageUsers")]
         public async Task<ActionResult<EmployeeDetailDto>> UpdateEmployee(Guid id, [FromBody] UpdateEmployeeDto model)
         {
             try
@@ -190,7 +201,7 @@ namespace IIROSA.Api.Controllers
         /// Deactivate employee (UC-2.3: Deactivate Employee)
         /// </summary>
         [HttpPatch("{id}/deactivate")]
-        [Authorize(Policy = "CanManageUsers")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Policy = "CanManageUsers")]
         public async Task<ActionResult> DeactivateEmployee(Guid id)
         {
             try
@@ -214,7 +225,7 @@ namespace IIROSA.Api.Controllers
         /// Activate employee
         /// </summary>
         [HttpPatch("{id}/activate")]
-        [Authorize(Policy = "CanManageUsers")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Policy = "CanManageUsers")]
         public async Task<ActionResult> ActivateEmployee(Guid id)
         {
             try
@@ -238,13 +249,23 @@ namespace IIROSA.Api.Controllers
         /// Reset employee password (UC-2.4: Reset Employee Password)
         /// </summary>
         [HttpPost("{id}/reset-password")]
-        [Authorize(Policy = "CanManageUsers")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Policy = "CanManageUsers")]
         public async Task<ActionResult> ResetEmployeePassword(Guid id, [FromBody] EmployeeResetPasswordDto model)
         {
             try
             {
+                var employee = await _employeeService.GetEmployeeByIdAsync(id);
                 await _employeeService.ResetEmployeePasswordAsync(id, model.NewPassword);
                 _logger.LogInformation("Password reset for employee {EmployeeId} by {ResetBy}", id, User.Identity?.Name);
+                if ((User.IsInRole("Admin") || User.IsInRole("SuperAdmin")) && employee?.FK_UserId is Guid userId)
+                {
+                    var changedBy = await _notificationDispatcher.GetUserDisplayNameAsync(
+                        User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value);
+                    await _notificationDispatcher.RecordAndSendToUsersAsync(
+                        "Your password was changed",
+                        $"{changedBy} changed your password. Please sign in with your new credentials.",
+                        new[] { userId });
+                }
                 return Ok(new
                 {
                     message = "Password reset successfully",
@@ -266,7 +287,7 @@ namespace IIROSA.Api.Controllers
         /// Assign employee to role (UC-2.6: Assign Employee Role)
         /// </summary>
         [HttpPost("{id}/roles")]
-        [Authorize(Policy = "CanManageUsers")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Policy = "CanManageUsers")]
         public async Task<ActionResult> AssignEmployeeToRole(Guid id, [FromBody] AssignRoleDto model)
         {
             try
@@ -290,7 +311,7 @@ namespace IIROSA.Api.Controllers
         /// Remove employee from role
         /// </summary>
         [HttpDelete("{id}/roles/{roleName}")]
-        [Authorize(Policy = "CanManageUsers")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Policy = "CanManageUsers")]
         public async Task<ActionResult> RemoveEmployeeFromRole(Guid id, string roleName)
         {
             try
@@ -311,7 +332,7 @@ namespace IIROSA.Api.Controllers
         /// Delete employee
         /// </summary>
         [HttpDelete("{id}")]
-        [Authorize(Policy = "CanManageUsers")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Policy = "CanManageUsers")]
         public async Task<ActionResult> DeleteEmployee(Guid id)
         {
             try
@@ -332,7 +353,7 @@ namespace IIROSA.Api.Controllers
         /// Export employees to Excel (UC-2.1: View All Employees - Export functionality)
         /// </summary>
         [HttpGet("export")]
-        [Authorize(Policy = "ManagementOnly")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Policy = "ManagementOnly")]
         public async Task<IActionResult> ExportEmployees(
             [FromQuery] string? search = null,
             [FromQuery] int? departmentId = null,
@@ -388,7 +409,7 @@ namespace IIROSA.Api.Controllers
         /// Get employee roles
         /// </summary>
         [HttpGet("{id}/roles")]
-        [Authorize(Policy = "ManagementOnly")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Policy = "ManagementOnly")]
         public async Task<ActionResult> GetEmployeeRoles(Guid id)
         {
             try

@@ -35,7 +35,7 @@ public class TokenService : ITokenService
         return token;
     }
 
-    public Task<string> GenerateTokenAsync(UserDto userDto)
+    public async Task<string> GenerateTokenAsync(UserDto userDto)
     {
         var key = Encoding.UTF8.GetBytes(_configuration["Jwt:Key"] ?? "YourSuperSecretKeyWith32CharactersLength!!");
         var issuer = _configuration["Jwt:Issuer"] ?? "IIROSAApi";
@@ -57,6 +57,13 @@ public class TokenService : ITokenService
             claims.AddRange(userDto.RoleNames.Select(role => new Claim(ClaimTypes.Role, role)));
         }
 
+        if (Guid.TryParse(userDto.Id?.ToString(), out var userId))
+        {
+            var identityUser = await _userManager.FindByIdAsync(userId.ToString());
+            if (identityUser != null)
+                claims.AddRange((await _userManager.GetClaimsAsync(identityUser)).Where(c => c.Type == "permission"));
+        }
+
         var tokenDescriptor = new SecurityTokenDescriptor
         {
             Subject = new ClaimsIdentity(claims),
@@ -73,7 +80,7 @@ public class TokenService : ITokenService
 
         var tokenHandler = new JwtSecurityTokenHandler();
         var token = tokenHandler.CreateToken(tokenDescriptor);
-        return Task.FromResult(tokenHandler.WriteToken(token));
+        return tokenHandler.WriteToken(token);
     }
 
     /// <summary>
@@ -150,6 +157,7 @@ public class TokenService : ITokenService
         // Add roles
         var roles = await _userManager.GetRolesAsync(user);
         claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
+        claims.AddRange((await _userManager.GetClaimsAsync(user)).Where(c => c.Type == "permission"));
 
         var tokenDescriptor = new SecurityTokenDescriptor
         {

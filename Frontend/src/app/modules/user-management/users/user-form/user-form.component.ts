@@ -15,6 +15,8 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { BreadcrumbComponent, BreadcrumbItem, CollapsibleCardComponent } from '../../../../shared/components';
 import { DropDownComponent } from '../../../../shared/components/drop-down/drop-down.component';
 import { SharedModule } from '../../../../shared/shared.module';
+import { AttachmentDto } from '../../../../shared/models';
+import { AttachmentFileType } from '../../../../shared/components/attachment-input/attachment-input.component';
 
 @Component({
   selector: 'app-user-form',
@@ -46,6 +48,9 @@ export class UserFormComponent implements OnInit {
   userId?: string;
   allRoles: Role[] = [];
   submitted = false;
+  profilePhotoAttachmentId: string | null = null;
+  profilePhotoAttachments: AttachmentDto[] = [];
+  profilePhotoChanged = false;
 
   // Dropdown data for roles
   rolesDropdownData: Array<{ id: string; name: string }> = [];
@@ -81,7 +86,8 @@ export class UserFormComponent implements OnInit {
       roles: [[], Validators.required],
       charityId: [null],
       isActive: [true],
-      password: ['']
+      password: [''],
+      profilePhoto: [[]]
     });
   }
 
@@ -209,6 +215,7 @@ export class UserFormComponent implements OnInit {
           charityId: user.charityId || null,
           isActive: user.isActive
         });
+        this.profilePhotoAttachmentId = user.profilePhotoAttachmentId || null;
         this.updateCharityValidation(userRoles);
         this.loading = false;
       },
@@ -238,7 +245,9 @@ export class UserFormComponent implements OnInit {
         phoneNumber: this.f['phoneNumber'].value,
         roles: this.f['roles'].value,
         isActive: this.f['isActive'].value,
-        charityId: this.isCharityRoleSelected ? this.f['charityId'].value : undefined
+        charityId: this.isCharityRoleSelected ? this.f['charityId'].value : undefined,
+        profilePhotoAttachmentId: this.profilePhotoAttachmentId,
+        profilePhotoChanged: this.profilePhotoChanged
       };
 
       this.userManagementService.updateUser(this.userId!, updateRequest).subscribe({
@@ -258,7 +267,8 @@ export class UserFormComponent implements OnInit {
         phoneNumber: this.f['phoneNumber'].value,
         roles: this.f['roles'].value,
         password: this.f['password'].value || 'P@ssw0rd@2022',
-        charityId: this.isCharityRoleSelected ? this.f['charityId'].value : undefined
+        charityId: this.isCharityRoleSelected ? this.f['charityId'].value : undefined,
+        profilePhotoAttachmentId: this.profilePhotoAttachmentId || undefined
       };
 
       this.userManagementService.createUser(createRequest).subscribe({
@@ -277,6 +287,17 @@ export class UserFormComponent implements OnInit {
   cancel() {
     this.router.navigate(['/user-management/users']);
   }
+
+  onProfilePhotoIdChange(id: string | null): void {
+    this.profilePhotoAttachmentId = id;
+    this.profilePhotoChanged = true;
+  }
+
+  onProfilePhotoAttachmentsChange(attachments: AttachmentDto[]): void {
+    this.profilePhotoAttachments = attachments;
+  }
+
+  readonly attachmentFileType = AttachmentFileType;
 
   /** Mark all fields as touched so invalid feedback renders */
   private markFormGroupTouched(formGroup: FormGroup): void {

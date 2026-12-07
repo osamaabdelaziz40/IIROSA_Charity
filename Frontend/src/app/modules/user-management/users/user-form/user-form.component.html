@@ -53,6 +53,26 @@
           </app-input-text>
         </div>
       </div>
+
+      <div class="row">
+        <div class="col-md-12">
+          <app-attachment-input
+            [labelKey]="'common.profilePhoto'"
+            [controls]="'profilePhoto'"
+            [acceptedFileTypes]="[attachmentFileType.Image]"
+            [attachments]="profilePhotoAttachments"
+            [existingFileId]="profilePhotoAttachmentId"
+            [maxFilesNumber]="1"
+            [maxSizeMB]="5"
+            [form]="userForm"
+            [immediateUpload]="true"
+            [uploadModuleName]="'UserProfile'"
+            (attachmentsChange)="onProfilePhotoAttachmentsChange($event)"
+            (fileIdChange)="onProfilePhotoIdChange($event)">
+          </app-attachment-input>
+          <small class="form-text text-muted">{{ 'userManagement.profilePhotoHelp' | translate }}</small>
+        </div>
+      </div>
     </app-collapsible-card>
 
     <!-- Roles Section -->

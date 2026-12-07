@@ -37,6 +37,10 @@ export class UserManagementService {
     return this.api.put(`${this.endpoint}/me/profile`, request);
   }
 
+  changeMyPassword(oldPassword: string, newPassword: string): Observable<void> {
+    return this.api.post(`${this.endpoint}/me/change-password`, { oldPassword, newPassword });
+  }
+
   createUser(request: CreateUserRequest): Observable<ApiResponse<User>> {
     return this.api.post(`${this.endpoint}`, request);
   }
@@ -64,8 +68,8 @@ export class UserManagementService {
    * value ever appears, so the caller has to display it to the operator straight away
    * (see `NotificationService.showGeneratedPassword`).
    */
-  resetPassword(id: string): Observable<UserPasswordResetResult> {
-    return this.api.post(`${this.endpoint}/${id}/reset-password`, {});
+  resetPassword(id: string, newPassword?: string): Observable<UserPasswordResetResult> {
+    return this.api.post(`${this.endpoint}/${id}/reset-password`, { newPassword });
   }
 
   exportUsers(search: UserSearchRequest): Observable<Blob> {

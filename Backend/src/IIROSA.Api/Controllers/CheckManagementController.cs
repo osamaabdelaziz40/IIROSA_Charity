@@ -40,7 +40,7 @@ public class CheckManagementController : ControllerBase
     /// free-text filters; paged. Tenancy is applied by the service from the token.
     /// </summary>
     [HttpGet]
-    [Authorize(Roles = ReadRoles)]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = ReadRoles)]
     public async Task<ActionResult<CheckPagedResult<CheckListDto>>> GetChecks([FromQuery] CheckFilterDto filter)
     {
         try
@@ -71,7 +71,7 @@ public class CheckManagementController : ControllerBase
     /// same tenancy as the register read: tenancy is applied by the service from the token.
     /// </summary>
     [HttpGet("statistics")]
-    [Authorize(Roles = ReadRoles)]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = ReadRoles)]
     public async Task<ActionResult<CheckStatisticsDto>> GetStatistics()
     {
         try
@@ -91,7 +91,7 @@ public class CheckManagementController : ControllerBase
     /// by the service from the token.
     /// </summary>
     [HttpGet("export")]
-    [Authorize(Roles = ReadRoles)]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = ReadRoles)]
     public async Task<IActionResult> ExportChecks([FromQuery] CheckFilterDto filter)
     {
         try
@@ -128,7 +128,7 @@ public class CheckManagementController : ControllerBase
     /// UC-CHQ-07 — convert an amount into its Arabic words تفقيط for the given currency.
     /// </summary>
     [HttpGet("amount-in-words")]
-    [Authorize(Roles = WriteRoles)]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = WriteRoles)]
     public async Task<ActionResult<AmountInWordsDto>> GetAmountInWords(
         [FromQuery] decimal amount,
         [FromQuery] string currency)
@@ -153,7 +153,7 @@ public class CheckManagementController : ControllerBase
     /// per-currency totals, rendered for printing.
     /// </summary>
     [HttpGet("report")]
-    [Authorize(Roles = ReadRoles)]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = ReadRoles)]
     public async Task<ActionResult<CheckStatementDto>> GetStatement([FromQuery] CheckFilterDto filter)
     {
         try
@@ -183,7 +183,7 @@ public class CheckManagementController : ControllerBase
     /// UC-CHQ-03 — a single cheque for review or edit.
     /// </summary>
     [HttpGet("{id}")]
-    [Authorize(Roles = ReadRoles)]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = ReadRoles)]
     public async Task<ActionResult<CheckDetailDto>> GetCheck(Guid id)
     {
         try
@@ -206,7 +206,7 @@ public class CheckManagementController : ControllerBase
     /// server-side when the caller does not send them.
     /// </summary>
     [HttpPost]
-    [Authorize(Roles = WriteRoles)]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = WriteRoles)]
     public async Task<ActionResult<CheckDetailDto>> CreateCheck([FromBody] CreateCheckDto model)
     {
         try
@@ -244,7 +244,7 @@ public class CheckManagementController : ControllerBase
     /// legacy contract (PUT /api/CheckManagement with { id, ... }).
     /// </summary>
     [HttpPut]
-    [Authorize(Roles = WriteRoles)]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = WriteRoles)]
     public async Task<ActionResult<CheckDetailDto>> UpdateCheck([FromBody] UpdateCheckDto model)
     {
         try

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import * as signalR from '@microsoft/signalr';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { AuthService } from './auth.service';
 import { environment } from '../../../environments/environment';
 
@@ -41,12 +41,16 @@ export interface SignalRNotification {
 export class SignalRService {
   private hubConnection: signalR.HubConnection | null = null;
   private notificationSubject = new Subject<NotificationMessage>();
+  private unreadCountSubject = new Subject<number>();
+  private onlineUserIdsSubject = new BehaviorSubject<ReadonlySet<string>>(new Set<string>());
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private retryCount = 0;
   /** True only while stopConnection tears the hub down — keeps onclose from retrying. */
   private manualStop = false;
 
   public notifications$ = this.notificationSubject.asObservable();
+  public unreadCount$ = this.unreadCountSubject.asObservable();
+  public onlineUserIds$ = this.onlineUserIdsSubject.asObservable();
 
   constructor(private authService: AuthService) { }
 
@@ -56,7 +60,7 @@ export class SignalRService {
       return; // already connected or a start is in flight
     }
 
-    const hubUrl = `${environment.apiUrl || 'https://localhost:60960'}/hubs/notifications`;
+    const hubUrl = `${environment.apiUrl}/hubs/notifications`;
 
     this.hubConnection = new signalR.HubConnectionBuilder()
       .withUrl(hubUrl, {
@@ -85,6 +89,7 @@ export class SignalRService {
       .then(() => {
         console.log('SignalR connection started successfully');
         this.retryCount = 0;
+        this.refreshOnlineUsers();
       })
       .catch(err => {
         console.warn('SignalR connection failed:', err.message);
@@ -110,8 +115,20 @@ export class SignalRService {
       this.notificationSubject.next(message);
     });
 
+    this.hubConnection.on('UnreadCountUpdated', (count: number) => {
+      this.unreadCountSubject.next(Math.max(0, Number(count) || 0));
+    });
+
+    this.hubConnection.on('UserPresenceChanged', (userId: string, isOnline: boolean) => {
+      const onlineUserIds = new Set(this.onlineUserIdsSubject.value);
+      if (isOnline) onlineUserIds.add(userId);
+      else onlineUserIds.delete(userId);
+      this.onlineUserIdsSubject.next(onlineUserIds);
+    });
+
     this.hubConnection.onreconnected(() => {
       console.log('SignalR reconnected');
+      void this.refreshOnlineUsers();
     });
 
     this.hubConnection.onclose(() => {
@@ -125,6 +142,14 @@ export class SignalRService {
     this.hubConnection.onreconnecting(error => {
       console.log('SignalR reconnecting...', error);
     });
+  }
+
+  /** Refreshes the initial presence snapshot after a page opens or SignalR reconnects. */
+  refreshOnlineUsers(): void {
+    if (this.hubConnection?.state !== signalR.HubConnectionState.Connected) return;
+    this.hubConnection.invoke<string[]>('GetOnlineUsers')
+      .then(ids => this.onlineUserIdsSubject.next(new Set(ids || [])))
+      .catch(error => console.warn('Unable to load user presence:', error));
   }
 
   /** Failed starts retry with backoff: 5s, 15s, 30s, then every 60s. */

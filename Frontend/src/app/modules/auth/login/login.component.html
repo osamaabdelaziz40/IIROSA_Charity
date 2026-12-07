@@ -39,8 +39,17 @@
       </div>
       <div class="form-group">
         <label for="inputPassword" class="sr-only">{{ 'auth.password' | translate }}</label>
-        <input type="password" id="inputPassword" class="form-control form-control-lg" [placeholder]="'auth.password' | translate" formControlName="password" [class.is-invalid]="submitted && f['password'].errors" required>
-        <div class="invalid-feedback" *ngIf="submitted && f['password'].errors?.['required']">
+        <div class="input-group">
+          <input [type]="showPassword ? 'text' : 'password'" id="inputPassword" class="form-control form-control-lg" [placeholder]="'auth.password' | translate" formControlName="password" [class.is-invalid]="submitted && f['password'].errors" required>
+          <div class="input-group-append">
+            <button type="button" class="btn btn-outline-secondary" (click)="togglePasswordVisibility()"
+                    [attr.aria-label]="(showPassword ? 'auth.hidePassword' : 'auth.showPassword') | translate"
+                    [attr.aria-pressed]="showPassword">
+              <i class="fe" [class.fe-eye]="!showPassword" [class.fe-eye-off]="showPassword" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+        <div class="invalid-feedback d-block" *ngIf="submitted && f['password'].errors?.['required']">
           {{ 'auth.passwordRequired' | translate }}
         </div>
       </div>

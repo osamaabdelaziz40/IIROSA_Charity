@@ -37,7 +37,7 @@ public class OrphanReportsController : ControllerBase
     [HttpPost("generate")]
     // Review D1 2026-08-24: story role tables list Accountant/Employee as HQ roles for
     // UC-ORR-10/11/15 — aligned with the frontend PeriodicReports.View map.
-    [Authorize(Roles = "SuperAdmin,Admin,Charity,Accountant,Employee")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity,Accountant,Employee")]
     [ProducesResponseType(typeof(OrphanReportResultDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<OrphanReportResultDto>> GenerateReport([FromBody] OrphanReportFilterDto filter)
@@ -78,7 +78,7 @@ public class OrphanReportsController : ControllerBase
     /// Export orphan report to Excel or PDF - UC-6.7
     /// </summary>
     [HttpPost("export")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> ExportReport([FromBody] OrphanReportFilterDto filter, [FromQuery] OrphanReportExportDto? exportOptions = null)
@@ -125,7 +125,7 @@ public class OrphanReportsController : ControllerBase
     /// Admin/Super Admin see all reports
     /// </summary>
     [HttpGet("history")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(object), StatusCodes.Status200OK)]
     public async Task<ActionResult> GetReportHistory([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20)
     {
@@ -145,7 +145,7 @@ public class OrphanReportsController : ControllerBase
     /// Get report history entry by ID
     /// </summary>
     [HttpGet("history/{id}")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(OrphanReportHistoryDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<OrphanReportHistoryDto>> GetReportHistoryEntry(Guid id)
@@ -169,7 +169,7 @@ public class OrphanReportsController : ControllerBase
     /// Delete report from history
     /// </summary>
     [HttpDelete("history/{id}")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> DeleteReportHistoryEntry(Guid id)
@@ -199,7 +199,7 @@ public class OrphanReportsController : ControllerBase
     /// Admin/Super Admin only
     /// </summary>
     [HttpPost("compare")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(typeof(OrphanReportComparisonDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<OrphanReportComparisonDto>> ComparePeriods([FromBody] ComparePeriodsDto dto)
@@ -231,7 +231,7 @@ public class OrphanReportsController : ControllerBase
     /// Schedule recurring report - UC-6.8
     /// </summary>
     [HttpPost("schedule")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(Guid), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<Guid>> ScheduleRecurringReport([FromBody] ScheduleRecurringReportDto dto)
@@ -255,7 +255,7 @@ public class OrphanReportsController : ControllerBase
     /// Get scheduled reports
     /// </summary>
     [HttpGet("scheduled")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(object), StatusCodes.Status200OK)]
     public async Task<ActionResult> GetScheduledReports([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 20)
     {
@@ -275,7 +275,7 @@ public class OrphanReportsController : ControllerBase
     /// Update scheduled report
     /// </summary>
     [HttpPut("scheduled/{scheduleId}")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> UpdateScheduledReport(Guid scheduleId, [FromBody] ScheduleRecurringReportDto dto)
@@ -300,7 +300,7 @@ public class OrphanReportsController : ControllerBase
     /// Delete scheduled report
     /// </summary>
     [HttpDelete("scheduled/{scheduleId}")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> DeleteScheduledReport(Guid scheduleId)
@@ -330,7 +330,7 @@ public class OrphanReportsController : ControllerBase
     /// </summary>
     [HttpPost("statistics")]
     // Review D1 2026-08-24: shared 9-10/9-15 endpoint — see generate note above.
-    [Authorize(Roles = "SuperAdmin,Admin,Charity,Accountant,Employee")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity,Accountant,Employee")]
     [ProducesResponseType(typeof(OrphanStatisticsDto), StatusCodes.Status200OK)]
     public async Task<ActionResult<OrphanStatisticsDto>> GetOrphanStatistics([FromBody] OrphanReportFilterDto filter)
     {

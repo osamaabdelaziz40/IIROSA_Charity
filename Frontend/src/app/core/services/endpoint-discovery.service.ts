@@ -29,7 +29,7 @@ export class EndpointDiscoveryService {
     console.log('\n🔐 Testing Auth Endpoints:');
 
     this.commonPatterns.auth.forEach(endpoint => {
-      this.http.post(`${environment.apiUrl || 'https://localhost:60960'}${endpoint}`, {
+      this.http.post(`${environment.apiUrl}${endpoint}`, {
         email: 'test@test.com',
         password: 'test123'
       }).subscribe({
@@ -47,7 +47,7 @@ export class EndpointDiscoveryService {
     console.log('\n👥 Testing User Endpoints:');
 
     this.commonPatterns.users.forEach(endpoint => {
-      this.http.get(`${environment.apiUrl || 'https://localhost:60960'}${endpoint}`, {
+      this.http.get(`${environment.apiUrl}${endpoint}`, {
         params: { pageNumber: 1, pageSize: 10 }
       }).subscribe({
         next: () => console.log(`✅ Found users endpoint: ${endpoint}`),
@@ -66,7 +66,7 @@ export class EndpointDiscoveryService {
     console.log('\n🛡️ Testing Role Endpoints:');
 
     this.commonPatterns.roles.forEach(endpoint => {
-      this.http.get(`${environment.apiUrl || 'https://localhost:60960'}${endpoint}`).subscribe({
+      this.http.get(`${environment.apiUrl}${endpoint}`).subscribe({
         next: () => console.log(`✅ Found roles endpoint: ${endpoint}`),
         error: (err) => {
           if (err.status !== 404) {
@@ -80,7 +80,7 @@ export class EndpointDiscoveryService {
   }
 
   testSpecificEndpoint(endpoint: string, method: 'GET' | 'POST' = 'GET', body?: any) {
-    const url = `${environment.apiUrl || 'https://localhost:60960'}${endpoint}`;
+    const url = `${environment.apiUrl}${endpoint}`;
     console.log(`Testing: ${method} ${url}`);
 
     if (method === 'GET') {

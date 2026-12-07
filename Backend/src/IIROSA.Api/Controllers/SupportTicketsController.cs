@@ -3,6 +3,9 @@ using Microsoft.AspNetCore.Authorization;
 using System.ComponentModel.DataAnnotations;
 using IIROSA.Application.Interfaces;
 using IIROSA.Application.DTOs.TechnicalSupport;
+using Microsoft.AspNetCore.Identity;
+using Framework.Identity.Data.Entities;
+using IIROSA.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 namespace IIROSA.Api.Controllers;
@@ -17,13 +20,19 @@ namespace IIROSA.Api.Controllers;
 public class SupportTicketsController : ControllerBase
 {
     private readonly ISupportTicketService _ticketService;
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly NotificationDispatcher _notificationDispatcher;
     private readonly ILogger<SupportTicketsController> _logger;
 
     public SupportTicketsController(
         ISupportTicketService ticketService,
+        UserManager<ApplicationUser> userManager,
+        NotificationDispatcher notificationDispatcher,
         ILogger<SupportTicketsController> logger)
     {
         _ticketService = ticketService;
+        _userManager = userManager;
+        _notificationDispatcher = notificationDispatcher;
         _logger = logger;
     }
 
@@ -62,6 +71,9 @@ public class SupportTicketsController : ControllerBase
                 dto.UserAction = "Create Ticket";
 
             var ticket = await _ticketService.CreateTicketAsync(dto, userId);
+            await NotifySupportAdminsAsync(
+                "New support ticket",
+                $"Ticket #{ticket.TicketNumber}: {ticket.Title} was submitted and needs review.");
             return CreatedAtAction(nameof(GetTicket), new { id = ticket.Id }, ticket);
         }
         catch (KeyNotFoundException ex)
@@ -131,7 +143,7 @@ public class SupportTicketsController : ControllerBase
     /// Admin/Super Admin only
     /// </summary>
     [HttpPut("{id}")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(typeof(SupportTicketDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -150,7 +162,10 @@ public class SupportTicketsController : ControllerBase
                 return Unauthorized(new { message = "User not found" });
             }
 
+            var previousTicket = await _ticketService.GetTicketDetailsAsync(id, userId, isAdmin: true);
             var updated = await _ticketService.UpdateTicketAsync(dto, userId);
+            if (previousTicket.StatusId != updated.StatusId)
+                await NotifyTicketOwnerOfStatusChangeAsync(id, userId, updated.StatusName);
             return Ok(updated);
         }
         catch (KeyNotFoundException ex)
@@ -223,7 +238,7 @@ public class SupportTicketsController : ControllerBase
     /// Admin/Super Admin only
     /// </summary>
     [HttpGet("all-tickets")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(typeof(IEnumerable<SupportTicketListDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<(IEnumerable<SupportTicketListDto> Items, int TotalCount)>> GetAllTickets(
         [FromQuery] SupportTicketFilterDto filter)
@@ -245,7 +260,7 @@ public class SupportTicketsController : ControllerBase
     /// Admin/Super Admin only
     /// </summary>
     [HttpPost("search")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(typeof(IEnumerable<SupportTicketListDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<(IEnumerable<SupportTicketListDto> Items, int TotalCount)>> SearchTickets(
         [FromBody] SupportTicketFilterDto filter)
@@ -300,7 +315,7 @@ public class SupportTicketsController : ControllerBase
     /// Admin/Super Admin only
     /// </summary>
     [HttpDelete("{id}")]
-    [Authorize(Roles = "SuperAdmin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> DeleteTicket(Guid id)
@@ -326,12 +341,32 @@ public class SupportTicketsController : ControllerBase
 
     #region Status Management (UC-13.5: Update Ticket Status)
 
+    [HttpPost("{id}/reopen")]
+    public async Task<IActionResult> ReopenTicket(Guid id, [FromBody] ReopenTicketDto dto)
+    {
+        var userId = GetCurrentUserId();
+        if (string.IsNullOrEmpty(userId)) return Unauthorized(new { message = "User not found" });
+        try
+        {
+            await _ticketService.ReopenTicketAsync(id, userId, dto.Reason);
+            var ticket = await _ticketService.GetTicketDetailsAsync(id, userId);
+            await NotifySupportAdminsAsync(
+                "Support ticket reopened",
+                $"Ticket #{ticket.TicketNumber}: {ticket.Title} was reopened by its owner and needs review.");
+            return Ok(new { message = "Ticket reopened successfully" });
+        }
+        catch (KeyNotFoundException ex) { return NotFound(new { message = ex.Message }); }
+        catch (UnauthorizedAccessException) { return Forbid(); }
+        catch (InvalidOperationException ex) { return BadRequest(new { message = ex.Message }); }
+        catch (ArgumentException ex) { return BadRequest(new { message = ex.Message }); }
+    }
+
     /// <summary>
     /// Update ticket status (UC-13.5)
     /// Admin/Super Admin only
     /// </summary>
     [HttpPut("{id}/status")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> UpdateTicketStatus(Guid id, [FromBody] UpdateTicketStatusDto dto)
@@ -349,7 +384,13 @@ public class SupportTicketsController : ControllerBase
                 return Unauthorized(new { message = "Admin user not found" });
             }
 
+            var previousTicket = await _ticketService.GetTicketDetailsAsync(id, adminUserId, isAdmin: true);
             await _ticketService.UpdateTicketStatusAsync(dto, adminUserId);
+            if (previousTicket.StatusId != dto.StatusId)
+            {
+                var updatedTicket = await _ticketService.GetTicketDetailsAsync(id, adminUserId, isAdmin: true);
+                await NotifyTicketOwnerOfStatusChangeAsync(id, adminUserId, updatedTicket.StatusName);
+            }
             return Ok(new { message = "Ticket status updated successfully" });
         }
         catch (KeyNotFoundException ex)
@@ -372,7 +413,7 @@ public class SupportTicketsController : ControllerBase
     /// Admin/Super Admin only
     /// </summary>
     [HttpPost("{id}/mark-solved")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -391,7 +432,11 @@ public class SupportTicketsController : ControllerBase
                 return Unauthorized(new { message = "Admin user not found" });
             }
 
+            var previousTicket = await _ticketService.GetTicketDetailsAsync(id, adminUserId, isAdmin: true);
             await _ticketService.MarkTicketAsSolvedAsync(dto, adminUserId);
+            var updatedTicket = await _ticketService.GetTicketDetailsAsync(id, adminUserId, isAdmin: true);
+            if (previousTicket.StatusId != updatedTicket.StatusId)
+                await NotifyTicketOwnerOfStatusChangeAsync(id, adminUserId, updatedTicket.StatusName);
             return Ok(new { message = "Ticket marked as solved successfully" });
         }
         catch (KeyNotFoundException ex)
@@ -418,7 +463,7 @@ public class SupportTicketsController : ControllerBase
     /// Admin/Super Admin only
     /// </summary>
     [HttpPost("{id}/responses")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(typeof(TicketResponseDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -468,7 +513,7 @@ public class SupportTicketsController : ControllerBase
     /// Admin/Super Admin only
     /// </summary>
     [HttpPost("{id}/assign")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> AssignTicket(Guid id, [FromBody] string assignedToUserId)
@@ -498,7 +543,7 @@ public class SupportTicketsController : ControllerBase
     /// Admin/Super Admin only
     /// </summary>
     [HttpPost("report")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(typeof(SupportTicketReportDto), StatusCodes.Status200OK)]
     public async Task<ActionResult<SupportTicketReportDto>> GenerateReport(
         [FromBody] SupportReportRequestDto request)
@@ -550,7 +595,7 @@ public class SupportTicketsController : ControllerBase
     /// Admin/Super Admin only
     /// </summary>
     [HttpGet("all-tickets/count")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(typeof(int), StatusCodes.Status200OK)]
     public async Task<ActionResult<int>> GetAllTicketsCount()
     {
@@ -571,7 +616,7 @@ public class SupportTicketsController : ControllerBase
     /// Admin/Super Admin only
     /// </summary>
     [HttpGet("unsolved/count")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(typeof(int), StatusCodes.Status200OK)]
     public async Task<ActionResult<int>> GetUnsolvedTicketsCount()
     {
@@ -590,6 +635,54 @@ public class SupportTicketsController : ControllerBase
     #endregion
 
     #region Helper Methods
+
+    private async Task NotifySupportAdminsAsync(string title, string message)
+    {
+        try
+        {
+            await SendTicketNotificationAsync(title, message, await GetActiveSupportAdminsAsync());
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Could not resolve Admin/SuperAdmin recipients for support-ticket notification");
+        }
+    }
+
+    private async Task NotifyTicketOwnerOfStatusChangeAsync(Guid ticketId, string adminUserId, string statusName)
+    {
+        try
+        {
+            var ticket = await _ticketService.GetTicketDetailsAsync(ticketId, adminUserId, isAdmin: true);
+            if (Guid.TryParse(ticket.CreatedByUserId, out var creatorId))
+            {
+                await SendTicketNotificationAsync(
+                    "Support ticket status updated",
+                    $"Ticket #{ticket.TicketNumber}: {ticket.Title} status changed to {statusName}.",
+                    new[] { creatorId });
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Could not notify the owner of support ticket {TicketId} about its status change", ticketId);
+        }
+    }
+
+    private async Task<Guid[]> GetActiveSupportAdminsAsync()
+    {
+        var admins = await _userManager.GetUsersInRoleAsync("Admin");
+        var superAdmins = await _userManager.GetUsersInRoleAsync("SuperAdmin");
+        return admins.Concat(superAdmins)
+            .Where(user => user.IsActive)
+            .Select(user => user.Id)
+            .Distinct()
+            .ToArray();
+    }
+
+    /// <summary>Persist the notification, then push it live without failing the ticket operation.</summary>
+    private async Task SendTicketNotificationAsync(string title, string message, IEnumerable<Guid> recipientIds)
+    {
+        await _notificationDispatcher.RecordAndSendToUsersAsync(title, message, recipientIds);
+    }
 
     private string? GetCurrentUserId()
     {

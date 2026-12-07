@@ -12,7 +12,7 @@
       <form [formGroup]="ticketForm" (ngSubmit)="onSubmit()" *ngIf="!loading">
 
         <!-- Ticket Details (title · category · priority · description · user action) -->
-        <app-collapsible-card titleKey="technicalSupport.ticketDetails" icon="fe-info">
+        <app-collapsible-card titleKey="technicalSupport.ticketDetails" icon="fe-info" [expanded]="true">
           <!-- Title -->
           <div class="form-group">
             <label for="title">
@@ -118,7 +118,7 @@
         </app-collapsible-card>
 
         <!-- System Information (auto-detected · read-only) -->
-        <app-collapsible-card titleKey="technicalSupport.systemInformation" icon="fe-monitor">
+        <app-collapsible-card titleKey="technicalSupport.systemInformation" icon="fe-monitor" [expanded]="true">
           <div class="form-group">
             <label>{{ 'technicalSupport.browserInfo' | translate }}</label>
             <input

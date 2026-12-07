@@ -7,6 +7,7 @@ export interface User {
   isActive: boolean;
   createdOn: Date;
   updatedOn?: Date;
+  lastLogin?: Date | null;
   roles?: string[];
   token?: string;
   charityId?: string;
@@ -14,6 +15,7 @@ export interface User {
   countryId?: number;
   emailConfirmed?: boolean;
   preferredNotificationLanguage?: string;
+  profilePhotoAttachmentId?: string | null;
 }
 
 export interface CreateUserRequest {
@@ -24,6 +26,7 @@ export interface CreateUserRequest {
   password?: string;
   charityId?: string;
   countryId?: number;
+  profilePhotoAttachmentId?: string;
 }
 
 export interface UpdateUserRequest {
@@ -34,6 +37,8 @@ export interface UpdateUserRequest {
   roles?: string[];
   charityId?: string;
   countryId?: number;
+  profilePhotoAttachmentId?: string | null;
+  profilePhotoChanged?: boolean;
 }
 
 export interface UserListResponse {
@@ -52,4 +57,5 @@ export interface UserSearchRequest {
   isActive?: boolean;
   page?: number;
   pageSize?: number;
+  charityId?: string;
 }

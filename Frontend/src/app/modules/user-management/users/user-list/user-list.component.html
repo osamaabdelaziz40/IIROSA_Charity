@@ -85,12 +85,18 @@
                   <th>{{ 'userManagement.roles' | translate }}</th>
                   <th>{{ 'common.status' | translate }}</th>
                   <th>{{ 'userManagement.createdDate' | translate }}</th>
+                  <th>{{ 'userManagement.lastAccess' | translate }}</th>
                   <th>{{ 'common.actions' | translate }}</th>
                 </tr>
               </thead>
               <tbody>
                 <tr *ngFor="let user of users">
-                  <td>{{ user.email }}</td>
+                  <td>
+                    <i class="fas fa-circle mr-1" [class.text-success]="isUserOnline(user.id)" [class.text-muted]="!isUserOnline(user.id)"
+                      [attr.title]="(isUserOnline(user.id) ? 'userManagement.workingNow' : 'userManagement.notWorkingNow') | translate"
+                      [attr.aria-label]="(isUserOnline(user.id) ? 'userManagement.workingNow' : 'userManagement.notWorkingNow') | translate"></i>
+                    {{ user.email }}
+                  </td>
                   <td>{{ user.fullName }}</td>
                   <td>
                     <span class="badge badge-primary mr-1" *ngFor="let role of user.roles">
@@ -103,12 +109,18 @@
                     </span>
                   </td>
                   <td>{{ user.createdOn | appDate }}</td>
+                  <td>{{ user.lastLogin ? (user.lastLogin | appDate) : ('userManagement.neverAccessed' | translate) }}</td>
                   <td>
                     <div class="dropdown">
                       <button class="btn btn-sm btn-outline-secondary" type="button" data-toggle="dropdown">
                         <i class="fe fe-more-vertical"></i>
                       </button>
                       <div class="dropdown-menu dropdown-menu-right">
+                        <a class="dropdown-item" href="javascript:void(0)" (click)="viewUser(user)">
+                          <i class="fe fe-eye mr-2"></i>
+                          {{ 'userManagement.userDetails' | translate }}
+                        </a>
+                        <div class="dropdown-divider"></div>
                         <a class="dropdown-item" href="javascript:void(0)" (click)="editUser(user)">
                           <i class="fe fe-edit mr-2"></i>
                           {{ 'userManagement.editUser' | translate }}
@@ -117,7 +129,7 @@
                           <i class="fe mr-2" [ngClass]="user.isActive ? 'fe-lock' : 'fe-unlock'"></i>
                           {{ user.isActive ? ('userManagement.deactivate' | translate) : ('userManagement.activate' | translate) }}
                         </a>
-                        <a class="dropdown-item" href="javascript:void(0)" (click)="resetPassword(user)">
+                        <a *ngIf="canResetPasswords" class="dropdown-item" href="javascript:void(0)" (click)="resetPassword(user)">
                           <i class="fe fe-refresh-cw mr-2"></i>
                           {{ 'userManagement.resetPassword' | translate }}
                         </a>

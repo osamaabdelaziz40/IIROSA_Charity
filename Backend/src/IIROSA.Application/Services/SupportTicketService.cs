@@ -7,6 +7,8 @@ using IIROSA.Domain.Entities.TechnicalSupport;
 using IIROSA.Domain.Interfaces;
 using AutoMapper;
 using FluentValidation;
+using Framework.Identity.Data.Entities;
+using Microsoft.AspNetCore.Identity;
 
 namespace IIROSA.Application.Services;
 
@@ -23,6 +25,7 @@ public class SupportTicketService : ISupportTicketService
     private readonly IMapper _mapper;
     private readonly ILogger<SupportTicketService> _logger;
     private readonly IValidator<UpdateSupportTicketDto> _updateValidator;
+    private readonly UserManager<ApplicationUser> _userManager;
 
     public SupportTicketService(
         ISupportTicketRepository ticketRepository,
@@ -31,7 +34,8 @@ public class SupportTicketService : ISupportTicketService
         IUnitOfWork unitOfWork,
         IMapper mapper,
         ILogger<SupportTicketService> logger,
-        IValidator<UpdateSupportTicketDto> updateValidator)
+        IValidator<UpdateSupportTicketDto> updateValidator,
+        UserManager<ApplicationUser> userManager)
     {
         _ticketRepository = ticketRepository;
         _responseRepository = responseRepository;
@@ -40,6 +44,7 @@ public class SupportTicketService : ISupportTicketService
         _mapper = mapper;
         _logger = logger;
         _updateValidator = updateValidator;
+        _userManager = userManager;
     }
 
     // UC-13.1: Create Support Ticket
@@ -153,7 +158,8 @@ public class SupportTicketService : ISupportTicketService
             startDate: filter.StartDate, endDate: filter.EndDate,
             searchTerm: filter.SearchTerm, sortBy: filter.SortBy, sortDirection: filter.SortDirection);
 
-        var ticketDtos = _mapper.Map<IEnumerable<SupportTicketListDto>>(tickets);
+        var ticketDtos = _mapper.Map<List<SupportTicketListDto>>(tickets);
+        await PopulateCreatorDetailsAsync(ticketDtos, tickets.ToList());
 
         return (ticketDtos, totalCount);
     }
@@ -173,7 +179,8 @@ public class SupportTicketService : ISupportTicketService
             isSolved: filter.IsSolved,
             searchTerm: filter.SearchTerm, sortBy: filter.SortBy, sortDirection: filter.SortDirection);
 
-        var ticketDtos = _mapper.Map<IEnumerable<SupportTicketListDto>>(tickets);
+        var ticketDtos = _mapper.Map<List<SupportTicketListDto>>(tickets);
+        await PopulateCreatorDetailsAsync(ticketDtos, tickets.ToList());
 
         return (ticketDtos, totalCount);
     }
@@ -197,7 +204,7 @@ public class SupportTicketService : ISupportTicketService
         {
             var worksheet = package.Workbook.Worksheets.Add("الدعم الفني");
 
-            worksheet.Cells[1, 1].Value = "الرقم";
+            worksheet.Cells[1, 1].Value = "Ticket Number";
             worksheet.Cells[1, 2].Value = "عنوان الطلب";
             worksheet.Cells[1, 3].Value = "التصنيف";
             worksheet.Cells[1, 4].Value = "الأولوية";
@@ -216,10 +223,9 @@ public class SupportTicketService : ISupportTicketService
             }
 
             var row = 2;
-            var serial = 1;
             foreach (var ticket in tickets)
             {
-                worksheet.Cells[row, 1].Value = serial++;
+                worksheet.Cells[row, 1].Value = ticket.TicketNumber;
                 worksheet.Cells[row, 2].Value = ticket.Title;
                 worksheet.Cells[row, 3].Value = ticket.CategoryName ?? "";
                 worksheet.Cells[row, 4].Value = ticket.PriorityName ?? "";
@@ -247,28 +253,55 @@ public class SupportTicketService : ISupportTicketService
         if (ticket == null)
             throw new KeyNotFoundException($"Ticket with ID {dto.TicketId} not found");
 
+        var statuses = await _lookupRepository.GetStatusesAsync();
+        var oldStatus = statuses.FirstOrDefault(s => s.Id == ticket.StatusId);
+        var newStatus = statuses.FirstOrDefault(s => s.Id == dto.StatusId);
+        if (newStatus == null) throw new KeyNotFoundException($"Status with ID {dto.StatusId} not found");
+        if (ticket.StatusId == dto.StatusId && string.IsNullOrWhiteSpace(dto.StatusNote)) return;
         ticket.StatusId = dto.StatusId;
-        _ticketRepository.Update(ticket);
+        // GetByIdAsync uses FindAsync, so this ticket is already tracked. Let EF detect the
+        // changed status instead of marking every column modified (TicketNumber is an identity).
+        await _responseRepository.AddAsync(new TicketResponse
+        {
+            TicketId = dto.TicketId,
+            ResponseText = $"Status changed from {oldStatus?.NameEn ?? oldStatus?.Name ?? ticket.StatusId.ToString()} to {newStatus.NameEn ?? newStatus.Name}" + (string.IsNullOrWhiteSpace(dto.StatusNote) ? string.Empty : $". {dto.StatusNote}"),
+            IsInternalNote = false,
+            RespondedByUserId = adminUserId,
+            ResponderName = "Support Team",
+            ResponderEmail = "support@iirosa.com"
+        });
         await _unitOfWork.SaveChangesAsync();
 
-        // Add status note as a response if provided
-        if (!string.IsNullOrWhiteSpace(dto.StatusNote))
-        {
-            var response = new TicketResponse
-            {
-                TicketId = dto.TicketId,
-                ResponseText = $"Status updated to: {dto.StatusNote}",
-                IsInternalNote = false,
-                RespondedByUserId = adminUserId,
-                ResponderName = "System",
-                ResponderEmail = "system@iirosa.com"
-            };
-
-            await _responseRepository.AddAsync(response);
-            await _unitOfWork.SaveChangesAsync();
-        }
-
         _logger.LogInformation("Ticket status updated successfully");
+    }
+
+    public async Task ReopenTicketAsync(Guid ticketId, string userId, string reason)
+    {
+        if (string.IsNullOrWhiteSpace(reason) || reason.Trim().Length < 3)
+            throw new ArgumentException("A reopening reason of at least 3 characters is required", nameof(reason));
+        if (!await _ticketRepository.HasUserAccessAsync(ticketId, userId))
+            throw new UnauthorizedAccessException("You do not have permission to reopen this ticket");
+        var ticket = await _ticketRepository.GetByIdAsync(ticketId)
+            ?? throw new KeyNotFoundException($"Ticket with ID {ticketId} not found");
+        var statuses = (await _lookupRepository.GetStatusesAsync()).ToList();
+        var closed = statuses.FirstOrDefault(s => s.NameEn == "Closed" || s.Name == "Closed");
+        var open = statuses.FirstOrDefault(s => s.NameEn == "Open" || s.Name == "Open");
+        if (closed == null || open == null) throw new InvalidOperationException("Open and Closed ticket statuses must be configured");
+        if (ticket.StatusId != closed.Id) throw new InvalidOperationException("Only closed tickets can be reopened");
+        ticket.StatusId = open.Id;
+        ticket.IsSolved = false;
+        // The ticket was loaded through FindAsync and is tracked; avoid marking the identity
+        // TicketNumber column modified when reopening it.
+        await _responseRepository.AddAsync(new TicketResponse
+        {
+            TicketId = ticketId,
+            ResponseText = $"Ticket reopened by its owner. Status changed from Closed to Open. Reason: {reason.Trim()}",
+            IsInternalNote = false,
+            RespondedByUserId = userId,
+            ResponderName = "Ticket owner",
+            ResponderEmail = string.Empty
+        });
+        await _unitOfWork.SaveChangesAsync();
     }
 
     // UC-13.6: Mark Ticket as Solved (Admin/Super Admin only)
@@ -297,7 +330,7 @@ public class SupportTicketService : ISupportTicketService
             ticket.AttachmentFileSize = dto.AttachmentFileSize;
         }
 
-        _ticketRepository.Update(ticket);
+        // FindAsync returns a tracked entity; avoid marking the identity TicketNumber modified.
         await _unitOfWork.SaveChangesAsync();
 
         // Add resolution as a response
@@ -376,7 +409,9 @@ public class SupportTicketService : ISupportTicketService
         var responses = await _responseRepository.GetByTicketIdAsync(ticketId);
 
         var ticketDetail = _mapper.Map<SupportTicketDetailDto>(ticket);
-        var responseDtos = _mapper.Map<IEnumerable<TicketResponseDto>>(responses);
+        await PopulateCreatorDetailsAsync(ticketDetail);
+        var responseDtos = _mapper.Map<List<TicketResponseDto>>(responses);
+        await PopulateResponderNamesAsync(responseDtos);
         ticketDetail.PublicResponses = responseDtos.Where(r => !r.IsInternalNote).ToList();
         // Internal notes must never reach a non-admin caller (the ticket creator) — the
         // frontend only hides them visually, so the payload itself is filtered.
@@ -401,7 +436,8 @@ public class SupportTicketService : ISupportTicketService
             isSolved: filter.IsSolved,
             searchTerm: filter.SearchTerm, sortBy: filter.SortBy, sortDirection: filter.SortDirection);
 
-        var ticketDtos = _mapper.Map<IEnumerable<SupportTicketListDto>>(tickets);
+        var ticketDtos = _mapper.Map<List<SupportTicketListDto>>(tickets);
+        await PopulateCreatorDetailsAsync(ticketDtos, tickets.ToList());
 
         return (ticketDtos, totalCount);
     }
@@ -419,8 +455,10 @@ public class SupportTicketService : ISupportTicketService
             TotalTickets = tickets.Count(),
             SolvedTickets = tickets.Count(t => t.IsSolved),
             UnsolvedTickets = tickets.Count(t => !t.IsSolved),
-            Tickets = _mapper.Map<IEnumerable<SupportTicketListDto>>(tickets)
+            Tickets = _mapper.Map<List<SupportTicketListDto>>(tickets)
         };
+
+        await PopulateCreatorDetailsAsync((List<SupportTicketListDto>)report.Tickets, tickets.ToList());
 
         // Group by status
         report.TicketsByStatus = tickets
@@ -553,6 +591,69 @@ public class SupportTicketService : ISupportTicketService
             throw new ValidationException(failures);
     }
 
+    private async Task PopulateCreatorDetailsAsync(SupportTicketDetailDto ticket)
+    {
+        var creator = await _userManager.FindByIdAsync(ticket.CreatedByUserId);
+        ticket.CreatedByUserName = creator?.FullName ?? string.Empty;
+        ticket.CreatedByEmail = creator?.Email ?? string.Empty;
+
+        if (Guid.TryParse(ticket.AssignedTo, out _))
+        {
+            var assignee = await _userManager.FindByIdAsync(ticket.AssignedTo);
+            ticket.AssignedToName = assignee?.FullName ?? string.Empty;
+        }
+    }
+
+    private async Task PopulateResponderNamesAsync(IReadOnlyList<TicketResponseDto> responses)
+    {
+        var userIds = responses
+            .Select(response => response.RespondedByUserId)
+            .Where(userId => Guid.TryParse(userId, out _))
+            .Select(userId => Guid.Parse(userId))
+            .Distinct()
+            .ToList();
+        if (userIds.Count == 0) return;
+
+        var users = await _userManager.Users
+            .Where(user => userIds.Contains(user.Id))
+            .ToDictionaryAsync(user => user.Id);
+
+        foreach (var response in responses)
+        {
+            if (Guid.TryParse(response.RespondedByUserId, out var userId) && users.TryGetValue(userId, out var user))
+                response.ResponderUserName = user.FullName ?? user.UserName;
+        }
+    }
+
+    private async Task PopulateCreatorDetailsAsync(
+        IReadOnlyList<SupportTicketListDto> ticketDtos,
+        IReadOnlyList<SupportTicket> sourceTickets)
+    {
+        var userIds = sourceTickets
+            .SelectMany(ticket => new[] { ticket.CreatedByUserId, ticket.AssignedTo })
+            .Where(id => Guid.TryParse(id, out _))
+            .Select(id => Guid.Parse(id!))
+            .Distinct()
+            .ToList();
+        if (userIds.Count == 0) return;
+
+        var users = await _userManager.Users
+            .Where(user => userIds.Contains(user.Id))
+            .ToDictionaryAsync(user => user.Id);
+
+        for (var index = 0; index < Math.Min(ticketDtos.Count, sourceTickets.Count); index++)
+        {
+            var dto = ticketDtos[index];
+            var ticket = sourceTickets[index];
+
+            if (Guid.TryParse(ticket.CreatedByUserId, out var creatorId) && users.TryGetValue(creatorId, out var creator))
+                dto.CreatedByUserName = creator.FullName ?? string.Empty;
+
+            if (Guid.TryParse(ticket.AssignedTo, out var assigneeId) && users.TryGetValue(assigneeId, out var assignee))
+                dto.AssignedToName = assignee.FullName ?? string.Empty;
+        }
+    }
+
     // Private helper method to get ticket with full details
     private async Task<SupportTicketDto> GetTicketWithDetailsAsync(Guid ticketId)
     {
@@ -565,6 +666,9 @@ public class SupportTicketService : ISupportTicketService
         var responses = await _responseRepository.GetByTicketIdAsync(ticketId);
 
         var ticketDto = _mapper.Map<SupportTicketDto>(ticket);
+        var creator = await _userManager.FindByIdAsync(ticket.CreatedByUserId);
+        ticketDto.CreatedByUserName = creator?.FullName ?? string.Empty;
+        ticketDto.CreatedByEmail = creator?.Email ?? string.Empty;
         ticketDto.ResponseCount = responses.Count();
 
         return ticketDto;

@@ -2,7 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import Swal from 'sweetalert2';
 import { NotificationService } from '../../../core/services/notification.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { UserManagementService } from '../services/user-management.service';
@@ -11,13 +12,13 @@ import { User } from '../../../core/models/user.model';
 import { CharityDto } from '../../charities/models/charity.model';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components';
+import { UserAccountSummaryComponent } from '../../../shared/components/user-account-summary/user-account-summary.component';
 
 @Component({
   selector: 'app-user-profile',
   standalone: true,
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, TranslateModule, PageHeaderComponent, BreadcrumbComponent],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, TranslateModule, PageHeaderComponent, BreadcrumbComponent, UserAccountSummaryComponent],
   templateUrl: './user-profile.component.html',
-  styleUrls: ['./user-profile.component.scss']
 })
 export class UserProfileComponent implements OnInit {
   user?: User;
@@ -37,7 +38,8 @@ export class UserProfileComponent implements OnInit {
     private users: UserManagementService,
     private charities: CharityService,
     private fb: FormBuilder,
-    private notification: NotificationService
+    private notification: NotificationService,
+    private translate: TranslateService
   ) {
     this.profileForm = this.fb.group({
       fullName: ['', Validators.required],
@@ -49,7 +51,7 @@ export class UserProfileComponent implements OnInit {
   ngOnInit(): void {
     const signedIn = this.auth.getCurrentUser();
     if (!signedIn?.id) {
-      this.error = 'Unable to identify the signed-in user.';
+      this.error = this.translate.instant('userProfile.identifyUserFailed');
       this.loading = false;
       return;
     }
@@ -68,7 +70,7 @@ export class UserProfileComponent implements OnInit {
           error: () => { this.loading = false; }
         });
       },
-      error: () => { this.error = 'Unable to load your profile.'; this.loading = false; }
+      error: () => { this.error = this.translate.instant('userProfile.loadFailed'); this.loading = false; }
     });
   }
 
@@ -84,11 +86,11 @@ export class UserProfileComponent implements OnInit {
         this.profileForm.patchValue({ fullName: user.fullName, email: user.email, phoneNumber: user.phoneNumber || '' });
         this.editing = false;
         this.saving = false;
-        this.notification.success('Profile updated successfully');
+        this.notification.success(this.translate.instant('userProfile.updateSuccess'));
       },
       error: err => {
         this.saving = false;
-        this.notification.error(err?.error?.message || 'Failed to update profile');
+        this.notification.error(err?.error?.message || this.translate.instant('userProfile.updateFailed'));
       }
     });
   }
@@ -102,21 +104,58 @@ export class UserProfileComponent implements OnInit {
     });
   }
 
+  async changePassword(): Promise<void> {
+    const escapeHtml = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const currentLabel = escapeHtml(this.translate.instant('userProfile.currentPassword'));
+    const newLabel = escapeHtml(this.translate.instant('userProfile.newPassword'));
+    const confirmLabel = escapeHtml(this.translate.instant('userProfile.confirmNewPassword'));
+    const result = await Swal.fire({
+      title: this.translate.instant('userProfile.changePassword'),
+      html: `<input id="profile-current-password" class="swal2-input" type="password" autocomplete="current-password" placeholder="${currentLabel}">
+             <input id="profile-new-password" class="swal2-input" type="password" autocomplete="new-password" placeholder="${newLabel}">
+             <input id="profile-confirm-password" class="swal2-input" type="password" autocomplete="new-password" placeholder="${confirmLabel}">`,
+      focusConfirm: false,
+      showCancelButton: true,
+      confirmButtonText: this.translate.instant('userProfile.changePassword'),
+      cancelButtonText: this.translate.instant('common.cancel'),
+      reverseButtons: document.documentElement.dir === 'rtl',
+      preConfirm: () => {
+        const oldPassword = (document.getElementById('profile-current-password') as HTMLInputElement)?.value;
+        const newPassword = (document.getElementById('profile-new-password') as HTMLInputElement)?.value;
+        const confirmPassword = (document.getElementById('profile-confirm-password') as HTMLInputElement)?.value;
+        if (!oldPassword || !newPassword || !confirmPassword) {
+          Swal.showValidationMessage(this.translate.instant('userProfile.passwordsRequired'));
+          return;
+        }
+        if (newPassword !== confirmPassword) {
+          Swal.showValidationMessage(this.translate.instant('userProfile.passwordsDoNotMatch'));
+          return;
+        }
+        return { oldPassword, newPassword };
+      }
+    });
+
+    if (!result.isConfirmed || !result.value) return;
+    this.users.changeMyPassword(result.value.oldPassword, result.value.newPassword).subscribe({
+      next: () => this.notification.success(this.translate.instant('userProfile.passwordChanged')),
+      error: err => this.notification.error(err?.error?.message || this.translate.instant('userProfile.passwordChangeFailed'))
+    });
+  }
+
   get userFields(): { label: string; value: unknown }[] {
     if (!this.user) return [];
     return [
-      { label: 'Full name', value: this.user.fullName },
-      { label: 'Username', value: this.user.userName },
-      { label: 'Email', value: this.user.email },
-      { label: 'Phone number', value: this.user.phoneNumber },
-      { label: 'Roles', value: this.user.roles?.join(', ') },
-      { label: 'Status', value: this.user.isActive ? 'Active' : 'Inactive' },
-      { label: 'Email verified', value: this.user.emailConfirmed === undefined ? undefined : (this.user.emailConfirmed ? 'Yes' : 'No') },
-      { label: 'Preferred language', value: this.user.preferredNotificationLanguage },
-      { label: 'Country ID', value: this.user.countryId },
-      { label: 'Created on', value: this.user.createdOn },
-      { label: 'Updated on', value: this.user.updatedOn },
-      { label: 'User ID', value: this.user.id }
+      { label: 'userProfile.fields.fullName', value: this.user.fullName },
+      { label: 'userProfile.fields.username', value: this.user.userName },
+      { label: 'common.email', value: this.user.email },
+      { label: 'common.phoneNumber', value: this.user.phoneNumber },
+      { label: 'userProfile.fields.roles', value: this.user.roles?.join(', ') },
+      { label: 'common.status', value: this.user.isActive ? 'common.active' : 'common.inactive' },
+      { label: 'userProfile.fields.emailVerified', value: this.user.emailConfirmed === undefined ? undefined : (this.user.emailConfirmed ? 'common.yes' : 'common.no') },
+      { label: 'userProfile.fields.preferredLanguage', value: this.user.preferredNotificationLanguage },
+      { label: 'userProfile.fields.country', value: this.user.countryId },
+      { label: 'common.createdDate', value: this.user.createdOn },
+      { label: 'common.modifiedDate', value: this.user.updatedOn }
     ];
   }
 
@@ -124,23 +163,22 @@ export class UserProfileComponent implements OnInit {
     if (!this.charity) return [];
     const c = this.charity;
     return [
-      { label: 'Reference code', value: c.code }, { label: 'Type', value: c.ngoType },
-      { label: 'Address', value: [c.address, c.streetName, c.village, c.city, c.postalCode].filter(Boolean).join(', ') },
-      { label: 'Country', value: c.countryName || c.countryId }, { label: 'Region', value: c.regionName || c.regionId },
-      { label: 'Center', value: c.centerName || c.centerId }, { label: 'Email', value: c.email },
-      { label: 'Phone', value: c.phone }, { label: 'Secondary phone', value: c.phone2 },
-      { label: 'Home phone', value: c.homePhone }, { label: 'Fax', value: c.fax },
-      { label: 'Mailbox', value: c.mailBox }, { label: 'Map location', value: c.ngoMapLocation },
-      { label: 'Bank', value: c.bankName || c.bankId }, { label: 'Bank account', value: c.bankAccount },
-      { label: 'IBAN', value: c.iban }, { label: 'Chairperson', value: c.bossName },
-      { label: 'Chairperson job title', value: c.bossJobName }, { label: 'Chairperson phones', value: [c.bossPhone1, c.bossPhone2].filter(Boolean).join(', ') },
-      { label: 'Responsible job title', value: c.responsibleJobName }, { label: 'Responsible phones', value: [c.responsiblePhone1, c.responsiblePhone2].filter(Boolean).join(', ') },
-      { label: 'Receiving donations', value: c.receivingDonations ? 'Yes' : 'No' },
-      { label: 'Status', value: c.isActive ? 'Active' : 'Inactive' },
-      { label: 'Locked', value: c.isLocked ? 'Yes' : 'No' }, { label: 'Notes', value: c.notes },
-      { label: 'Created on', value: c.createdOn }, { label: 'Modified on', value: c.modifiedOn },
-      { label: 'Family count', value: c.familyCount }, { label: 'Orphan count', value: c.orphanCount },
-      { label: 'Charity ID', value: c.id }
+      { label: 'userProfile.charityFields.referenceCode', value: c.code }, { label: 'userProfile.charityFields.type', value: c.ngoType },
+      { label: 'userProfile.charityFields.address', value: [c.address, c.streetName, c.village, c.city, c.postalCode].filter(Boolean).join(', ') },
+      { label: 'userProfile.charityFields.country', value: c.countryName || c.countryId }, { label: 'userProfile.charityFields.region', value: c.regionName || c.regionId },
+      { label: 'userProfile.charityFields.center', value: c.centerName || c.centerId }, { label: 'common.email', value: c.email },
+      { label: 'common.phoneNumber', value: c.phone }, { label: 'userProfile.charityFields.secondaryPhone', value: c.phone2 },
+      { label: 'userProfile.charityFields.homePhone', value: c.homePhone }, { label: 'userProfile.charityFields.fax', value: c.fax },
+      { label: 'userProfile.charityFields.mailbox', value: c.mailBox }, { label: 'userProfile.charityFields.mapLocation', value: c.ngoMapLocation },
+      { label: 'userProfile.charityFields.bank', value: c.bankName || c.bankId }, { label: 'userProfile.charityFields.bankAccount', value: c.bankAccount },
+      { label: 'userProfile.charityFields.iban', value: c.iban }, { label: 'userProfile.charityFields.chairperson', value: c.bossName },
+      { label: 'userProfile.charityFields.chairpersonJobTitle', value: c.bossJobName }, { label: 'userProfile.charityFields.chairpersonPhones', value: [c.bossPhone1, c.bossPhone2].filter(Boolean).join(', ') },
+      { label: 'userProfile.charityFields.responsibleJobTitle', value: c.responsibleJobName }, { label: 'userProfile.charityFields.responsiblePhones', value: [c.responsiblePhone1, c.responsiblePhone2].filter(Boolean).join(', ') },
+      { label: 'userProfile.charityFields.receivingDonations', value: c.receivingDonations ? 'common.yes' : 'common.no' },
+      { label: 'common.status', value: c.isActive ? 'common.active' : 'common.inactive' },
+      { label: 'userProfile.charityFields.locked', value: c.isLocked ? 'common.yes' : 'common.no' }, { label: 'userProfile.charityFields.notes', value: c.notes },
+      { label: 'common.createdDate', value: c.createdOn }, { label: 'common.modifiedDate', value: c.modifiedOn },
+      { label: 'userProfile.charityFields.familyCount', value: c.familyCount }, { label: 'userProfile.charityFields.orphanCount', value: c.orphanCount }
     ];
   }
 }

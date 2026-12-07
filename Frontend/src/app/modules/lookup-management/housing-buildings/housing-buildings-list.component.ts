@@ -11,16 +11,25 @@ import {
   LookupFilterDto,
   LookupPagedResult
 } from '../models/lookup.model';
-import { PaginationComponent } from '../../../shared/components';
+import { PaginationComponent, BreadcrumbComponent, PageHeaderComponent, BreadcrumbItem } from '../../../shared/components';
 
 @Component({
   selector: 'app-housing-buildings-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslateModule, PaginationComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslateModule, PaginationComponent, BreadcrumbComponent, PageHeaderComponent],
   templateUrl: './housing-buildings-list.component.html',
   styleUrls: ['./housing-buildings-list.component.scss']
 })
 export class HousingBuildingsListComponent implements OnInit {
+  breadcrumbs: BreadcrumbItem[] = [
+    { label: 'common.home', url: '/dashboard' },
+    { label: 'lookupManagement.title', url: '/lookup-management' },
+    { label: 'lookupManagement.housingBuildings.title' }
+  ];
+  pageActions = [
+    { label: 'lookupManagement.addHousingBuilding', type: 'primary', icon: 'fe-plus', click: () => this.openCreateModal() },
+    { label: 'common.export', type: 'success', icon: 'fe-download', click: () => this.exportBuildings() }
+  ];
   buildings: HousingBuildingDto[] = [];
   loading = false;
 

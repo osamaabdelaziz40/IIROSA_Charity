@@ -2,6 +2,7 @@
 // Field names match the API JSON exactly — camelCase mirrors of the C# DTOs.
 export interface SupportTicket {
   id: string;
+  ticketNumber: number;
   title: string;
   message?: string;
 
@@ -57,6 +58,7 @@ export interface TicketResponse {
   isInternalNote: boolean;
   respondedByUserId: string;
   responderName?: string;
+  responderUserName?: string;
   responderEmail?: string;
   attachmentFileName?: string;
   attachmentFilePath?: string;

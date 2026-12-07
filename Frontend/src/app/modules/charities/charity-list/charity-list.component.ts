@@ -18,6 +18,7 @@ import { SharedModule } from '../../../shared/shared.module';
 import { DropDownComponent } from '../../../shared/components/drop-down/drop-down.component';
 import { Subject, Subscription } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-charity-list',
@@ -558,15 +559,21 @@ export class CharityListComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const confirmed = await this.notification.confirm(
-      this.getTranslation('charities.confirmResetPassword', { name: charity.name })
-    );
+    const passwordPrompt = await Swal.fire({
+      title: this.getTranslation('charities.resetPassword'),
+      text: this.getTranslation('charities.enterNewPassword', { name: charity.name }),
+      input: 'password',
+      inputAttributes: { autocomplete: 'new-password', autocapitalize: 'off' },
+      inputPlaceholder: this.getTranslation('charities.newPassword'),
+      inputValidator: value => !value?.trim() ? this.getTranslation('charities.passwordRequired') : undefined,
+      showCancelButton: true,
+      confirmButtonText: this.getTranslation('charities.resetPassword'),
+      cancelButtonText: this.getTranslation('common.cancel'),
+      reverseButtons: document.documentElement.dir === 'rtl'
+    });
+    if (!passwordPrompt.isConfirmed || !passwordPrompt.value) return;
 
-    if (!confirmed) {
-      return;
-    }
-
-    this.charityService.resetPassword(charity.id).subscribe({
+    this.charityService.resetPassword(charity.id, passwordPrompt.value).subscribe({
       next: (result: CharityPasswordResetResult) => {
         this.notification.showGeneratedPassword({
           title: this.getTranslation('charities.resetPasswordSuccess'),
@@ -589,7 +596,8 @@ export class CharityListComponent implements OnInit, OnDestroy {
         const failed = this.getTranslation('charities.resetPasswordFailed');
         // A reset fails for a reason the operator has to act on — no linked account, a locked
         // account — so the server's message travels with the translated prefix.
-        this.notification.error(error?.message ? `${failed}: ${error.message}` : failed);
+        const message = error?.error?.message || error?.message;
+        this.notification.error(message ? `${failed}: ${message}` : failed);
       }
     });
   }

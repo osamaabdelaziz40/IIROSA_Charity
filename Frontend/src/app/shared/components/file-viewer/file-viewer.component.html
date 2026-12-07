@@ -18,6 +18,7 @@
       [src]="safeUrl"
       [alt]="alt"
       class="file-viewer-image"
+      [ngClass]="options.imageClass"
       (error)="onImageError($event)"
       (load)="onImageLoad($event)">
   </ng-container>

@@ -5083,6 +5083,11 @@ namespace IIROSA.Infrastructure.Migrations
                     b.Property<int>("StatusId")
                         .HasColumnType("int");
 
+                    b.Property<long>("TicketNumber")
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("TicketNumber"));
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -5115,6 +5120,9 @@ namespace IIROSA.Infrastructure.Migrations
                     b.HasIndex("ResolvedOn");
 
                     b.HasIndex("StatusId");
+
+                    b.HasIndex("TicketNumber")
+                        .IsUnique();
 
                     b.ToTable("SupportTicket", "IIROSA");
                 });

@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { PaginationComponent } from '../../../shared/components';
+import { PaginationComponent, BreadcrumbComponent, PageHeaderComponent, BreadcrumbItem } from '../../../shared/components';
 import { LookupManagementService } from '../services/lookup-management.service';
 import {
   RegionDto,
@@ -17,11 +17,20 @@ import {
 @Component({
   selector: 'app-regions-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslateModule, PaginationComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslateModule, PaginationComponent, BreadcrumbComponent, PageHeaderComponent],
   templateUrl: './regions-list.component.html',
   styleUrls: ['./regions-list.component.scss']
 })
 export class RegionsListComponent implements OnInit {
+  breadcrumbs: BreadcrumbItem[] = [
+    { label: 'common.home', url: '/dashboard' },
+    { label: 'lookupManagement.title', url: '/lookup-management' },
+    { label: 'lookupManagement.regions.title' }
+  ];
+  pageActions = [
+    { label: 'lookupManagement.addRegion', type: 'primary', icon: 'fe-plus', click: () => this.openCreateModal() },
+    { label: 'common.export', type: 'success', icon: 'fe-download', click: () => this.exportRegions() }
+  ];
   regions: RegionDto[] = [];
   filteredRegions: RegionDto[] = [];
   countries: CountryDto[] = [];

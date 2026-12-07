@@ -224,6 +224,15 @@ namespace IIROSA.Application
                 // Director (Admin); SuperAdmin-only locked them out of every employee/user
                 // write while reads stayed Admin-accessible
                 options.AddPolicy("CanManageUsers", policy => policy.RequireRole("SuperAdmin", "Admin"));
+                options.AddPolicy("CanManageCharityUsers", policy => policy.RequireRole("SuperAdmin", "Admin", "Charity"));
+                foreach (var permission in new[] { "users.view", "users.create", "users.edit", "users.activate", "users.resetPassword", "users.permissions", "users.delete" })
+                {
+                    var policyName = "Permission:" + permission;
+                    options.AddPolicy(policyName, policy => policy.RequireAssertion(context =>
+                        context.User.IsInRole("SuperAdmin") || context.User.IsInRole("Admin") ||
+                        (permission.StartsWith("users.", StringComparison.OrdinalIgnoreCase) && context.User.IsInRole("Charity")) ||
+                        context.User.HasClaim("permission", permission)));
+                }
                 options.AddPolicy("CanManageRoles", policy => policy.RequireRole("SuperAdmin"));
                 options.AddPolicy("CanViewReports", policy => policy.RequireRole("SuperAdmin", "Admin", "Charity", "Accountant", "FinancialOfficer"));
                 options.AddPolicy("CanManageFinance", policy => policy.RequireRole("SuperAdmin", "Accountant", "FinancialOfficer"));

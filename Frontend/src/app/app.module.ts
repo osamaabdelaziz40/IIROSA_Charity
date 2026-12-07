@@ -11,12 +11,16 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { MainLayoutComponent } from './layouts/main-layout/main-layout.component';
+import { MainLayoutHeaderComponent } from './layouts/main-layout/header/header.component';
+import { MainLayoutMenuComponent } from './layouts/main-layout/menu/menu.component';
+import { MainLayoutFooterComponent } from './layouts/main-layout/footer/footer.component';
 import { AuthLayoutComponent } from './layouts/auth-layout/auth-layout.component';
 import { SharedPipesModule } from './shared/pipes/shared-pipes.module';
 import { AuthInterceptor } from './core/interceptors/auth.interceptor';
 import { SessionTimeoutHandlerComponent } from './shared/components/session-timeout-handler/session-timeout-handler.component';
 import { SignalrToastComponent } from './shared/components/signalr-toast/signalr-toast.component';
 import { ImpersonationModule } from './shared/impersonation.module';
+import { ReportProblemComponent } from './shared/components/report-problem/report-problem.component';
 
 // Factory function to load translation files
 export function HttpLoaderFactory(http: HttpClient) {
@@ -27,7 +31,11 @@ export function HttpLoaderFactory(http: HttpClient) {
   declarations: [
     AppComponent,
     MainLayoutComponent,
-    AuthLayoutComponent
+    MainLayoutHeaderComponent,
+    MainLayoutMenuComponent,
+    MainLayoutFooterComponent,
+    AuthLayoutComponent,
+    ReportProblemComponent
   ],
   imports: [
     BrowserModule,

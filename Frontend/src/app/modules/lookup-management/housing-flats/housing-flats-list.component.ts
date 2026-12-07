@@ -4,6 +4,7 @@ import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } 
 import { RouterModule } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { LookupManagementService } from '../services/lookup-management.service';
+import { BreadcrumbComponent, PageHeaderComponent, BreadcrumbItem } from '../../../shared/components';
 import {
   LookupDto,
   HousingFlatDto,
@@ -14,11 +15,20 @@ import {
 @Component({
   selector: 'app-housing-flats-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslateModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslateModule, BreadcrumbComponent, PageHeaderComponent],
   templateUrl: './housing-flats-list.component.html',
   styleUrls: ['./housing-flats-list.component.scss']
 })
 export class HousingFlatsListComponent implements OnInit {
+  breadcrumbs: BreadcrumbItem[] = [
+    { label: 'common.home', url: '/dashboard' },
+    { label: 'lookupManagement.title', url: '/lookup-management' },
+    { label: 'lookupManagement.housingFlats.title' }
+  ];
+  pageActions = [
+    { label: 'lookupManagement.addHousingFlat', type: 'primary', icon: 'fe-plus', click: () => this.openCreateModal() },
+    { label: 'common.export', type: 'success', icon: 'fe-download', click: () => this.exportFlats() }
+  ];
   flats: HousingFlatDto[] = [];
   buildings: LookupDto[] = [];
   selectedBuildingId?: number;

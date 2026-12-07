@@ -213,6 +213,9 @@ namespace Framework.Identity.Migrations
                         .HasColumnType("nvarchar(5)")
                         .HasDefaultValue("ar");
 
+                    b.Property<Guid?>("ProfilePhotoAttachmentId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("SecurityStamp")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -288,8 +291,7 @@ namespace Framework.Identity.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Id")
-                        .HasDatabaseName("IX_UserRoles_Id");
+                    b.HasIndex("Id");
 
                     b.HasIndex("RoleId");
 

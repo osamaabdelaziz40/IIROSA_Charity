@@ -98,6 +98,9 @@ public class NotificationsLogService : INotificationsLogService
         await _unitOfWork.SaveChangesAsync();
     }
 
+    public Task<int> GetUnreadCountForUserAsync(Guid userId, Guid? charityId)
+        => _notificationsLogRepository.GetUnreadCountAsync(userId, charityId);
+
     public async Task MarkAllReadAsync(Guid userId, Guid? charityId)
     {
         await _notificationsLogRepository.MarkAllNotificationsReadAsync(userId, charityId);

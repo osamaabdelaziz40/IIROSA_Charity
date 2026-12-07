@@ -392,6 +392,11 @@ namespace Framework.Identity.Data.Services
         {
             var users = _userManager.Users.AsQueryable();
 
+            if (filter.CharityId.HasValue)
+            {
+                users = users.Where(u => u.CharityId == filter.CharityId.Value);
+            }
+
             if (!string.IsNullOrEmpty(filter.SearchText))
             {
                 users = users.Where(u =>

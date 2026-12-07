@@ -1,0 +1,51 @@
+<button type="button" class="report-problem-button" (click)="open()">
+  <i class="fe fe-flag" aria-hidden="true"></i>
+  {{ 'reportProblem.button' | translate }}
+</button>
+
+<div class="report-problem-backdrop" *ngIf="isOpen" (click)="close()">
+  <section class="report-problem-dialog" role="dialog" aria-modal="true"
+           [attr.aria-label]="'reportProblem.title' | translate" (click)="$event.stopPropagation()">
+    <header class="dialog-header">
+      <h2>{{ 'reportProblem.title' | translate }}</h2>
+      <button type="button" class="close-button" (click)="close()" [attr.aria-label]="'reportProblem.close' | translate">&times;</button>
+    </header>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="dialog-body">
+        <label for="problem-description">{{ 'reportProblem.description' | translate }}</label>
+        <textarea id="problem-description" formControlName="description" rows="6" maxlength="4000"
+                  [placeholder]="'reportProblem.descriptionPlaceholder' | translate"></textarea>
+        <small class="validation-error" *ngIf="form.controls['description'].touched && form.controls['description'].invalid">
+          {{ 'reportProblem.descriptionRequired' | translate }}
+        </small>
+
+        <label for="problem-category">{{ 'reportProblem.category' | translate }}</label>
+        <select id="problem-category" formControlName="categoryId">
+          <option [ngValue]="null">{{ 'reportProblem.selectCategory' | translate }}</option>
+          <option *ngFor="let category of categories" [ngValue]="category.id">
+            {{ (translate.currentLang === 'ar' ? (category.nameAr || category.name) : (category.nameEn || category.name)) }}
+          </option>
+        </select>
+
+        <label for="problem-priority">{{ 'reportProblem.priority' | translate }}</label>
+        <select id="problem-priority" formControlName="priorityId">
+          <option [ngValue]="null">{{ 'reportProblem.selectPriority' | translate }}</option>
+          <option *ngFor="let priority of priorities" [ngValue]="priority.id">
+            {{ (translate.currentLang === 'ar' ? (priority.nameAr || priority.name) : (priority.nameEn || priority.name)) }}
+          </option>
+        </select>
+
+        <label for="problem-url">{{ 'reportProblem.pageUrl' | translate }}</label>
+        <input id="problem-url" type="url" [value]="currentUrl" readonly dir="ltr">
+      </div>
+
+      <footer class="dialog-footer">
+        <button type="button" class="cancel-button" (click)="close()">{{ 'reportProblem.cancel' | translate }}</button>
+        <button type="submit" class="submit-button" [disabled]="isSubmitting || form.invalid">
+          {{ (isSubmitting ? 'reportProblem.submitting' : 'reportProblem.submit') | translate }}
+        </button>
+      </footer>
+    </form>
+  </section>
+</div>

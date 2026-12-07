@@ -10,6 +10,7 @@ namespace IIROSA.Domain.Interfaces;
 public interface INotificationsLogRepository : IRepository<NotificationsLog>
 {
     Task<List<Guid>> GetReadNotificationIdsAsync(Guid userId, IEnumerable<Guid> notificationIds);
+    Task<int> GetUnreadCountAsync(Guid userId, Guid? charityId);
     Task MarkNotificationsReadAsync(Guid userId, IEnumerable<Guid> notificationIds);
     Task MarkAllNotificationsReadAsync(Guid userId, Guid? charityId);
     /// <summary>

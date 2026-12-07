@@ -13,6 +13,7 @@ namespace Framework.Identity.Data.Services.Interfaces
         public string FullName { get; set; }
         public List<string> Roles { get; set; }
         public bool IsActive { get; set; }
+        public Guid? CharityId { get; set; }
         public bool EmailConfirmed { get; set; }
         public DateTime CreatedOn { get; set; }
         public DateTime? UpdatedOn { get; set; }

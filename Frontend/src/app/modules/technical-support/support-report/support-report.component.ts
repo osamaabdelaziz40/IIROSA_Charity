@@ -65,6 +65,7 @@ export class SupportReportComponent {
     }
 
     const header = [
+      this.translate.instant('technicalSupport.ticketNumber'),
       this.translate.instant('technicalSupport.ticketTitle'),
       this.translate.instant('technicalSupport.category'),
       this.translate.instant('technicalSupport.priority'),
@@ -75,6 +76,7 @@ export class SupportReportComponent {
     ];
 
     const rows = this.report.tickets.map(t => [
+      t.ticketNumber,
       t.title,
       t.categoryName ?? '',
       t.priorityName ?? '',

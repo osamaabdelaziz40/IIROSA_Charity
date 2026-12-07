@@ -10,6 +10,9 @@ namespace IIROSA.Domain.Entities.TechnicalSupport;
 /// </summary>
 public class SupportTicket : FullAuditedEntity
 {
+    // Sequential, human-readable ticket reference (database-generated).
+    public long TicketNumber { get; set; }
+
     // Basic Information (UC-13.1)
     public string Title { get; set; } = string.Empty;
     public string Message { get; set; } = string.Empty;

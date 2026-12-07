@@ -14,6 +14,7 @@ export class LoginComponent {
   loginForm: FormGroup;
   submitted = false;
   loading = false;
+  showPassword = false;
   currentLang = 'en';
   isLanguageDropdownOpen = false;
 
@@ -42,6 +43,10 @@ export class LoginComponent {
 
   get f() {
     return this.loginForm.controls;
+  }
+
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
   }
 
   onSubmit(): void {

@@ -12,6 +12,9 @@ import { AppDatePipe } from '../../../../shared/pipes/date.pipe';
 import { RouterModule } from '@angular/router';
 import { BreadcrumbComponent, BreadcrumbItem, DropDownComponent } from '../../../../shared/components';
 import { PaginationComponent } from '../../../../shared/components';
+import Swal from 'sweetalert2';
+import { AuthService } from '../../../../core/services/auth.service';
+import { SignalRService } from '../../../../core/services/signalr.service';
 
 @Component({
   selector: 'app-user-list',
@@ -43,6 +46,8 @@ export class UserListComponent implements OnInit, OnDestroy {
 
   /** Rebuilds translated option labels on language switch; torn down in ngOnDestroy. */
   private langChangeSubscription?: Subscription;
+  private presenceSubscription?: Subscription;
+  private onlineUserIds = new Set<string>();
 
   /** Sentinel id meaning "no filter" — role/status use 'all'. */
   private static readonly ALL = 'all';
@@ -63,6 +68,12 @@ export class UserListComponent implements OnInit, OnDestroy {
       type: 'primary',
       icon: 'fe-plus',
       click: () => this.createUser()
+    },
+    {
+      label: 'common.export',
+      type: 'success',
+      icon: 'fe-download',
+      click: () => this.exportUsers()
     }
   ];
 
@@ -71,7 +82,9 @@ export class UserListComponent implements OnInit, OnDestroy {
     private userManagementService: UserManagementService,
     private notification: NotificationService,
     private translate: TranslateService,
-    private router: Router
+    private router: Router,
+    private auth: AuthService,
+    private signalRService: SignalRService
   ) {
     // Initialize filter form
     this.filterForm = this.fb.group({
@@ -86,6 +99,8 @@ export class UserListComponent implements OnInit, OnDestroy {
     this.initializeStatusOptions();
     this.loadRoles();
     this.loadUsers();
+    this.presenceSubscription = this.signalRService.onlineUserIds$.subscribe(ids => this.onlineUserIds = new Set(ids));
+    this.signalRService.refreshOnlineUsers();
 
     // The option labels are pre-translated (app-drop-down renders raw text), so a
     // language switch needs a rebuild — the translate pipe can't refresh them.
@@ -97,6 +112,11 @@ export class UserListComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.langChangeSubscription?.unsubscribe();
+    this.presenceSubscription?.unsubscribe();
+  }
+
+  isUserOnline(userId: string): boolean {
+    return this.onlineUserIds.has(userId);
   }
 
   /** Status options carry string ids — toOptionId in app-drop-down keeps them verbatim. */
@@ -268,6 +288,10 @@ export class UserListComponent implements OnInit, OnDestroy {
     this.router.navigate(['/user-management/users/create']);
   }
 
+  viewUser(user: User): void {
+    this.router.navigate(['/user-management/users', user.id]);
+  }
+
   /**
    * Open edit user dialog
    * UC-1.3: Update User
@@ -315,15 +339,23 @@ export class UserListComponent implements OnInit, OnDestroy {
    * to acknowledge — a toast would disappear before it could be written down or handed over.
    */
   resetPassword(user: User): void {
-    this.translate
-      .get('userManagement.confirmResetPassword', { name: user.fullName || user.email })
-      .subscribe((message: string) => {
-        this.notification.confirm(message).then((confirmed: boolean) => {
-          if (!confirmed) {
-            return;
-          }
+    if (!this.canResetPasswords) return;
 
-          this.userManagementService.resetPassword(user.id).subscribe({
+    Swal.fire({
+      title: this.translate.instant('userManagement.resetPassword'),
+      text: this.translate.instant('userManagement.enterNewPassword', { name: user.fullName || user.email }),
+      input: 'password',
+      inputAttributes: { autocomplete: 'new-password', autocapitalize: 'off' },
+      inputPlaceholder: this.translate.instant('userManagement.newPassword'),
+      inputValidator: (value) => !value?.trim() ? this.translate.instant('userManagement.passwordRequired') : undefined,
+      showCancelButton: true,
+      confirmButtonText: this.translate.instant('userManagement.resetPassword'),
+      cancelButtonText: this.translate.instant('common.cancel'),
+      reverseButtons: document.documentElement.dir === 'rtl'
+    }).then((result) => {
+      if (!result.isConfirmed || !result.value) return;
+
+      this.userManagementService.resetPassword(user.id, result.value).subscribe({
             next: (result) => {
               this.notification.showGeneratedPassword({
                 title: this.translate.instant('userManagement.passwordReset'),
@@ -343,11 +375,14 @@ export class UserListComponent implements OnInit, OnDestroy {
             error: (error) => {
               console.error('Error resetting password:', error);
               const failed = this.translate.instant('userManagement.resetPasswordFailed');
-              this.notification.error(error?.message ? `${failed}: ${error.message}` : failed);
+              this.notification.error(error?.error?.message ? `${failed}: ${error.error.message}` : failed);
             }
-          });
-        });
       });
+    });
+  }
+
+  get canResetPasswords(): boolean {
+    return this.auth.hasAnyRole(['Admin', 'SuperAdmin']);
   }
 
   /**

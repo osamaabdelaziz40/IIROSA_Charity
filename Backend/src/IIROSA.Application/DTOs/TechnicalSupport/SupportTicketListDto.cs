@@ -7,6 +7,7 @@ namespace IIROSA.Application.DTOs.TechnicalSupport;
 public class SupportTicketListDto
 {
     public Guid Id { get; set; }
+    public long TicketNumber { get; set; }
     public string Title { get; set; } = string.Empty;
 
     // Lookup Properties

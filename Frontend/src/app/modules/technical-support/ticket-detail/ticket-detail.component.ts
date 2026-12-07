@@ -64,6 +64,10 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
   // Mark as solved
   showSolveForm: boolean = false;
   solveForm: FormGroup;
+  showReopenModal = false;
+  reopenReason = '';
+  reopenReasonSubmitted = false;
+  reopeningTicket = false;
 
   constructor(
     private route: ActivatedRoute,
@@ -128,6 +132,7 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
     this.technicalSupportService.getTicketById(id).subscribe({
       next: (ticket: SupportTicket) => {
         this.ticket = ticket;
+        this.selectedStatusId = ticket.statusId;
         this.isOwner = !!this.currentUser && this.currentUser.id === ticket.createdByUserId;
         this.loading = false;
       },
@@ -271,6 +276,39 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
     }
   }
 
+  reopenTicket(): void {
+    if (!this.ticket) return;
+    this.reopenReason = '';
+    this.reopenReasonSubmitted = false;
+    this.showReopenModal = true;
+  }
+
+  closeReopenModal(): void {
+    if (this.reopeningTicket) return;
+    this.showReopenModal = false;
+  }
+
+  submitReopenTicket(): void {
+    if (!this.ticket) return;
+    const reason = this.reopenReason.trim();
+    this.reopenReasonSubmitted = true;
+    if (reason.length < 3) {
+      return;
+    }
+    this.reopeningTicket = true;
+    this.technicalSupportService.reopenTicket(this.ticket.id, reason).subscribe({
+      next: () => {
+        this.showReopenModal = false;
+        this.reopeningTicket = false;
+        this.technicalSupportService.notifyTicketsUpdated();
+      },
+      error: () => {
+        this.reopeningTicket = false;
+        this.notification.error(this.translate.instant('technicalSupport.messages.operationFailed'));
+      }
+    });
+  }
+
   // Helper methods
   canViewTicket(): boolean {
     if (!this.ticket || !this.currentUser) {
@@ -284,16 +322,69 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
     return this.isAdmin;
   }
 
-  shortId(id: string): string {
-    return id ? id.substring(0, 8).toUpperCase() : '';
-  }
-
   trackByResponseId(index: number, response: TicketResponse): string {
     return response.id;
   }
 
   trackByLookupId(index: number, option: LookupOption): number {
     return option.id;
+  }
+
+  getResponderLabel(response: TicketResponse): string {
+    const responderName = response.responderName || '';
+    const userName = response.responderUserName?.trim();
+    if (responderName === 'Support Team') {
+      const supportTeam = this.translate.instant('technicalSupport.history.supportTeam');
+      return userName ? `${supportTeam} (${userName})` : supportTeam;
+    }
+    if (responderName === 'Ticket owner') {
+      const ticketOwner = this.translate.instant('technicalSupport.history.ticketOwner');
+      return userName ? `${ticketOwner} (${userName})` : ticketOwner;
+    }
+    return responderName || this.translate.instant('technicalSupport.unknownUser');
+  }
+
+  formatResponseText(response: TicketResponse): string {
+    const text = response.responseText || '';
+    const statusChange = text.match(/^Status changed from (.+?) to (.+?)(?:\.\s*([\s\S]*))?$/);
+    if (statusChange) {
+      const message = this.translate.instant('technicalSupport.history.statusChanged', {
+        from: this.translateStatusName(statusChange[1]),
+        to: this.translateStatusName(statusChange[2])
+      });
+      return statusChange[3] ? `${message}. ${statusChange[3]}` : message;
+    }
+
+    const reopened = text.match(/^Ticket reopened by its owner\. Status changed from Closed to Open\. Reason:\s*([\s\S]*)$/);
+    if (reopened) {
+      return this.translate.instant('technicalSupport.history.ticketReopened', {
+        from: this.translateStatusName('Closed'),
+        to: this.translateStatusName('Open'),
+        reason: reopened[1]
+      });
+    }
+
+    const solved = text.match(/^Ticket marked as solved\.(?:\r?\n\r?\nResolution:\s*([\s\S]*?))?(?:\r?\n\r?\nSolution Steps:\r?\n([\s\S]*))?$/);
+    if (solved) {
+      const parts = [this.translate.instant('technicalSupport.history.ticketSolved')];
+      if (solved[1]) parts.push(`${this.translate.instant('technicalSupport.history.resolution')}: ${solved[1]}`);
+      if (solved[2]) parts.push(`${this.translate.instant('technicalSupport.history.solutionSteps')}:\n${solved[2]}`);
+      return parts.join('\n\n');
+    }
+
+    return text;
+  }
+
+  private translateStatusName(statusName: string): string {
+    const normalized = statusName.trim().toLocaleLowerCase();
+    const statusKeys: Record<string, string> = {
+      'open': 'open', 'مفتوح': 'open', 'مفتوحة': 'open',
+      'in progress': 'inProgress', 'قيد التنفيذ': 'inProgress',
+      'resolved': 'resolved', 'تم الحل': 'resolved',
+      'closed': 'closed', 'مغلق': 'closed', 'مغلقة': 'closed'
+    };
+    const key = statusKeys[normalized];
+    return key ? this.translate.instant(`technicalSupport.statuses.${key}`) : statusName;
   }
 
   // Form validation
@@ -315,7 +406,9 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
       return this.translate.instant('technicalSupport.validation.responseRequired');
     }
     if (field.errors['minlength']) {
-      return `${this.translate.instant('validation.minLength')} ${field.errors['minlength'].requiredLength}`;
+      return this.translate.instant('validation.minLength', {
+        minLength: field.errors['minlength'].requiredLength
+      });
     }
 
     return this.translate.instant('validation.invalidFormat');
@@ -329,7 +422,9 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
       return this.translate.instant('technicalSupport.validation.resolutionRequired');
     }
     if (field.errors['minlength']) {
-      return `${this.translate.instant('validation.minLength')} ${field.errors['minlength'].requiredLength}`;
+      return this.translate.instant('validation.minLength', {
+        minLength: field.errors['minlength'].requiredLength
+      });
     }
 
     return this.translate.instant('validation.invalidFormat');

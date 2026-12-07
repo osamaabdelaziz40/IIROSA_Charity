@@ -42,7 +42,7 @@ namespace IIROSA.Api.Controllers
         /// <param name="filter">Filter criteria</param>
         /// <returns>Paged list of audit logs</returns>
         [HttpGet]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
         [ProducesResponseType(typeof(PagedAuditLogResponseDto<AuditLogListDto>), StatusCodes.Status200OK)]
         public async Task<ActionResult<PagedAuditLogResponseDto<AuditLogListDto>>> GetFilteredAuditLogs([FromQuery] AuditLogFilterDto filter)
         {
@@ -56,7 +56,7 @@ namespace IIROSA.Api.Controllers
         /// <param name="id">Audit log ID</param>
         /// <returns>Audit log details</returns>
         [HttpGet("{id}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
         [ProducesResponseType(typeof(AuditLogDetailDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<AuditLogDetailDto>> GetById(Guid id)
@@ -80,7 +80,7 @@ namespace IIROSA.Api.Controllers
         /// <param name="entityType">Entity type (e.g., "Family", "Orphan")</param>
         /// <returns>Entity change history</returns>
         [HttpGet("history/{entityId}/{entityType}")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
         [ProducesResponseType(typeof(EntityHistoryDto), StatusCodes.Status200OK)]
         public async Task<ActionResult<EntityHistoryDto>> GetEntityHistory(Guid entityId, string entityType)
         {
@@ -99,7 +99,7 @@ namespace IIROSA.Api.Controllers
         /// <param name="filter">User activity filter criteria</param>
         /// <returns>User activity log with summary</returns>
         [HttpGet("activity/user")]
-        [Authorize(Roles = "SuperAdmin")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin")]
         [ProducesResponseType(typeof(UserActivityLogDto), StatusCodes.Status200OK)]
         public async Task<ActionResult<UserActivityLogDto>> GetUserActivity([FromQuery] UserActivityFilterDto filter)
         {
@@ -115,7 +115,7 @@ namespace IIROSA.Api.Controllers
         /// <param name="dateTo">Optional end date</param>
         /// <returns>User activity summary</returns>
         [HttpGet("activity/summary/{userId}")]
-        [Authorize(Roles = "SuperAdmin")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin")]
         [ProducesResponseType(typeof(UserActivitySummaryDto), StatusCodes.Status200OK)]
         public async Task<ActionResult<UserActivitySummaryDto>> GetUserActivitySummary(
             Guid userId,
@@ -144,7 +144,7 @@ namespace IIROSA.Api.Controllers
         /// <param name="request">Export request parameters</param>
         /// <returns>Exported file</returns>
         [HttpPost("export")]
-        [Authorize(Roles = "SuperAdmin")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin")]
         [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK)]
         public async Task<IActionResult> ExportAuditLogs([FromBody] AuditLogExportRequestDto request)
         {
@@ -171,7 +171,7 @@ namespace IIROSA.Api.Controllers
         /// <param name="search">Search criteria</param>
         /// <returns>Matching audit logs</returns>
         [HttpPost("search")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
         [ProducesResponseType(typeof(PagedAuditLogResponseDto<AuditLogListDto>), StatusCodes.Status200OK)]
         public async Task<ActionResult<PagedAuditLogResponseDto<AuditLogListDto>>> SearchAuditLogs([FromBody] AuditLogSearchDto search)
         {
@@ -190,7 +190,7 @@ namespace IIROSA.Api.Controllers
         /// <param name="request">Comparison request with before and after audit log IDs</param>
         /// <returns>Side-by-side comparison</returns>
         [HttpPost("compare")]
-        [Authorize(Roles = "SuperAdmin,Admin")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
         [ProducesResponseType(typeof(RecordVersionComparisonDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<ActionResult<RecordVersionComparisonDto>> CompareVersions([FromBody] CompareVersionsRequestDto request)
@@ -205,7 +205,7 @@ namespace IIROSA.Api.Controllers
         /// <param name="auditLogId">Audit log ID to preview restore from</param>
         /// <returns>Restore preview</returns>
         [HttpGet("restore/preview/{auditLogId}")]
-        [Authorize(Roles = "SuperAdmin")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin")]
         [ProducesResponseType(typeof(RestorePreviewDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult<RestorePreviewDto>> PreviewRestore(Guid auditLogId)
@@ -225,7 +225,7 @@ namespace IIROSA.Api.Controllers
         /// <param name="request">Restore request with audit log ID and optional reason</param>
         /// <returns>Restore result</returns>
         [HttpPost("restore")]
-        [Authorize(Roles = "SuperAdmin")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin")]
         [ProducesResponseType(typeof(RestoreResultDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<ActionResult<RestoreResultDto>> RestoreVersion([FromBody] RestoreVersionRequestDto request)

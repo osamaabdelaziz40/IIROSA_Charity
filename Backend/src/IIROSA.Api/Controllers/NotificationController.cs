@@ -49,7 +49,7 @@ public class NotificationController : ControllerBase
     /// The admin register — every pushed notification, newest first (UC-NTF list).
     /// </summary>
     [HttpGet]
-    [Authorize(Roles = "Admin,SuperAdmin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "Admin,SuperAdmin")]
     public async Task<ActionResult<NotificationsLogPagedResult>> GetNotifications(
         [FromQuery] NotificationsLogFilterDto filter)
     {
@@ -70,7 +70,7 @@ public class NotificationController : ControllerBase
     /// same register semantics as the list read above.
     /// </summary>
     [HttpGet("statistics")]
-    [Authorize(Roles = "Admin,SuperAdmin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "Admin,SuperAdmin")]
     public async Task<ActionResult<NotificationsLogStatisticsDto>> GetStatistics()
     {
         try
@@ -111,6 +111,15 @@ public class NotificationController : ControllerBase
         }
     }
 
+    [HttpGet("my/unread-count")]
+    public async Task<ActionResult<int>> GetMyUnreadCount()
+    {
+        var userId = CurrentUserId;
+        if (string.IsNullOrEmpty(userId) || !Guid.TryParse(userId, out var userGuid)) return Unauthorized();
+        var user = await _userManager.FindByIdAsync(userId);
+        return Ok(await _notificationsLogService.GetUnreadCountForUserAsync(userGuid, user?.CharityId));
+    }
+
     [HttpPost("my/read")]
     public async Task<IActionResult> MarkMyNotificationsRead([FromBody] List<Guid> notificationIds)
     {
@@ -118,6 +127,7 @@ public class NotificationController : ControllerBase
         if (string.IsNullOrEmpty(userId) || !Guid.TryParse(userId, out var userGuid)) return Unauthorized();
         var user = await _userManager.FindByIdAsync(userId);
         await _notificationsLogService.MarkReadAsync(userGuid, user?.CharityId, notificationIds ?? new List<Guid>());
+        await PushUnreadCountAsync(userGuid, user?.CharityId);
         return NoContent();
     }
 
@@ -128,6 +138,7 @@ public class NotificationController : ControllerBase
         if (string.IsNullOrEmpty(userId) || !Guid.TryParse(userId, out var userGuid)) return Unauthorized();
         var user = await _userManager.FindByIdAsync(userId);
         await _notificationsLogService.MarkAllReadAsync(userGuid, user?.CharityId);
+        await PushUnreadCountAsync(userGuid, user?.CharityId);
         return NoContent();
     }
 
@@ -135,7 +146,7 @@ public class NotificationController : ControllerBase
     /// Detail read for the edit screen (UC-NTF edit).
     /// </summary>
     [HttpGet("{id}")]
-    [Authorize(Roles = "Admin,SuperAdmin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "Admin,SuperAdmin")]
     public async Task<ActionResult<NotificationsLogListDto>> GetNotification(Guid id)
     {
         try
@@ -162,7 +173,7 @@ public class NotificationController : ControllerBase
     /// over SignalR to every resolved recipient.
     /// </summary>
     [HttpPost]
-    [Authorize(Roles = "Admin,SuperAdmin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "Admin,SuperAdmin")]
     public async Task<ActionResult<NotificationsLogListDto>> CreateNotification([FromBody] CreateNotificationsLogDto model)
     {
         try
@@ -197,7 +208,7 @@ public class NotificationController : ControllerBase
     /// until it is explicitly resent.
     /// </summary>
     [HttpPut("{id}")]
-    [Authorize(Roles = "Admin,SuperAdmin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "Admin,SuperAdmin")]
     public async Task<ActionResult<NotificationsLogListDto>> UpdateNotification(Guid id, [FromBody] UpdateNotificationsLogDto model)
     {
         try
@@ -236,7 +247,7 @@ public class NotificationController : ControllerBase
     /// audience and bump the delivery bookkeeping.
     /// </summary>
     [HttpPost("{id}/resend")]
-    [Authorize(Roles = "Admin,SuperAdmin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "Admin,SuperAdmin")]
     public async Task<ActionResult<NotificationsLogListDto>> ResendNotification(Guid id)
     {
         try
@@ -284,11 +295,36 @@ public class NotificationController : ControllerBase
                     type = "info",
                     timestamp = notification.LastSentOn ?? notification.CreatedOn
                 });
+
+            // Publish the authoritative unread count alongside the notification so every
+            // connected client updates its badge without polling the count endpoint.
+            foreach (var deliveredUserId in notification.DeliveredToUserIds.Distinct())
+            {
+                if (!Guid.TryParse(deliveredUserId, out var userGuid)) continue;
+                var user = await _userManager.FindByIdAsync(deliveredUserId);
+                var count = await _notificationsLogService.GetUnreadCountForUserAsync(userGuid, user?.CharityId);
+                await _notificationHubContext.Clients.User(deliveredUserId)
+                    .SendAsync("UnreadCountUpdated", count);
+            }
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "SignalR push failed for notification {NotificationId} — the row stays stored",
                 notification.Id);
+        }
+    }
+
+    private async Task PushUnreadCountAsync(Guid userId, Guid? charityId)
+    {
+        try
+        {
+            var count = await _notificationsLogService.GetUnreadCountForUserAsync(userId, charityId);
+            await _notificationHubContext.Clients.User(userId.ToString())
+                .SendAsync("UnreadCountUpdated", count);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Could not publish unread count for user {UserId}", userId);
         }
     }
 }

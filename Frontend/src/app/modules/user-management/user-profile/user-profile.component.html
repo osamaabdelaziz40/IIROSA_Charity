@@ -1,76 +1,114 @@
-<div class="profile-page">
-  <app-breadcrumb [items]="breadcrumbs"></app-breadcrumb>
-  <app-page-header [title]="'common.profile' | translate"></app-page-header>
+<app-breadcrumb [items]="breadcrumbs"></app-breadcrumb>
+<app-page-header [title]="'common.profile' | translate"></app-page-header>
 
-  <div class="profile-state" *ngIf="loading">Loading profile…</div>
+<div class="container-fluid">
+  <div class="row" *ngIf="loading">
+    <div class="col-12">
+      <div class="card mb-4">
+        <div class="card-body text-center py-5">
+          <div class="spinner-border text-primary" role="status">
+            <span class="sr-only">{{ 'common.loading' | translate }}</span>
+          </div>
+          <p class="mt-3 mb-0 text-muted">{{ 'common.loading' | translate }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="alert alert-danger" *ngIf="!loading && error">{{ error }}</div>
 
   <ng-container *ngIf="!loading && user">
-    <section class="profile-hero">
-      <div class="identity">
-        <div class="profile-avatar"><i class="fe fe-user"></i></div>
-        <div class="identity-copy">
-          <div class="identity-label">My account</div>
-          <h2>{{ user.fullName }}</h2>
-          <p>{{ user.email }}</p>
-          <div class="identity-tags">
-            <span class="profile-tag"><i class="fe fe-shield"></i>{{ user.roles?.join(', ') || 'User' }}</span>
-            <span class="profile-tag" [class.inactive]="!user.isActive"><i class="fe fe-check-circle"></i>{{ user.isActive ? 'Active' : 'Inactive' }}</span>
+    <app-user-account-summary [user]="user" [charityId]="charity?.id" [charityName]="charity?.name" [charityCode]="charity?.code"></app-user-account-summary>
+
+    <div class="row">
+      <div class="col-lg-8">
+        <div class="card mb-4">
+          <div class="card-header d-flex align-items-center justify-content-between">
+            <div>
+              <h4 class="card-title mb-1">{{ 'userManagement.personalInformation' | translate }}</h4>
+              <p class="text-muted mb-0">{{ 'userProfile.updateContactDetails' | translate }}</p>
+            </div>
+            <button *ngIf="!editing" class="btn btn-outline-primary" type="button" (click)="editing = true">
+              <i class="fe fe-edit mr-1"></i>{{ 'common.edit' | translate }}
+            </button>
+          </div>
+          <div class="card-body">
+            <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+              <div class="row">
+                <div class="col-md-6 form-group">
+                  <label for="fullName">{{ 'userProfile.fields.fullName' | translate }}</label>
+                  <input id="fullName" class="form-control" formControlName="fullName" [readonly]="!editing">
+                  <small class="text-danger" *ngIf="editing && profileForm.get('fullName')?.invalid">{{ 'userProfile.fullNameRequired' | translate }}</small>
+                </div>
+                <div class="col-md-6 form-group">
+                  <label for="userName">{{ 'userProfile.fields.username' | translate }}</label>
+                  <input id="userName" class="form-control" [value]="user.userName" readonly>
+                </div>
+                <div class="col-md-6 form-group">
+                  <label for="email">{{ 'userProfile.emailAddress' | translate }}</label>
+                  <input id="email" type="email" class="form-control" formControlName="email" [readonly]="!editing">
+                  <small class="text-danger" *ngIf="editing && profileForm.get('email')?.invalid">{{ 'userProfile.validEmailRequired' | translate }}</small>
+                </div>
+                <div class="col-md-6 form-group">
+                  <label for="phoneNumber">{{ 'common.phoneNumber' | translate }}</label>
+                  <input id="phoneNumber" class="form-control" formControlName="phoneNumber" [readonly]="!editing">
+                </div>
+              </div>
+              <div class="text-right border-top pt-3" *ngIf="editing">
+                <button class="btn btn-light mr-2" type="button" (click)="cancelEdit()">{{ 'common.cancel' | translate }}</button>
+                <button class="btn btn-primary" type="submit" [disabled]="saving">{{ (saving ? 'common.saving' : 'userProfile.saveChanges') | translate }}</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="card mb-4" *ngIf="charity">
+          <div class="card-header d-flex align-items-center justify-content-between flex-wrap">
+            <div>
+              <small class="text-muted">{{ 'userProfile.organization' | translate }}</small>
+              <h4 class="card-title mb-1">{{ charity.name }}</h4>
+              <p class="text-muted mb-0">{{ 'userProfile.charityDescription' | translate }}</p>
+            </div>
+            <a [routerLink]="['/charities', charity.id]" class="btn btn-outline-primary mt-2 mt-md-0">{{ 'userProfile.openCharity' | translate }} <i class="fe fe-arrow-up-right ml-2"></i></a>
+          </div>
+          <div class="card-body">
+            <div class="row">
+              <ng-container *ngFor="let field of charityFields">
+                <div class="col-md-4 mb-3" *ngIf="field.value !== null && field.value !== undefined && field.value !== ''">
+                  <small class="text-muted d-block">{{ field.label | translate }}</small>
+                  <strong class="text-break">{{ field.value }}</strong>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mb-4" *ngIf="!charity && !user.charityId">
+          <div class="card-body text-muted"><i class="fe fe-home mr-2"></i>{{ 'userProfile.notLinkedToCharity' | translate }}</div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card mb-4">
+          <div class="card-header">
+            <h4 class="card-title mb-1">{{ 'userProfile.accountDetails' | translate }}</h4>
+            <p class="text-muted mb-0">{{ 'userProfile.accountInformation' | translate }}</p>
+          </div>
+          <div class="card-body">
+            <dl class="row mb-0">
+              <dt class="col-sm-5">{{ 'userProfile.fields.accountStatus' | translate }}</dt><dd class="col-sm-7">{{ (user.isActive ? 'common.active' : 'common.inactive') | translate }}</dd>
+              <dt class="col-sm-5">{{ 'userProfile.fields.emailVerified' | translate }}</dt><dd class="col-sm-7">{{ (user.emailConfirmed ? 'common.yes' : 'common.no') | translate }}</dd>
+              <dt class="col-sm-5">{{ 'userProfile.fields.preferredLanguage' | translate }}</dt><dd class="col-sm-7">{{ user.preferredNotificationLanguage || '—' }}</dd>
+              <dt class="col-sm-5">{{ 'userProfile.fields.country' | translate }}</dt><dd class="col-sm-7">{{ user.countryId || '—' }}</dd>
+              <dt class="col-sm-5">{{ 'common.createdDate' | translate }}</dt><dd class="col-sm-7">{{ user.createdOn | date:'mediumDate' }}</dd>
+              <dt class="col-sm-5">{{ 'common.modifiedDate' | translate }}</dt><dd class="col-sm-7">{{ user.updatedOn ? (user.updatedOn | date:'mediumDate') : '—' }}</dd>
+            </dl>
+            <button class="btn btn-outline-warning btn-block mt-3" type="button" (click)="changePassword()">
+              <i class="fe fe-lock mr-1"></i>{{ 'userProfile.changePassword' | translate }}
+            </button>
           </div>
         </div>
       </div>
-      <div class="hero-aside" *ngIf="charity">
-        <span>Linked charity</span>
-        <a [routerLink]="['/charities', charity.id]">{{ charity.name }}<i class="fe fe-arrow-up-right"></i></a>
-        <small>Reference {{ charity.code }}</small>
-      </div>
-    </section>
-
-    <div class="profile-columns">
-      <section class="profile-panel">
-        <header class="panel-heading">
-          <div><h3>Personal information</h3><p>Update the contact details on your account.</p></div>
-          <button *ngIf="!editing" class="btn btn-outline-primary" type="button" (click)="editing = true"><i class="fe fe-edit mr-1"></i>Edit</button>
-        </header>
-        <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
-          <div class="form-grid">
-            <div class="form-group"><label for="fullName">Full name</label><input id="fullName" class="form-control" formControlName="fullName" [readonly]="!editing"><small class="field-error" *ngIf="editing && profileForm.get('fullName')?.invalid">Full name is required.</small></div>
-            <div class="form-group"><label for="userName">Username</label><input id="userName" class="form-control" [value]="user.userName" readonly></div>
-            <div class="form-group"><label for="email">Email address</label><input id="email" type="email" class="form-control" formControlName="email" [readonly]="!editing"><small class="field-error" *ngIf="editing && profileForm.get('email')?.invalid">Enter a valid email address.</small></div>
-            <div class="form-group"><label for="phoneNumber">Phone number</label><input id="phoneNumber" class="form-control" formControlName="phoneNumber" [readonly]="!editing"></div>
-          </div>
-          <div class="form-actions" *ngIf="editing">
-            <button class="btn btn-light" type="button" (click)="cancelEdit()">Cancel</button>
-            <button class="btn btn-primary" type="submit" [disabled]="saving">{{ saving ? 'Saving…' : 'Save changes' }}</button>
-          </div>
-        </form>
-      </section>
-
-      <aside class="profile-panel account-panel">
-        <header class="panel-heading"><div><h3>Account details</h3><p>Account information and access.</p></div></header>
-        <div class="detail-list">
-          <div><span>User ID</span><strong>{{ user.id }}</strong></div>
-          <div><span>Account status</span><strong>{{ user.isActive ? 'Active' : 'Inactive' }}</strong></div>
-          <div><span>Email verified</span><strong>{{ user.emailConfirmed ? 'Yes' : 'No' }}</strong></div>
-          <div><span>Preferred language</span><strong>{{ user.preferredNotificationLanguage || '—' }}</strong></div>
-          <div><span>Country ID</span><strong>{{ user.countryId || '—' }}</strong></div>
-          <div><span>Created</span><strong>{{ user.createdOn | date:'mediumDate' }}</strong></div>
-          <div><span>Last updated</span><strong>{{ user.updatedOn ? (user.updatedOn | date:'mediumDate') : '—' }}</strong></div>
-        </div>
-      </aside>
     </div>
-
-    <section class="profile-panel charity-panel" *ngIf="charity">
-      <header class="panel-heading charity-heading">
-        <div><div class="identity-label">ORGANIZATION</div><h3>{{ charity.name }}</h3><p>Charity information associated with your account.</p></div>
-        <a [routerLink]="['/charities', charity.id]" class="btn btn-outline-primary">Open charity reference<i class="fe fe-arrow-up-right ml-2"></i></a>
-      </header>
-      <div class="charity-details">
-        <ng-container *ngFor="let field of charityFields">
-          <div class="charity-field" *ngIf="field.value !== null && field.value !== undefined && field.value !== ''"><span>{{ field.label }}</span><strong>{{ field.value }}</strong></div>
-        </ng-container>
-      </div>
-    </section>
-    <section class="profile-panel no-charity" *ngIf="!charity && !user.charityId"><i class="fe fe-home"></i><span>This account is not linked to a charity.</span></section>
   </ng-container>
 </div>

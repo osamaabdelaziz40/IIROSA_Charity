@@ -39,6 +39,8 @@ namespace Framework.Identity.Data.Services.Interfaces
         Task<bool> RemoveUserFromRoleAsync(Guid userId, string roleName);
         Task<List<string>> GetUserRolesAsync(Guid userId);
         Task<UserListResponseDto> GetUsersFilteredAsync(UserFilterDto filter);
+        Task<IList<System.Security.Claims.Claim>> GetUserClaimsAsync(Guid userId);
+        Task<bool> SetUserClaimsAsync(Guid userId, IEnumerable<System.Security.Claims.Claim> claims);
     }
 
     // NEW DTOs for IIROSA User Role Management
@@ -53,11 +55,13 @@ namespace Framework.Identity.Data.Services.Interfaces
         public bool EmailConfirmed { get; set; }
         public DateTime CreatedOn { get; set; }
         public DateTime? UpdatedOn { get; set; }
+        public DateTime? LastLogin { get; set; }
         public string? PhoneNumber { get; set; }
         public string PreferredNotificationLanguage { get; set; }
         public Guid? CharityId { get; set; }
         public string? CharityName { get; set; }
         public int? CountryId { get; set; }
+        public Guid? ProfilePhotoAttachmentId { get; set; }
     }
 
     public class UserManagementInsertResultDto
@@ -84,6 +88,7 @@ namespace Framework.Identity.Data.Services.Interfaces
 
         /// <summary>The country this user operates in.</summary>
         public int? CountryId { get; set; }
+        public Guid? ProfilePhotoAttachmentId { get; set; }
     }
 
     public class UpdateUserDto
@@ -95,6 +100,8 @@ namespace Framework.Identity.Data.Services.Interfaces
         public List<string>? Roles { get; set; }
         public Guid? CharityId { get; set; }
         public int? CountryId { get; set; }
+        public Guid? ProfilePhotoAttachmentId { get; set; }
+        public bool ProfilePhotoChanged { get; set; }
     }
 
     public class UserFilterDto
@@ -104,6 +111,7 @@ namespace Framework.Identity.Data.Services.Interfaces
         public bool? IsActive { get; set; }
         public int Page { get; set; } = 1;
         public int PageSize { get; set; } = 20;
+        public Guid? CharityId { get; set; }
     }
 
     public class UserListResponseDto

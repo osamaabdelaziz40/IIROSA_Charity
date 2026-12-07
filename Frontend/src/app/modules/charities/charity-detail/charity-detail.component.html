@@ -115,7 +115,7 @@
 
   <!-- Quick Stats Cards -->
   <div class="row mb-4">
-    <div class="col-md-4">
+    <div class="col-md-3">
       <div class="card mb-4 shadow-sm">
         <div class="card-body py-3">
           <div class="row align-items-center">
@@ -132,7 +132,7 @@
         </div>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <div class="card mb-4 shadow-sm">
         <div class="card-body py-3">
           <div class="row align-items-center">
@@ -149,7 +149,7 @@
         </div>
       </div>
     </div>
-    <div class="col-md-4">
+    <div class="col-md-3">
       <div class="card mb-4 shadow-sm">
         <div class="card-body py-3">
           <div class="row align-items-center">
@@ -164,6 +164,23 @@
                 <span class="dot dot-lg mr-2" [ngClass]="charity.isActive ? 'bg-success' : 'bg-warning'"></span>
                 {{ getStatusText() }}
               </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card mb-4 shadow-sm">
+        <div class="card-body py-3">
+          <div class="row align-items-center">
+            <div class="col-3 text-center">
+              <span class="circle circle-lg bg-light">
+                <i class="fe fe-users fe-24 text-primary"></i>
+              </span>
+            </div>
+            <div class="col">
+              <h3 class="h5 mb-1">{{ 'userManagement.users' | translate }}</h3>
+              <p class="text-muted mb-0">{{ usersLoading ? '…' : charityUsersCount }}</p>
             </div>
           </div>
         </div>
@@ -607,6 +624,41 @@
               <small class="text-muted">{{ 'charities.homePhone' | translate }}</small>
               <p class="mb-0">{{ charity.homePhone || '-' }}</p>
             </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h6 class="card-title mb-0"><i class="fe fe-users mr-2"></i>{{ 'userManagement.users' | translate }}</h6>
+          <span class="badge badge-primary">{{ charityUsers.length }}</span>
+        </div>
+        <div class="card-body p-0">
+          <div *ngIf="usersLoading" class="text-center py-4">
+            <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+          </div>
+          <div *ngIf="!usersLoading && charityUsers.length === 0" class="text-center text-muted py-4">
+            {{ 'userManagement.noUsersFound' | translate }}
+          </div>
+          <div class="table-responsive" *ngIf="!usersLoading && charityUsers.length > 0">
+            <table class="table table-sm table-hover mb-0">
+              <thead><tr>
+                <th>{{ 'userManagement.fullName' | translate }}</th>
+                <th>{{ 'userManagement.email' | translate }}</th>
+                <th>{{ 'userManagement.roles' | translate }}</th>
+                <th>{{ 'userManagement.status' | translate }}</th>
+              </tr></thead>
+              <tbody><tr *ngFor="let user of charityUsers">
+                <td>{{ user.fullName || user.userName || '-' }}</td>
+                <td>{{ user.email || '-' }}</td>
+                <td>{{ user.roles?.join(', ') || '-' }}</td>
+                <td><span class="badge" [ngClass]="user.isActive ? 'badge-success' : 'badge-secondary'">{{ (user.isActive ? 'common.active' : 'common.inactive') | translate }}</span></td>
+              </tr></tbody>
+            </table>
           </div>
         </div>
       </div>

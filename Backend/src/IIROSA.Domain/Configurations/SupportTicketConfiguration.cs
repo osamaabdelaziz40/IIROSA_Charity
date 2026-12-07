@@ -17,6 +17,9 @@ public class SupportTicketConfiguration : IEntityTypeConfiguration<SupportTicket
         builder.HasKey(x => x.Id);
 
         // Properties
+        builder.Property(x => x.TicketNumber)
+            .ValueGeneratedOnAdd();
+
         builder.Property(x => x.Title)
             .IsRequired()
             .HasMaxLength(200);
@@ -72,6 +75,7 @@ public class SupportTicketConfiguration : IEntityTypeConfiguration<SupportTicket
             .OnDelete(DeleteBehavior.Restrict);
 
         // Indexes
+        builder.HasIndex(x => x.TicketNumber).IsUnique();
         builder.HasIndex(x => x.CreatedByUserId);
         builder.HasIndex(x => x.CategoryId);
         builder.HasIndex(x => x.PriorityId);

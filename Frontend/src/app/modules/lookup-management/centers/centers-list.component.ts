@@ -12,16 +12,25 @@ import {
   LookupPagedResult,
   RegionDto
 } from '../models/lookup.model';
-import { PaginationComponent } from '../../../shared/components';
+import { PaginationComponent, BreadcrumbComponent, PageHeaderComponent, BreadcrumbItem } from '../../../shared/components';
 
 @Component({
   selector: 'app-centers-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslateModule, PaginationComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslateModule, PaginationComponent, BreadcrumbComponent, PageHeaderComponent],
   templateUrl: './centers-list.component.html',
   styleUrls: ['./centers-list.component.scss']
 })
 export class CentersListComponent implements OnInit {
+  breadcrumbs: BreadcrumbItem[] = [
+    { label: 'common.home', url: '/dashboard' },
+    { label: 'lookupManagement.title', url: '/lookup-management' },
+    { label: 'lookupManagement.centers.title' }
+  ];
+  pageActions = [
+    { label: 'lookupManagement.addCenter', type: 'primary', icon: 'fe-plus', click: () => this.openCreateModal() },
+    { label: 'common.export', type: 'success', icon: 'fe-download', click: () => this.exportCenters() }
+  ];
   centers: CenterDto[] = [];
   filteredCenters: CenterDto[] = [];
   regions: RegionDto[] = [];

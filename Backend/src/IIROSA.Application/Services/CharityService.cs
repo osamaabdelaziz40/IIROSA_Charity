@@ -387,7 +387,7 @@ public class CharityService : ICharityService
 
     #region UC-3.5: Change Charity Password
 
-    public async Task<CharityPasswordResetResultDto> ResetPasswordAsync(Guid id)
+    public async Task<CharityPasswordResetResultDto> ResetPasswordAsync(Guid id, string? newPassword = null)
     {
         _logger.LogInformation("Resetting password for charity: {Id}", id);
 
@@ -397,23 +397,13 @@ public class CharityService : ICharityService
             throw new KeyNotFoundException($"Charity with ID '{id}' not found");
         }
 
-        if (string.IsNullOrEmpty(charity.UserId))
+        // CharityId can be shared by the charity's staff accounts. Only Charity.UserId identifies
+        // the main account; selecting an arbitrary user by CharityId could reset a staff member's
+        // password instead. Require the explicit main-account link.
+        if (string.IsNullOrWhiteSpace(charity.UserId))
         {
-            // The account may exist without the back-reference: ApplicationUser.CharityId is the
-            // authoritative link (it feeds the tenancy claim), while Charity.UserId is a
-            // convenience copy that older rows never got. Heal the copy rather than fail.
-            var linkedUser = await _userAppServiceExtended.FindByCharityIdAsync(id);
-
-            if (linkedUser == null || linkedUser.Id == null)
-            {
-                throw new InvalidOperationException(
-                    "Charity does not have a linked user account. Create one from the charity edit form ('create user account') first.");
-            }
-
-            charity.UserId = linkedUser.Id.Value.ToString();
-            _charityRepository.Update(charity);
-            await _unitOfWork.SaveChangesAsync();
-            _logger.LogInformation("Back-filled missing Charity.UserId from identity link for charity {Id}", id);
+            throw new InvalidOperationException(
+                "The charity does not have a linked main user account. Link its main account before resetting the password.");
         }
 
         if (!Guid.TryParse(charity.UserId, out var userId))
@@ -428,12 +418,12 @@ public class CharityService : ICharityService
         }
 
         // Generate new password
-        var newPassword = GenerateRandomPassword();
+        var passwordToApply = string.IsNullOrWhiteSpace(newPassword) ? GenerateRandomPassword() : newPassword;
 
         // The new password has to be applied, not merely returned: the operator is shown this value
         // as the charity's new password, so a reset that never reaches the Identity store would hand
         // them a password the account does not accept.
-        var appliedPassword = await _userAppServiceExtended.ResetUserPasswordAsync(userId, newPassword);
+        var appliedPassword = await _userAppServiceExtended.ResetUserPasswordAsync(userId, passwordToApply);
         if (appliedPassword == null)
         {
             throw new InvalidOperationException("The charity's password could not be reset. The account may be locked, or the new password may not satisfy the password policy.");
@@ -447,7 +437,7 @@ public class CharityService : ICharityService
         return new CharityPasswordResetResultDto
         {
             Username = user.UserName ?? string.Empty,
-            NewPassword = newPassword
+            NewPassword = appliedPassword
         };
     }
 

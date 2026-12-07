@@ -35,7 +35,7 @@ public class OrphanPaymentsController : ControllerBase
     /// callers are limited to (a charity may not list every group).
     /// </summary>
     [HttpGet]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer,Charity")]
     [ProducesResponseType(typeof(IEnumerable<OrphanPaymentListDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<(IEnumerable<OrphanPaymentListDto> Items, int TotalCount)>> GetPaymentGroups(
         [FromQuery] OrphanPaymentFilterDto filter)
@@ -76,7 +76,7 @@ public class OrphanPaymentsController : ControllerBase
     /// service-side scoping as GetPaymentGroupsAsync.
     /// </summary>
     [HttpGet("statistics")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer,Charity")]
     [ProducesResponseType(typeof(OrphanPaymentStatisticsDto), StatusCodes.Status200OK)]
     public async Task<ActionResult<OrphanPaymentStatisticsDto>> GetStatistics()
     {
@@ -108,7 +108,7 @@ public class OrphanPaymentsController : ControllerBase
     /// Same scope rules as the list read: charity callers stay orphan-scoped (UC-ORP-08).
     /// </summary>
     [HttpGet("export")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer,Charity")]
     public async Task<IActionResult> ExportPaymentGroups([FromQuery] OrphanPaymentFilterDto filter)
     {
         try
@@ -149,7 +149,7 @@ public class OrphanPaymentsController : ControllerBase
     /// Feeds the orphan payment-details picker and the history dialog's batch filter.
     /// </summary>
     [HttpGet("batch-numbers")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer,Charity")]
     [ProducesResponseType(typeof(IEnumerable<BatchNumberDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IEnumerable<BatchNumberDto>>> GetBatchNumbers([FromQuery] Guid? charityId)
     {
@@ -181,7 +181,7 @@ public class OrphanPaymentsController : ControllerBase
     /// Charity stays off the batch-header read (orphan-scoped `{id}/details` only, 10-7).
     /// </summary>
     [HttpGet("{id}")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer")]
     [ProducesResponseType(typeof(OrphanPaymentDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<OrphanPaymentDto>> GetPaymentGroup(Guid id)
@@ -211,7 +211,7 @@ public class OrphanPaymentsController : ControllerBase
     /// own orphans (§15.U.7 — zero rows is an empty list, not a refusal).
     /// </summary>
     [HttpGet("{id}/details")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer,Charity")]
     [ProducesResponseType(typeof(OrphanPaymentDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<OrphanPaymentDto>> GetPaymentGroupDetails(Guid id, [FromQuery] Guid? orphanId, [FromQuery] Guid? charityId)
@@ -250,7 +250,7 @@ public class OrphanPaymentsController : ControllerBase
     /// Create new payment group (UC-5.1)
     /// </summary>
     [HttpPost]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer")]
     [ProducesResponseType(typeof(OrphanPaymentDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<OrphanPaymentDto>> CreatePaymentGroup([FromBody] CreateOrphanPaymentDto dto)
@@ -293,7 +293,7 @@ public class OrphanPaymentsController : ControllerBase
     /// Update payment group (UC-5.5 / UC-PAY-04) — header-only write, HQ-Fin role set.
     /// </summary>
     [HttpPut("{id}")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer")]
     [ProducesResponseType(typeof(OrphanPaymentDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -343,7 +343,7 @@ public class OrphanPaymentsController : ControllerBase
     /// (§25.6 A1) or a periodic report references the batch. HQ-Fin role set.
     /// </summary>
     [HttpDelete("{id}")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -377,7 +377,7 @@ public class OrphanPaymentsController : ControllerBase
     /// Set exchange rate (UC-5.2) — HQ-Fin role set (10-4)
     /// </summary>
     [HttpPut("{id}/exchange-rate")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> SetExchangeRate(Guid id, [FromBody] SetExchangeRateDto dto)
@@ -407,7 +407,7 @@ public class OrphanPaymentsController : ControllerBase
     /// Lock/Unlock exchange rate (UC-5.6) — typed body (10-4); HQ-Fin role set
     /// </summary>
     [HttpPost("{id}/lock-exchange-rate")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> LockExchangeRate(Guid id, [FromBody] LockExchangeRateDto dto)
@@ -443,7 +443,7 @@ public class OrphanPaymentsController : ControllerBase
     /// Get available orphans for adding to payment group (UC-5.3)
     /// </summary>
     [HttpGet("{id}/available-orphans")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer")]
     [ProducesResponseType(typeof(IEnumerable<OrphanForPaymentListDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<(IEnumerable<OrphanForPaymentListDto> Items, int TotalCount)>> GetAvailableOrphans(
         Guid id,
@@ -466,7 +466,7 @@ public class OrphanPaymentsController : ControllerBase
     /// Add orphans to payment group (UC-5.3)
     /// </summary>
     [HttpPost("{id}/orphans")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -502,7 +502,7 @@ public class OrphanPaymentsController : ControllerBase
     /// Remove orphan from payment group (UC-5.4)
     /// </summary>
     [HttpDelete("orphan-items/{orphanPaymentItemId}")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> RemoveOrphanFromGroup(Guid orphanPaymentItemId)
@@ -533,7 +533,7 @@ public class OrphanPaymentsController : ControllerBase
     /// rows only (item→orphan→charity scope), and may not resume an HQ-initiated stop (BR-16/21).
     /// </summary>
     [HttpPost("orphan-items")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer,Charity")]
     [ProducesResponseType(typeof(OrphanPaymentItemDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -594,7 +594,7 @@ public class OrphanPaymentsController : ControllerBase
     /// Assign batch number (UC-5.11)
     /// </summary>
     [HttpPut("{id}/batch-number")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -629,7 +629,7 @@ public class OrphanPaymentsController : ControllerBase
     /// Mark group as uploaded/unuploaded (UC-5.7)
     /// </summary>
     [HttpPost("{id}/mark-uploaded")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> MarkAsUploaded(Guid id, [FromBody] MarkAsUploadedDto dto)
@@ -659,7 +659,7 @@ public class OrphanPaymentsController : ControllerBase
     /// Export payment group report (UC-5.10)
     /// </summary>
     [HttpGet("{id}/export")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> ExportPaymentGroup(
@@ -707,7 +707,7 @@ public class OrphanPaymentsController : ControllerBase
     /// Get payment group by batch number
     /// </summary>
     [HttpGet("by-batch-no/{batchNo}")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer,Charity")]
     [ProducesResponseType(typeof(OrphanPaymentDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<OrphanPaymentDto>> GetByBatchNo(string batchNo)

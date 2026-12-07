@@ -1,0 +1,717 @@
+<!-- Sidebar -->
+  <aside class="sidebar-left border-right bg-white shadow" id="leftSidebar" data-simplebar>
+    <a href="#" class="btn collapseSidebar toggle-btn d-lg-none text-muted ml-2 mt-3"
+       data-toggle="toggle">
+      <i class="fe fe-x"><span class="sr-only"></span></i>
+    </a>
+
+    <nav class="vertnav navbar navbar-light">
+      <!-- Logo -->
+      <div class="w-100 mb-4 d-flex">
+        <a class="navbar-brand mx-auto mt-2 flex-fill text-center" routerLink="/dashboard">
+          <img src="../../../../assets/tinydash/assets/images/logo.png"
+               style="width: 206px;" alt="IIROSA Logo" />
+
+               <!-- <img src="http://51.141.230.122/content/Images/logo2.jpg"
+               style="width: 206px;" alt="IIROSA Logo" /> -->
+        </a>
+      </div>
+
+      <!-- Navigation Menu -->
+      <p class="text-muted nav-heading mt-4 mb-1">
+        <span>{{'IIROSA.websiteElements' | translate}}</span>
+      </p>
+
+      <ul class="navbar-nav flex-fill w-100 mb-2">
+        <!-- Dashboard -->
+        <li class="nav-item dropdown" [class.show]="layout.isActive('/dashboard')" [hidden]="!isMenuItemVisible('breadcrumb_homepage')">
+          <a href="#dashboard" data-toggle="collapse" aria-expanded="false"
+             class="dropdown-toggle nav-link">
+            <i class="fe fe-home fe-16"></i>
+            <span class="ml-3 item-text">{{ "breadCrumb.homePage" | translate }}</span>
+            <span class="sr-only">(current)</span>
+          </a>
+          <ul class="collapse list-unstyled pl-4 w-100"
+              [class.show]="layout.isActive('/dashboard')"
+              id="dashboard">
+            <li routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+                class="nav-item" [hidden]="!isMenuItemVisible('breadcrumb_home')">
+              <a class="nav-link pl-3" routerLink="/dashboard">
+                <span class="ml-1 item-text">{{"breadCrumb.home" | translate}}</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Settings — admin parent: Users, Employees, Charities, Lookup Management.
+             Section shows when any child is permitted; each child keeps its own gate. -->
+             <li class="nav-item dropdown"
+             *ngIf="layout.hasPermission('users.view') || layout.hasPermission('employees.view') || layout.hasPermission('layout.charities.view') || layout.hasPermission('lookups.view')"
+             [class.show]="layout.isActive('/user-management') || layout.isActive('/employees') || layout.isActive('/charities') || layout.isActive('/lookup-management')" [hidden]="!isMenuItemVisible('menu_settings')">
+           <a href="#settings" data-toggle="collapse" aria-expanded="false"
+              class="dropdown-toggle nav-link">
+             <i class="fe fe-settings fe-16"></i>
+             <span class="ml-3 item-text">{{ "menu.settings" | translate }}</span>
+           </a>
+           <ul class="collapse list-unstyled pl-4 w-100"
+               [class.show]="layout.isActive('/user-management') || layout.isActive('/employees') || layout.isActive('/charities') || layout.isActive('/lookup-management')"
+               id="settings">
+             <li class="nav-item" *ngIf="layout.hasPermission('users.view')" routerLinkActive="active"
+                 [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('menu_users')">
+               <a class="nav-link pl-3" routerLink="/user-management/users">
+                 <span class="ml-1 item-text">{{ "menu.users" | translate }}</span>
+               </a>
+             </li>
+             <li class="nav-item" *ngIf="layout.hasAnyRole(['Admin', 'SuperAdmin']) && layout.hasPermission('employees.view')" routerLinkActive="active"
+                 [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('menu_employees')">
+               <a class="nav-link pl-3" routerLink="/employees">
+                 <span class="ml-1 item-text">{{ "menu.employees" | translate }}</span>
+               </a>
+             </li>
+             <li class="nav-item" *ngIf="layout.hasAnyRole(['Admin', 'SuperAdmin']) && layout.hasPermission('layout.charities.view')" routerLinkActive="active"
+                 [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('menu_charities')">
+               <a class="nav-link pl-3" routerLink="/charities">
+                 <span class="ml-1 item-text">{{ "menu.charities" | translate }}</span>
+               </a>
+             </li>
+             <li class="nav-item" *ngIf="layout.hasAnyRole(['Admin', 'SuperAdmin']) && layout.hasPermission('lookups.view')" routerLinkActive="active"
+                 [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('menu_lookupmanagement')">
+               <a class="nav-link pl-3" routerLink="/lookup-management">
+                 <span class="ml-1 item-text">{{ "menu.lookupManagement" | translate }}</span>
+               </a>
+             </li>
+           </ul>
+         </li>
+
+         <!-- Technical Support (All Users) -->
+        <li class="nav-item dropdown" [class.show]="layout.isActive('/technical-support')" [hidden]="!isMenuItemVisible('technicalsupport_title')">
+          <a href="#technical-support" data-toggle="collapse" aria-expanded="false"
+             class="dropdown-toggle nav-link">
+            <i class="fe fe-life-buoy fe-16"></i>
+            <span class="ml-3 item-text">{{"technicalSupport.title" | translate}}</span>
+          </a>
+          <ul class="collapse list-unstyled pl-4 w-100"
+              [class.show]="layout.isActive('/technical-support')"
+              id="technical-support">
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('technicalsupport_mytickets')">
+              <a class="nav-link pl-3" routerLink="/technical-support">
+                <span class="ml-1 item-text">{{ "technicalSupport.myTickets" |translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('technicalsupport_newticket')">
+              <a class="nav-link pl-3" routerLink="/technical-support/create">
+                <span class="ml-1 item-text">{{ "technicalSupport.newTicket" |translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" routerLinkActive="active"
+                *ngIf="layout.hasAnyRole(['Admin', 'SuperAdmin'])"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('technicalsupport_alltickets')">
+              <a class="nav-link pl-3" routerLink="/technical-support/all-tickets">
+                <span class="ml-1 item-text">{{ "technicalSupport.allTickets" |translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" routerLinkActive="active"
+                *ngIf="layout.hasAnyRole(['Admin', 'SuperAdmin'])"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('technicalsupport_reports_title')">
+              <a class="nav-link pl-3" routerLink="/technical-support/reports">
+                <span class="ml-1 item-text">{{ "technicalSupport.reports.title" |translate }}</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Notifications (All Users — UC-NTF) -->
+        <li class="nav-item dropdown" [class.show]="layout.isActive('/notifications')" [hidden]="!isMenuItemVisible('notifications_title')">
+          <a href="#notifications" data-toggle="collapse" aria-expanded="false"
+             class="dropdown-toggle nav-link">
+            <i class="fe fe-bell fe-16"></i>
+            <span class="ml-3 item-text">{{"notifications.title" | translate }}</span>
+          </a>
+          <ul class="collapse list-unstyled pl-4 w-100"
+              [class.show]="layout.isActive('/notifications')"
+              id="notifications">
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('notifications_mynotifications')">
+              <a class="nav-link pl-3" routerLink="/notifications">
+                <span class="ml-1 item-text">{{ "notifications.myNotifications" |translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" routerLinkActive="active"
+                *ngIf="layout.hasAnyRole(['Admin', 'SuperAdmin'])"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('notifications_addnotification')">
+              <a class="nav-link pl-3" routerLink="/notifications/create">
+                <span class="ml-1 item-text">{{ "notifications.addNotification" |translate }}</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Missions (Admin/SuperAdmin only) -->
+        <li class="nav-item dropdown" *ngIf="layout.hasAnyRole(['Admin', 'SuperAdmin', 'Charity'])"
+            [class.show]="layout.isActive('/missions')" [hidden]="!isMenuItemVisible('iirosa_mission')">
+          <a href="#missions" data-toggle="collapse" aria-expanded="false"
+             class="dropdown-toggle nav-link">
+            <i class="fe fe-briefcase fe-16"></i>
+            <span class="ml-3 item-text">{{"IIROSA.mission" | translate }}</span>
+          </a>
+          <ul class="collapse list-unstyled pl-4 w-100"
+              [class.show]="layout.isActive('/missions')"
+              id="missions">
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('iirosa_allmission')">
+              <a class="nav-link pl-3" routerLink="/missions">
+                <span class="ml-1 item-text">{{ "IIROSA.allMission" |translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('iirosa_addmission')">
+              <a class="nav-link pl-3" routerLink="/missions/create">
+                <span class="ml-1 item-text">{{ "IIROSA.addMission" |translate }}</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+        
+        <!-- Orphan Payments (HQ financial set + Charity — list server-refuses Charity without orphanId) -->
+        <li class="nav-item dropdown" *ngIf="layout.hasAnyRole(['SuperAdmin', 'Admin', 'Accountant', 'FinancialOfficer', 'Charity'])"
+            [class.show]="layout.isActive('/orphan-payments')" [hidden]="!isMenuItemVisible('orphanpayments_title')">
+          <a href="#orphan-payments" data-toggle="collapse" aria-expanded="false"
+             class="dropdown-toggle nav-link">
+            <i class="fe fe-credit-card fe-16"></i>
+            <span class="ml-3 item-text">{{"orphanPayments.title" | translate }}</span>
+          </a>
+          <ul class="collapse list-unstyled pl-4 w-100"
+              [class.show]="layout.isActive('/orphan-payments')"
+              id="orphan-payments">
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('orphanpayments_managegroups')">
+              <a class="nav-link pl-3" routerLink="/orphan-payments">
+                <span class="ml-1 item-text">{{ "orphanPayments.manageGroups" |translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('orphanpayments_addnewgroup')">
+              <a class="nav-link pl-3" routerLink="/orphan-payments/create">
+                <span class="ml-1 item-text">{{ "orphanPayments.addNewGroup" |translate }}</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Office Development Projects (Admin/SuperAdmin only) -->
+        <li class="nav-item dropdown" *ngIf="layout.hasAnyRole(['Admin', 'SuperAdmin', 'Charity'])"
+            [class.show]="layout.isActive('/office-development-projects')" [hidden]="!isMenuItemVisible('iirosa_officeprojects')">
+          <a href="#office-development-projects" data-toggle="collapse" aria-expanded="false"
+             class="dropdown-toggle nav-link">
+            <i class="fe fe-grid fe-16"></i>
+            <span class="ml-3 item-text">{{"IIROSA.officeProjects" | translate }}</span>
+          </a>
+          <ul class="collapse list-unstyled pl-4 w-100"
+              [class.show]="layout.isActive('/office-development-projects')"
+              id="office-development-projects">
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('iirosa_allofficeprojects')">
+              <a class="nav-link pl-3" routerLink="/office-development-projects">
+                <span class="ml-1 item-text">{{ "IIROSA.allOfficeProjects" |translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('iirosa_addofficeprojects')">
+              <a class="nav-link pl-3" routerLink="/office-development-projects/create">
+                <span class="ml-1 item-text">{{ "IIROSA.addOfficeProjects" |translate }}</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+        
+        <!-- Housing Projects (Charity + HQ roles) -->
+        <li class="nav-item dropdown" *ngIf="layout.hasAnyRole(['Admin', 'SuperAdmin', 'Charity'])"
+            [class.show]="layout.isActive('/housing-projects')" [hidden]="!isMenuItemVisible('iirosa_housingprojects')">
+          <a href="#housing-projects" data-toggle="collapse" aria-expanded="false"
+             class="dropdown-toggle nav-link">
+            <i class="fe fe-home fe-16"></i>
+            <span class="ml-3 item-text">{{"IIROSA.housingProjects" | translate }}</span>
+          </a>
+          <ul class="collapse list-unstyled pl-4 w-100"
+              [class.show]="layout.isActive('/housing-projects')"
+              id="housing-projects">
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('iirosa_allhousingprojects')">
+              <a class="nav-link pl-3" routerLink="/housing-projects">
+                <span class="ml-1 item-text">{{ "IIROSA.allHousingProjects" |translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('iirosa_addhousingproject')">
+              <a class="nav-link pl-3" routerLink="/housing-projects/create">
+                <span class="ml-1 item-text">{{ "IIROSA.addHousingProject" |translate }}</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Seasonal Aid (Charity sees campaigns it is scoped to; creation is HQ only) -->
+        <li class="nav-item dropdown" *ngIf="layout.hasAnyRole(['Admin', 'SuperAdmin', 'Charity'])"
+            [class.show]="layout.isActive('/seasonal-aid')" [hidden]="!isMenuItemVisible('iirosa_seasonalaid')">
+          <a href="#seasonal-aid" data-toggle="collapse" aria-expanded="false"
+             class="dropdown-toggle nav-link">
+            <i class="fe fe-sun fe-16"></i>
+            <span class="ml-3 item-text">{{"IIROSA.seasonalAid" | translate }}</span>
+          </a>
+          <ul class="collapse list-unstyled pl-4 w-100"
+              [class.show]="layout.isActive('/seasonal-aid')"
+              id="seasonal-aid">
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('iirosa_allseasonalaid')">
+              <a class="nav-link pl-3" routerLink="/seasonal-aid">
+                <span class="ml-1 item-text">{{ "IIROSA.allSeasonalAid" |translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" routerLinkActive="active"
+                *ngIf="layout.hasAnyRole(['Admin', 'SuperAdmin'])"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('iirosa_addseasonalaid')">
+              <a class="nav-link pl-3" routerLink="/seasonal-aid/create">
+                <span class="ml-1 item-text">{{ "IIROSA.addSeasonalAid" |translate }}</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+         <!-- Incoming & Outgoing Correspondence (Admin/SuperAdmin only — matches the controller's [Authorize]) -->
+        <li class="nav-item dropdown" *ngIf="layout.hasAnyRole(['Admin', 'SuperAdmin'])"
+            [class.show]="layout.isActive('/incoming-outgoing')" [hidden]="!isMenuItemVisible('incomingoutgoing_moduletitle')">
+          <a href="#incoming-outgoing" data-toggle="collapse" aria-expanded="false"
+             class="dropdown-toggle nav-link">
+            <i class="fe fe-inbox fe-16"></i>
+            <span class="ml-3 item-text">{{"incomingOutgoing.moduleTitle" | translate }}</span>
+          </a>
+          <ul class="collapse list-unstyled pl-4 w-100"
+              [class.show]="layout.isActive('/incoming-outgoing')"
+              id="incoming-outgoing">
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('incomingoutgoing_incomingletters')">
+              <a class="nav-link pl-3" routerLink="/incoming-outgoing/incoming">
+                <span class="ml-1 item-text">{{ "incomingOutgoing.incomingLetters" |translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('incomingoutgoing_outgoingletters')">
+              <a class="nav-link pl-3" routerLink="/incoming-outgoing/outgoing">
+                <span class="ml-1 item-text">{{ "incomingOutgoing.outgoingLetters" |translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('incomingoutgoing_attachemployeestitle')">
+              <a class="nav-link pl-3" routerLink="/incoming-outgoing/export/incoming">
+                <span class="ml-1 item-text">{{ "incomingOutgoing.attachEmployeesTitle" |translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('incomingoutgoing_attachorphanstitle')">
+              <a class="nav-link pl-3" routerLink="/incoming-outgoing/export/outgoing">
+                <span class="ml-1 item-text">{{ "incomingOutgoing.attachOrphansTitle" |translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('incomingoutgoing_orphansreporttitle')">
+              <a class="nav-link pl-3" routerLink="/incoming-outgoing/export/outgoing-orphans">
+                <span class="ml-1 item-text">{{ "incomingOutgoing.orphansReportTitle" |translate }}</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+        
+        
+
+        <!-- Families -->
+        <li class="nav-item dropdown" *ngIf="layout.hasPermission('Families.View')"
+            [class.show]="layout.isActive('/families')" [hidden]="!isMenuItemVisible('iirosa_families')">
+          <a href="#families" data-toggle="collapse" aria-expanded="false"
+             class="dropdown-toggle nav-link">
+            <i class="fe fe-users fe-16"></i>
+            <span class="ml-3 item-text">{{"IIROSA.families" | translate}}</span>
+          </a>
+          <ul class="collapse list-unstyled pl-4 w-100"
+              [class.show]="layout.isActive('/families')"
+              id="families">
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('iirosa_allfamilies')">
+              <a class="nav-link pl-3" routerLink="/families">
+                <span class="ml-1 item-text">{{ "IIROSA.allFamilies" |translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('iirosa_addfamily')">
+              <a class="nav-link pl-3" routerLink="/families/create">
+                <span class="ml-1 item-text">{{ "IIROSA.addFamily" |translate }}</span>
+              </a>
+            </li>
+            <!-- Refugee register (UC-REF) -->
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('iirosa_refugeefamilies')">
+              <a class="nav-link pl-3" routerLink="/families/refugees">
+                <span class="ml-1 item-text">{{ "IIROSA.refugeeFamilies" |translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" *ngIf="layout.hasPermission('Families.Create')" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('iirosa_addrefugeefamily')">
+              <a class="nav-link pl-3" routerLink="/families/refugees/create">
+                <span class="ml-1 item-text">{{ "IIROSA.addRefugeeFamily" |translate }}</span>
+              </a>
+            </li>
+            <!-- Orphan coding (UC-ORP / epic 8) — HQ coding clerk -->
+            <li class="nav-item" *ngIf="layout.hasPermission('OrphanCoding.View')" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('orphancoding_title')">
+              <a class="nav-link pl-3" routerLink="/families/orphans/coding">
+                <span class="ml-1 item-text">{{ "orphanCoding.title" | translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" *ngIf="layout.hasPermission('OrphanCoding.View')" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('orphancoding_worklisttitle')">
+              <a class="nav-link pl-3" routerLink="/families/orphans/coding/worklist">
+                <span class="ml-1 item-text">{{ "orphanCoding.worklistTitle" | translate }}</span>
+              </a>
+            </li>
+            <!-- Guardian-change review queue (UC-FAM-09) -->
+            <li class="nav-item" *ngIf="layout.hasPermission('Families.ProviderRequests')" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('families_providerrequests_title')">
+              <a class="nav-link pl-3" routerLink="/families/provider-requests">
+                <span class="ml-1 item-text">{{ "families.providerRequests.title" | translate }}</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Reports (التقارير) — founded by UC-FAM-11; epic 18 extends the section.
+             Review P27 2026-08-26: the section also opens for Families.FollowUp — the
+             family follow-up entry below is gated on THAT permission, and a user holding
+             only it previously lost the whole section (route reachable, menu absent). -->
+        <li class="nav-item dropdown" *ngIf="layout.hasPermission('Reports.View') || layout.hasPermission('Families.FollowUp')"
+            [class.show]="layout.isActive('/reports')" [hidden]="!isMenuItemVisible('reports_title')">
+          <a href="#reports" data-toggle="collapse" aria-expanded="false"
+             class="dropdown-toggle nav-link">
+            <i class="fe fe-bar-chart-2 fe-16"></i>
+            <span class="ml-3 item-text">{{ "reports.title" | translate }}</span>
+          </a>
+          <ul class="collapse list-unstyled pl-4 w-100"
+              [class.show]="layout.isActive('/reports')"
+              id="reports">
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_allreports_title')">
+              <a class="nav-link pl-3" routerLink="/reports/all">
+                <span class="ml-1 item-text">{{ "reports.allReports.title" | translate }}</span>
+              </a>
+            </li>
+            <!-- UC-ORC-09 — تقارير الدورات: the reported / not-reported split of one cycle.
+                 Endpoint admits Charity (scope pinned server-side); gate follows Reports.View. -->
+            <li class="nav-item" *ngIf="layout.hasPermission('Reports.View')" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_cyclecoverage_title')">
+              <a class="nav-link pl-3" routerLink="/reports/cycle-reports">
+                <span class="ml-1 item-text">{{ "reports.cycleCoverage.title" | translate }}</span>
+              </a>
+            </li>
+            <!-- <li class="nav-item" *ngIf="layout.hasPermission('Families.FollowUp')" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('families_followup_title')">
+              <a class="nav-link pl-3" routerLink="/reports/family-orphans">
+                <span class="ml-1 item-text">{{ "families.followUp.title" | translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" *ngIf="layout.hasPermission('Reports.View')" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_orphandata_title')">
+              <a class="nav-link pl-3" routerLink="/reports/orphans">
+                <span class="ml-1 item-text">{{ "reports.orphanData.title" | translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" *ngIf="layout.hasPermission('Reports.View')" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_excludedorphans_title')">
+              <a class="nav-link pl-3" routerLink="/reports/excluded-orphans">
+                <span class="ml-1 item-text">{{ "reports.excludedOrphans.title" | translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" *ngIf="layout.hasPermission('Reports.View')"
+                routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_finishedsponsorship_title')">
+              <a class="nav-link pl-3" routerLink="/reports/finished-sponsorship-orphans">
+                <span class="ml-1 item-text">{{ "reports.finishedSponsorship.title" | translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" *ngIf="layout.hasPermission('Reports.View')"
+                routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_unsponsoredorphans_title')">
+              <a class="nav-link pl-3" routerLink="/reports/unsponsored-orphans">
+                <span class="ml-1 item-text">{{ "reports.unsponsoredOrphans.title" | translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" *ngIf="layout.hasPermission('Reports.View')" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_widowssponsorship_title')">
+              <a class="nav-link pl-3" routerLink="/reports/widows-allowing-sponsorship">
+                <span class="ml-1 item-text">{{ "reports.widowsSponsorship.title" | translate }}</span>
+              </a>
+            </li>
+          
+            <li class="nav-item" *ngIf="layout.hasPermission('Reports.View')"
+                routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_mezacards_title')">
+              <a class="nav-link pl-3" routerLink="/reports/meza-cards">
+                <span class="ml-1 item-text">{{ "reports.mezaCards.title" | translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" *ngIf="layout.hasPermission('Reports.View')"
+                routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_beneficiaryfamilydetails_title')">
+              <a class="nav-link pl-3" routerLink="/reports/beneficiary-family-details">
+                <span class="ml-1 item-text">{{ "reports.beneficiaryFamilyDetails.title" | translate }}</span>
+              </a>
+            </li>
+          
+            <li class="nav-item" *ngIf="layout.hasPermission('Reports.View')"
+                routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_familyprojects_title')">
+              <a class="nav-link pl-3" routerLink="/reports/registered-family-projects">
+                <span class="ml-1 item-text">{{ "reports.familyProjects.title" | translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" *ngIf="layout.hasPermission('Reports.View')"
+                routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_providerchanges_title')">
+              <a class="nav-link pl-3" routerLink="/reports/provider-sponsor-changes">
+                <span class="ml-1 item-text">{{ "reports.providerChanges.title" | translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" *ngIf="layout.hasPermission('Reports.View')"
+                routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_familyorphans_title')">
+              <a class="nav-link pl-3" routerLink="/reports/family-orphans-entries">
+                <span class="ml-1 item-text">{{ "reports.familyOrphans.title" | translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" *ngIf="layout.hasPermission('Reports.View')"
+                routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_orphansmissingreports_title')">
+              <a class="nav-link pl-3" routerLink="/reports/orphans-missing-reports">
+                <span class="ml-1 item-text">{{ "reports.orphansMissingReports.title" | translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" *ngIf="layout.hasPermission('Reports.View')"
+                routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_orphansmissingfiles_title')">
+              <a class="nav-link pl-3" routerLink="/reports/orphans-missing-files">
+                <span class="ml-1 item-text">{{ "reports.orphansMissingFiles.title" | translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" *ngIf="layout.hasPermission('Reports.View')"
+                routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_awaitingapproval_title')">
+              <a class="nav-link pl-3" routerLink="/reports/reports-awaiting-approval">
+                <span class="ml-1 item-text">{{ "reports.awaitingApproval.title" | translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" *ngIf="layout.hasPermission('Reports.View')"
+                routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_refusedreports_title')">
+              <a class="nav-link pl-3" routerLink="/reports/refused-reports">
+                <span class="ml-1 item-text">{{ "reports.refusedReports.title" | translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" *ngIf="layout.hasPermission('Reports.View')"
+                routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_nonrenewed_title')">
+              <a class="nav-link pl-3" routerLink="/reports/non-renewed-reports">
+                <span class="ml-1 item-text">{{ "reports.nonRenewed.title" | translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" *ngIf="layout.hasPermission('Reports.View')"
+                routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_charitytracking_title')">
+              <a class="nav-link pl-3" routerLink="/reports/charity-payment-tracking">
+                <span class="ml-1 item-text">{{ "reports.charityTracking.title" | translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" *ngIf="layout.hasPermission('Reports.View')"
+                routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_missedpayments_title')">
+              <a class="nav-link pl-3" routerLink="/reports/missed-payments">
+                <span class="ml-1 item-text">{{ "reports.missedPayments.title" | translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" *ngIf="layout.hasPermission('Reports.View')"
+                routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_orphanfiles_title')">
+              <a class="nav-link pl-3" routerLink="/reports/orphan-files">
+                <span class="ml-1 item-text">{{ "reports.orphanFiles.title" | translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" *ngIf="layout.hasPermission('Reports.View')"
+                routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_surveyquestionnaire_title')">
+              <a class="nav-link pl-3" routerLink="/reports/survey-questionnaire">
+                <span class="ml-1 item-text">{{ "reports.surveyQuestionnaire.title" | translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" *ngIf="layout.hasPermission('Reports.View')"
+                routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_orphanswithoutpayment_title')">
+              <a class="nav-link pl-3" routerLink="/reports/orphans-without-payment">
+                <span class="ml-1 item-text">{{ "reports.orphansWithoutPayment.title" | translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" *ngIf="layout.hasPermission('Reports.View')"
+                routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_followupsheets_title')">
+              <a class="nav-link pl-3" routerLink="/reports/follow-up-sheets">
+                <span class="ml-1 item-text">{{ "reports.followUpSheets.title" | translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" *ngIf="layout.hasPermission('Reports.View')"
+                routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_missingoutgoingattachments_title')">
+              <a class="nav-link pl-3" routerLink="/reports/missing-outgoing-attachments">
+                <span class="ml-1 item-text">{{ "reports.missingOutgoingAttachments.title" | translate }}</span>
+              </a>
+            </li>
+           
+            <li class="nav-item" *ngIf="layout.hasPermission('Reports.View')"
+                routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_chequestatement_title')">
+              <a class="nav-link pl-3" routerLink="/reports/cheque-statement">
+                <span class="ml-1 item-text">{{ "reports.chequeStatement.title" | translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" *ngIf="layout.hasPermission('Reports.View')"
+                routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_newbeneficiaries_title')">
+              <a class="nav-link pl-3" routerLink="/reports/new-beneficiaries">
+                <span class="ml-1 item-text">{{ "reports.newBeneficiaries.title" | translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" *ngIf="layout.hasPermission('Reports.View')"
+                routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('reports_familyorphansbydate_title')">
+              <a class="nav-link pl-3" routerLink="/reports/family-orphans-by-date">
+                <span class="ml-1 item-text">{{ "reports.familyOrphansByDate.title" | translate }}</span>
+              </a>
+            </li> -->
+          </ul>
+        </li>
+
+        <!-- General Cheques (financial roles; issue/edit is the approver subset) -->
+        <li class="nav-item dropdown" *ngIf="layout.hasAnyRole(['Admin', 'SuperAdmin', 'Accountant', 'FinancialOfficer'])"
+            [class.show]="layout.isActive('/general-checks')" [hidden]="!isMenuItemVisible('generalchecks_title')">
+          <a href="#general-checks" data-toggle="collapse" aria-expanded="false"
+             class="dropdown-toggle nav-link">
+            <i class="fe fe-check-square fe-16"></i>
+            <span class="ml-3 item-text">{{"generalChecks.title" | translate }}</span>
+          </a>
+          <ul class="collapse list-unstyled pl-4 w-100"
+              [class.show]="layout.isActive('/general-checks')"
+              id="general-checks">
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('generalchecks_managechecks')">
+              <a class="nav-link pl-3" routerLink="/general-checks">
+                <span class="ml-1 item-text">{{ "generalChecks.manageChecks" |translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" *ngIf="layout.hasAnyRole(['SuperAdmin', 'Accountant', 'FinancialOfficer'])"
+                routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('generalchecks_addcheck')">
+              <a class="nav-link pl-3" routerLink="/general-checks/create">
+                <span class="ml-1 item-text">{{ "generalChecks.addCheck" |translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('generalchecks_statement')">
+              <a class="nav-link pl-3" routerLink="/general-checks/statement">
+                <span class="ml-1 item-text">{{ "generalChecks.statement" |translate }}</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+
+        
+       
+
+        
+
+        <!-- Periodic Orphan Reports (epic 9, UC-ORR) -->
+        <li class="nav-item dropdown" *ngIf="layout.hasPermission('PeriodicReports.View')"
+            [class.show]="layout.isActive('/periodic-orphan-reports')" [hidden]="!isMenuItemVisible('iirosa_periodicorphanreports')">
+          <a href="#periodic-orphan-reports" data-toggle="collapse" aria-expanded="false"
+             class="dropdown-toggle nav-link">
+            <i class="fe fe-file-text fe-16"></i>
+            <span class="ml-3 item-text">{{ "IIROSA.periodicOrphanReports" | translate }}</span>
+          </a>
+          <ul class="collapse list-unstyled pl-4 w-100"
+              [class.show]="layout.isActive('/periodic-orphan-reports')"
+              id="periodic-orphan-reports">
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('periodicreports_sidebar_allreports')">
+              <a class="nav-link pl-3" routerLink="/periodic-orphan-reports">
+                <span class="ml-1 item-text">{{ "periodicReports.sidebar.allReports" | translate }}</span>
+              </a>
+            </li>
+            <!-- Report-entry shortcut: search an orphan, then add their periodic report -->
+            <li class="nav-item" *ngIf="layout.hasPermission('PeriodicReports.Create')" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('periodicreports_orphansearch_title')">
+              <a class="nav-link pl-3" routerLink="/periodic-orphan-reports/orphan-search">
+                <span class="ml-1 item-text">{{ "periodicReports.orphanSearch.title" | translate }}</span>
+              </a>
+            </li>
+            <!-- Orphan-centric register: an orphan's reports by date -->
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('periodicreports_orphanreportsbydate_title')">
+              <a class="nav-link pl-3" routerLink="/periodic-orphan-reports/orphan-reports/by-date">
+                <span class="ml-1 item-text">{{ "periodicReports.orphanReportsByDate.title" | translate }}</span>
+              </a>
+            </li>
+            <!-- UC-ORR-09 — §14.S.4 حالة اليتيم status search -->
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('periodicreports_search_title')">
+              <a class="nav-link pl-3" routerLink="/periodic-orphan-reports/orphan-reports/search">
+                <span class="ml-1 item-text">{{ "periodicReports.search.title" | translate }}</span>
+              </a>
+            </li>
+            <!-- UC-ORR-10 — §14.S.3 grouped statistics -->
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('orphanreports_statistics_title')">
+              <a class="nav-link pl-3" routerLink="/periodic-orphan-reports/orphan-reports">
+                <span class="ml-1 item-text">{{ "orphanReports.statistics.title" | translate }}</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <!-- Orphan Report Cycles (UC-ORC, docs/Modules/26-UC-ORC) — HQ-only management;
+             matches OrphanReportCyclesController's [Authorize(Roles = "Admin,SuperAdmin")]. -->
+        <li class="nav-item dropdown" *ngIf="layout.hasPermission('OrphanReportCycles.View')"
+            [class.show]="layout.isActive('/orphan-report-cycles')" [hidden]="!isMenuItemVisible('orphanreportcycles_title')">
+          <a href="#orphan-report-cycles" data-toggle="collapse" aria-expanded="false"
+             class="dropdown-toggle nav-link">
+            <i class="fe fe-repeat fe-16"></i>
+            <span class="ml-3 item-text">{{ "orphanReportCycles.title" | translate }}</span>
+          </a>
+          <ul class="collapse list-unstyled pl-4 w-100"
+              [class.show]="layout.isActive('/orphan-report-cycles')"
+              id="orphan-report-cycles">
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('orphanreportcycles_sidebar_allcycles')">
+              <a class="nav-link pl-3" routerLink="/orphan-report-cycles">
+                <span class="ml-1 item-text">{{ "orphanReportCycles.sidebar.allCycles" | translate }}</span>
+              </a>
+            </li>
+            <li class="nav-item" *ngIf="layout.hasPermission('OrphanReportCycles.Create')" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('orphanreportcycles_addcycle')">
+              <a class="nav-link pl-3" routerLink="/orphan-report-cycles/create">
+                <span class="ml-1 item-text">{{ "orphanReportCycles.addCycle" | translate }}</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+
+        <!-- HQ Financial Transfers (Admin/SuperAdmin only) -->
+        <li class="nav-item dropdown" *ngIf="layout.hasPermission('HqTransfers.View')"
+            [class.show]="layout.isActive('/hq-transfers')" [hidden]="!isMenuItemVisible('hqtransfers_title')">
+          <a href="#hq-transfers" data-toggle="collapse" aria-expanded="false"
+             class="dropdown-toggle nav-link">
+            <i class="fe fe-dollar-sign fe-16"></i>
+            <span class="ml-3 item-text">{{"hqTransfers.title" | translate }}</span>
+          </a>
+          <ul class="collapse list-unstyled pl-4 w-100"
+              [class.show]="layout.isActive('/hq-transfers')"
+              id="hq-transfers">
+            <li class="nav-item" routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }" [hidden]="!isMenuItemVisible('hqtransfers_title_2')">
+              <a class="nav-link pl-3" routerLink="/hq-transfers">
+                <span class="ml-1 item-text">{{ "hqTransfers.title" |translate }}</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        
+        
+
+      </ul>
+    </nav>
+  </aside>

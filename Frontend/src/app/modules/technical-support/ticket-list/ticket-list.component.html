@@ -1,8 +1,20 @@
-<div class="page-header">
+<div class="page-header support-list-header">
   <div class="row align-items-center">
-    <div class="col">
+    <div class="col-12">
       <h3 class="page-title">{{ 'technicalSupport.title' | translate }}</h3>
       <app-breadcrumb [items]="breadcrumbs"></app-breadcrumb>
+    </div>
+    <div class="col-12 mt-2">
+      <div class="btn-group">
+        <button *ngFor="let action of toolbarActions; trackBy: trackByActionKey"
+                type="button"
+                class="btn btn-sm"
+                [ngClass]="action.cssClass"
+                (click)="onAction({ item: null, action: action.action })">
+          <i [class]="action.icon" *ngIf="action.icon"></i>
+          <span class="ml-1">{{ action.label | translate }}</span>
+        </button>
+      </div>
     </div>
   </div>
 </div>
@@ -156,21 +168,6 @@
     </ul>
 
     <app-collapsible-card titleKey="common.results" icon="fe-list" [expanded]="true">
-        <!-- Toolbar Actions -->
-        <div class="row mb-3">
-          <div class="col text-right">
-            <div class="btn-group">
-              <button *ngFor="let action of toolbarActions; trackBy: trackByActionKey"
-                      class="btn btn-sm"
-                      [ngClass]="action.cssClass"
-                      (click)="onAction({ item: null, action: action.action })">
-                <i [class]="action.icon" *ngIf="action.icon"></i>
-                <span class="ml-1">{{ action.label | translate }}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
         <!-- Loading State -->
         <div *ngIf="loading" class="text-center py-5">
           <div class="spinner-border text-primary" role="status">
@@ -203,7 +200,7 @@
                   class="ticket-row">
                 <td>
                   <strong>{{ ticket.title }}</strong>
-                  <div class="text-muted small">{{ shortId(ticket.id) }}</div>
+                  <div class="text-muted small">{{ ticket.ticketNumber }}</div>
                 </td>
 
                 <td>
@@ -249,8 +246,8 @@
                   </span>
                 </td>
 
-                <td>{{ ticket.createdOn | date:'mediumDate' }}</td>
-                <td>{{ ticket.updatedOn | date:'medium' }}</td>
+                <td>{{ ticket.createdOn | date:'dd/MM/yyyy' }}</td>
+                <td>{{ ticket.updatedOn | date:'dd/MM/yyyy HH:mm' }}</td>
 
                 <!-- Angular-driven menu (as on the charities list): Bootstrap's data-api toggle
                      never fired because the row-click guard stopped propagation first. -->

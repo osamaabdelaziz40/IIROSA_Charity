@@ -15,7 +15,7 @@ namespace IIROSA.Api.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Roles = "Admin,SuperAdmin")]
+[IIROSA.Api.Authorization.AccessAuthorize(Roles = "Admin,SuperAdmin")]
 public class OfficeProjectManagementController : ControllerBase
 {
     private readonly IOfficeProjectService _projectService;
@@ -172,7 +172,7 @@ public class OfficeProjectManagementController : ControllerBase
     /// other actor for deletion and the permission matrix gives Staff no delete here.
     /// </summary>
     [HttpDelete("{id}")]
-    [Authorize(Roles = "SuperAdmin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin")]
     public async Task<ActionResult> DeleteProject(Guid id)
     {
         try

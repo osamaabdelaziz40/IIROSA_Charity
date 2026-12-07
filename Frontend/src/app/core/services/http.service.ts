@@ -3,12 +3,13 @@ import { HttpClient, HttpHeaders, HttpParams, HttpErrorResponse } from '@angular
 import { Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { AuthService } from './auth.service';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class HttpService {
-  private baseUrl = 'https://localhost:60960/api';
+  private baseUrl = `${environment.apiUrl}/api`;
 
   constructor(private http: HttpClient, private authService: AuthService) { }
 

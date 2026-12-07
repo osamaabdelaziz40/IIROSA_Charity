@@ -16,6 +16,7 @@ public class TicketResponseDto
     // Responder Information
     public string RespondedByUserId { get; set; } = string.Empty;
     public string ResponderName { get; set; } = string.Empty;
+    public string? ResponderUserName { get; set; }
     public string ResponderEmail { get; set; } = string.Empty;
 
     // Attachment

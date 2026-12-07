@@ -55,6 +55,9 @@ namespace Framework.Identity.Data.Entities
         /// </summary>
         public int? CountryId { get; set; }
 
+        /// <summary>The uploaded attachment used as this user's profile photo.</summary>
+        public Guid? ProfilePhotoAttachmentId { get; set; }
+
         public void GenerateOtp()
         {
             Random random = new Random();

@@ -11,16 +11,25 @@ import {
   LookupFilterDto,
   LookupPagedResult
 } from '../models/lookup.model';
-import { PaginationComponent } from '../../../shared/components';
+import { PaginationComponent, BreadcrumbComponent, PageHeaderComponent, BreadcrumbItem } from '../../../shared/components';
 
 @Component({
   selector: 'app-outgoing-categories-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslateModule, PaginationComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslateModule, PaginationComponent, BreadcrumbComponent, PageHeaderComponent],
   templateUrl: './outgoing-categories-list.component.html',
   styleUrls: ['./outgoing-categories-list.component.scss']
 })
 export class OutgoingCategoriesListComponent implements OnInit {
+  breadcrumbs: BreadcrumbItem[] = [
+    { label: 'common.home', url: '/dashboard' },
+    { label: 'lookupManagement.title', url: '/lookup-management' },
+    { label: 'lookupManagement.outgoingCategories.title' }
+  ];
+  pageActions = [
+    { label: 'lookupManagement.addOutgoingCategory', type: 'primary', icon: 'fe-plus', click: () => this.openCreateModal() },
+    { label: 'common.export', type: 'success', icon: 'fe-download', click: () => this.exportOutgoingCategories() }
+  ];
   outgoingCategories: LookupDto[] = [];
   loading = false;
 

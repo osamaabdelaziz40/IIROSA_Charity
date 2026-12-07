@@ -1,0 +1,135 @@
+<nav class="topnav navbar navbar-light">
+    <button type="button" class="navbar-toggler text-muted mt-2 p-0 mr-3 collapseSidebar">
+      <i class="fe fe-menu navbar-toggler-icon"></i>
+    </button>
+<!-- Global charity switcher (select2 — initialised in the component) -->
+    <div class="charity-switcher mr-auto" id="charitySwitcher" *ngIf="layout.canSelectCharity; else pinnedCharityDisplay">
+      <select id="charitySelect" class="form-control select2"
+              [attr.dir]="layout.currentLang === 'ar' ? 'rtl' : 'ltr'"
+              [attr.aria-label]="'layout.selectCharity' | translate">
+        <option value="" disabled hidden></option>
+        <option value="all">{{ 'layout.allCharities' | translate }}</option>
+        <option *ngFor="let charity of layout.charities; trackBy: layout.trackCharityBy"
+                [attr.value]="charity.id">{{ charity.name }}</option>
+      </select>
+    </div>
+    <ng-template #pinnedCharityDisplay>
+      <div class="charity-pinned-badge mr-auto d-flex align-items-center" *ngIf="layout.pinnedCharityName">
+        <span class="badge badge-primary px-3 py-2 text-white font-weight-bold shadow-sm d-inline-flex align-items-center" style="font-size: 0.95rem; border-radius: 8px;">
+          <i class="fe fe-home mr-2 ml-1"></i> {{ layout.pinnedCharityName }}
+        </span>
+      </div>
+    </ng-template>
+    <ul class="nav">
+      <!-- Language Switcher -->
+      <li class="dropdown dropdown-language nav-item"><a class="dropdown-toggle nav-link" id="dropdown-flag" href="#"
+        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" style="padding: 15px;"><i
+          class="fe fe-flag fe-16"></i><span class="selected-language">{{ layout.currentLang === 'ar' ? 'العربية' : 'English' }}</span></a>
+        <div class="dropdown-menu" aria-labelledby="dropdown-flag">
+          <a class="dropdown-item" href="#" (click)="$event.preventDefault(); layout.changeLanguage('en')"><span class="mr-2">🇬🇧</span>
+            English</a>
+          <a class="dropdown-item" href="#" (click)="$event.preventDefault(); layout.changeLanguage('ar')"><span class="mr-2">🇸🇦</span>
+            عربي</a>
+        </div>
+      </li>
+
+      <!-- Theme Switcher -->
+      <li class="dropdown nav-item">
+        <a class="dropdown-toggle nav-link my-2" href="#" id="themeDropdown" data-toggle="dropdown"
+           aria-haspopup="true" aria-expanded="false" [attr.aria-label]="'layout.theme' | translate">
+          <i class="fe fe-16"
+             [class.fe-sun]="layout.currentTheme === 'light'"
+             [class.fe-moon]="layout.currentTheme === 'dark'"
+             [class.fe-droplet]="layout.currentTheme === 'navy'"></i>
+        </a>
+        <div class="dropdown-menu dropdown-menu-right" aria-labelledby="themeDropdown">
+          <a class="dropdown-item" href="#" (click)="layout.setTheme('light'); $event.preventDefault()">
+            <i class="fe fe-sun mr-2"></i>{{ 'layout.themeLight' | translate }}
+            <i class="fe fe-check ml-2" *ngIf="layout.currentTheme === 'light'"></i>
+          </a>
+          <a class="dropdown-item" href="#" (click)="layout.setTheme('dark'); $event.preventDefault()">
+            <i class="fe fe-moon mr-2"></i>{{ 'layout.themeDark' | translate }}
+            <i class="fe fe-check ml-2" *ngIf="layout.currentTheme === 'dark'"></i>
+          </a>
+          <a class="dropdown-item" href="#" (click)="layout.setTheme('navy'); $event.preventDefault()">
+            <i class="fe fe-droplet mr-2"></i>{{ 'layout.themeNavy' | translate }}
+            <i class="fe fe-check ml-2" *ngIf="layout.currentTheme === 'navy'"></i>
+          </a>
+        </div>
+      </li>
+
+      <!-- Notifications -->
+      <li class="nav-item nav-notif">
+        <a class="nav-link text-muted my-2" href="./#" (click)="$event.preventDefault(); layout.showNotifications()" data-toggle="modal" data-target=".modal-notif">
+          <span class="notification-icon-wrap">
+            <span class="fe fe-bell fe-16"></span>
+            <span class="notification-count-badge" *ngIf="layout.unreadCount > 0">{{ layout.unreadCount > 99 ? '99+' : layout.unreadCount }}</span>
+          </span>
+        </a>
+      </li>
+
+      <!-- User Menu -->
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle text-muted pr-0" href="#" id="navbarDropdownMenuLink" role="button"
+          data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+          <span class="avatar avatar-sm mt-2">
+            {{ 'shared.welcome' | translate }} <span class="name">{{ layout.fullName }}</span>
+            <img *ngIf="layout.employeeImg" [src]="layout.employeeImg" alt="..." class="avatar-img rounded-circle" />
+            <img *ngIf="!layout.employeeImg" src="../../../../assets/tinydash/assets/avatars/face-2.jpg" alt="..."
+              class="avatar-img rounded-circle" />
+          </span>
+        </a>
+        <div class="dropdown-menu dropdown-menu-right" aria-labelledby="navbarDropdownMenuLink">
+
+          <a class="dropdown-item" routerLink="/profile"><i class="ft-user"></i>
+            {{ 'common.profile' | translate }}</a>
+
+          <div class="dropdown-divider" *ngIf="layout.canImpersonate && showQuickImpersonation"></div>
+
+          <!-- Quick Impersonation (Admin only) -->
+          <button type="button" class="dropdown-item" (click)="layout.openQuickImpersonation()" *ngIf="layout.canImpersonate && showQuickImpersonation">
+            <i class="fas fa-user-secret"></i>
+            {{ 'userMenu.quickImpersonation' | translate }}
+          </button>
+
+          <!-- Active Sessions (Super Admin only) -->
+          <a class="dropdown-item" routerLink="/admin/impersonation/sessions" *ngIf="layout.isSuperAdmin && showActiveImpersonationSessions">
+            <i class="fas fa-users-cog"></i>
+            {{ 'userMenu.activeSessions' | translate }}
+          </a>
+
+          <!-- Impersonation History (Super Admin only) -->
+          <a class="dropdown-item" routerLink="/admin/impersonation/history" *ngIf="layout.isSuperAdmin && showImpersonationHistory">
+            <i class="fas fa-history"></i>
+            {{ 'userMenu.impersonationHistory' | translate }}
+          </a>
+
+          <div class="dropdown-divider" *ngIf="(layout.canImpersonate && showQuickImpersonation) || (layout.isSuperAdmin && (showActiveImpersonationSessions || showImpersonationHistory))"></div>
+
+          <button type="button" class="dropdown-item" (click)="layout.logout()"><i class="ft-power"></i> {{ "shared.logout" | translate }}</button>
+        </div>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="modal fade modal-notif modal-slide" tabindex="-1" role="dialog" aria-labelledby="notificationModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-sm" role="document">
+      <div class="modal-content">
+        <div class="modal-header"><h5 class="modal-title" id="notificationModalTitle">{{ 'notifications.title' | translate }}</h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button></div>
+        <div class="modal-body p-0">
+          <div class="list-group list-group-flush" *ngIf="layout.latestNotifications.length; else noLatestNotifications">
+            <button type="button" class="list-group-item list-group-item-action" *ngFor="let item of layout.latestNotifications" (click)="layout.openNotificationList()">
+              <div class="d-flex justify-content-between"><strong>{{ item.title }}</strong><small>{{ item.createdOn | date:'short' }}</small></div>
+              <div class="small text-muted text-truncate">{{ item.message }}</div>
+            </button>
+          </div>
+          <ng-template #noLatestNotifications><div class="p-4 text-center text-muted">{{ 'notifications.empty' | translate }}</div></ng-template>
+        </div>
+        <div class="modal-footer justify-content-between">
+          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="layout.clearAllNotifications()">{{ 'notifications.clearAll' | translate }}</button>
+          <button type="button" class="btn btn-sm btn-primary" data-dismiss="modal" (click)="layout.openNotificationList()">{{ 'notifications.readMore' | translate }}</button>
+        </div>
+      </div>
+    </div>
+  </div>

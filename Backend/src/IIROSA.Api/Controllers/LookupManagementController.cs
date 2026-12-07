@@ -147,7 +147,7 @@ public class LookupManagementController : ControllerBase
     /// 19-4: bulk table export is HQ-admin only (read-widening gate); the summary above
     /// stays readable to any authenticated role — the overview cards must keep rendering.
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpGet("tables/{tableName}/export")]
     public async Task<IActionResult> ExportLookupTable(string tableName, [FromQuery] BulkExportDto exportDto)
     {
@@ -212,7 +212,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// UC-14.1: Create new country
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPost("countries")]
     public async Task<ActionResult<CountryDto>> CreateCountry([FromBody] CreateCountryDto model)
     {
@@ -231,7 +231,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// UC-14.2: Update country
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPut("countries/{id}")]
     public async Task<ActionResult<CountryDto>> UpdateCountry(int id, [FromBody] UpdateCountryDto model)
     {
@@ -254,7 +254,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// UC-14.3: Deactivate country
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPatch("countries/{id}/deactivate")]
     public async Task<ActionResult> DeactivateCountry(int id)
     {
@@ -278,7 +278,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Activate country
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPatch("countries/{id}/activate")]
     public async Task<ActionResult> ActivateCountry(int id)
     {
@@ -302,7 +302,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// UC-14.4: Set country sort order
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPatch("countries/{id}/sortorder")]
     public async Task<ActionResult> UpdateCountrySortOrder(int id, [FromBody] int sortOrder)
     {
@@ -382,7 +382,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Create new region (UC-14.7)
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPost("regions")]
     public async Task<ActionResult<RegionDto>> CreateRegion([FromBody] CreateRegionDto model)
     {
@@ -401,7 +401,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Update region (UC-14.7)
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPut("regions/{id}")]
     public async Task<ActionResult<RegionDto>> UpdateRegion(int id, [FromBody] UpdateRegionDto model)
     {
@@ -485,7 +485,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Create new center (UC-14.6)
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPost("centers")]
     public async Task<ActionResult<CenterDto>> CreateCenter([FromBody] CreateCenterDto model)
     {
@@ -504,7 +504,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Update center (UC-14.6)
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPut("centers/{id}")]
     public async Task<ActionResult<CenterDto>> UpdateCenter(int id, [FromBody] UpdateCenterDto model)
     {
@@ -570,7 +570,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Create new department (UC-14.9)
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPost("departments")]
     public async Task<ActionResult<DepartmentDto>> CreateDepartment([FromBody] CreateDepartmentDto model)
     {
@@ -589,7 +589,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Update department (UC-14.9)
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPut("departments/{id}")]
     public async Task<ActionResult<DepartmentDto>> UpdateDepartment(int id, [FromBody] UpdateDepartmentDto model)
     {
@@ -655,7 +655,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Create new bank
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPost("banks")]
     public async Task<ActionResult<BankDto>> CreateBank([FromBody] CreateBankDto model)
     {
@@ -674,7 +674,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Update bank
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPut("banks/{id}")]
     public async Task<ActionResult<BankDto>> UpdateBank(int id, [FromBody] UpdateBankDto model)
     {
@@ -697,7 +697,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Delete bank
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpDelete("banks/{id}")]
     public async Task<ActionResult> DeleteBank(int id)
     {
@@ -721,7 +721,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Activate bank
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPatch("banks/{id}/activate")]
     public async Task<ActionResult> ActivateBank(int id)
     {
@@ -745,7 +745,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Deactivate bank
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPatch("banks/{id}/deactivate")]
     public async Task<ActionResult> DeactivateBank(int id)
     {
@@ -772,7 +772,7 @@ public class LookupManagementController : ControllerBase
     /// UC-CHQ-05 — cheque beneficiary type-ahead for the cheque form (§16.S.2).
     /// </summary>
     [HttpGet("cheque-beneficiaries")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer")]
     public async Task<ActionResult<List<ChequeBeneficiaryOptionDto>>> GetChequeBeneficiaries(
         [FromQuery] string? term,
         [FromQuery] int take = 20)
@@ -792,7 +792,7 @@ public class LookupManagementController : ControllerBase
     /// UC-CHQ-06 — the distinct currencies configured on countries, for the cheque form.
     /// </summary>
     [HttpGet("currencies")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer")]
     public async Task<ActionResult<List<CurrencyOptionDto>>> GetCurrencies()
     {
         try
@@ -810,7 +810,7 @@ public class LookupManagementController : ControllerBase
     /// UC-CHQ-08 — a bank's cheque stationery print offsets (طباعة مصري alignment data).
     /// </summary>
     [HttpGet("banks/{bankId}/cheque-positions")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,FinancialOfficer")]
     public async Task<ActionResult<BankChequePositionsDto>> GetBankChequePositions(int bankId)
     {
         try
@@ -835,7 +835,7 @@ public class LookupManagementController : ControllerBase
     /// Accessible by Admin and SuperAdmin roles
     /// </summary>
     [HttpGet("office-project-types")]
-    [Authorize(Roles = "Admin,SuperAdmin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "Admin,SuperAdmin")]
     public async Task<ActionResult<List<LookupDto>>> GetOfficeProjectTypes()
     {
         try
@@ -901,7 +901,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Create office project type
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPost("office-project-types")]
     public async Task<ActionResult<LookupDto>> CreateOfficeProjectType([FromBody] CreateLookupDto model)
     {
@@ -920,7 +920,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Update office project type
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPut("office-project-types/{id:int}")]
     public async Task<ActionResult<LookupDto>> UpdateOfficeProjectType(int id, [FromBody] UpdateLookupDto model)
     {
@@ -943,7 +943,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Delete office project type
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpDelete("office-project-types/{id:int}")]
     public async Task<ActionResult> DeleteOfficeProjectType(int id)
     {
@@ -971,7 +971,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Activate office project type
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPatch("office-project-types/{id:int}/activate")]
     public async Task<ActionResult> ActivateOfficeProjectType(int id)
     {
@@ -994,7 +994,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Deactivate office project type
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPatch("office-project-types/{id:int}/deactivate")]
     public async Task<ActionResult> DeactivateOfficeProjectType(int id)
     {
@@ -1022,7 +1022,7 @@ public class LookupManagementController : ControllerBase
     /// this for the housing family form, so the action admits the module's full role set.
     /// </summary>
     [HttpGet("housing-buildings")]
-    [Authorize(Roles = "Admin,SuperAdmin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "Admin,SuperAdmin,Charity")]
     public async Task<ActionResult<List<HousingBuildingDto>>> GetHousingBuildings()
     {
         try
@@ -1088,7 +1088,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Create housing building
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPost("housing-buildings")]
     public async Task<ActionResult<HousingBuildingDto>> CreateHousingBuilding([FromBody] CreateHousingBuildingDto model)
     {
@@ -1107,7 +1107,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Update housing building
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPut("housing-buildings/{id:int}")]
     public async Task<ActionResult<HousingBuildingDto>> UpdateHousingBuilding(int id, [FromBody] UpdateHousingBuildingDto model)
     {
@@ -1130,7 +1130,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Delete housing building
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpDelete("housing-buildings/{id:int}")]
     public async Task<ActionResult> DeleteHousingBuilding(int id)
     {
@@ -1158,7 +1158,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Activate housing building
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPatch("housing-buildings/{id:int}/activate")]
     public async Task<ActionResult> ActivateHousingBuilding(int id)
     {
@@ -1181,7 +1181,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Deactivate housing building
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPatch("housing-buildings/{id:int}/deactivate")]
     public async Task<ActionResult> DeactivateHousingBuilding(int id)
     {
@@ -1209,7 +1209,7 @@ public class LookupManagementController : ControllerBase
     /// reads it.
     /// </summary>
     [HttpGet("outgoing-categories")]
-    [Authorize(Roles = "Admin,SuperAdmin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "Admin,SuperAdmin,Charity")]
     public async Task<ActionResult<List<LookupDto>>> GetOutgoingCategories()
     {
         try
@@ -1275,7 +1275,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Create outgoing category
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPost("outgoing-categories")]
     public async Task<ActionResult<LookupDto>> CreateOutgoingCategory([FromBody] CreateLookupDto model)
     {
@@ -1294,7 +1294,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Update outgoing category
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPut("outgoing-categories/{id:int}")]
     public async Task<ActionResult<LookupDto>> UpdateOutgoingCategory(int id, [FromBody] UpdateLookupDto model)
     {
@@ -1317,7 +1317,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Delete outgoing category
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpDelete("outgoing-categories/{id:int}")]
     public async Task<ActionResult> DeleteOutgoingCategory(int id)
     {
@@ -1345,7 +1345,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Activate outgoing category
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPatch("outgoing-categories/{id:int}/activate")]
     public async Task<ActionResult> ActivateOutgoingCategory(int id)
     {
@@ -1368,7 +1368,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Deactivate outgoing category
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPatch("outgoing-categories/{id:int}/deactivate")]
     public async Task<ActionResult> DeactivateOutgoingCategory(int id)
     {
@@ -1395,7 +1395,7 @@ public class LookupManagementController : ControllerBase
     /// رقم العماره change). Active-only; buildingId is required; absent or non-positive is a 400.
     /// </summary>
     [HttpGet("housing-flats")]
-    [Authorize(Roles = "Admin,SuperAdmin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "Admin,SuperAdmin,Charity")]
     public async Task<ActionResult<List<HousingFlatDto>>> GetHousingFlats([FromQuery] int? buildingId)
     {
         if (!buildingId.HasValue || buildingId.Value <= 0)
@@ -1465,7 +1465,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Create housing flat
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPost("housing-flats")]
     public async Task<ActionResult<HousingFlatDto>> CreateHousingFlat([FromBody] CreateHousingFlatDto model)
     {
@@ -1493,7 +1493,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Update housing flat
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPut("housing-flats/{id:int}")]
     public async Task<ActionResult<HousingFlatDto>> UpdateHousingFlat(int id, [FromBody] UpdateHousingFlatDto model)
     {
@@ -1520,7 +1520,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Delete housing flat
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpDelete("housing-flats/{id:int}")]
     public async Task<ActionResult> DeleteHousingFlat(int id)
     {
@@ -1548,7 +1548,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Activate housing flat
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPatch("housing-flats/{id:int}/activate")]
     public async Task<ActionResult> ActivateHousingFlat(int id)
     {
@@ -1571,7 +1571,7 @@ public class LookupManagementController : ControllerBase
     /// <summary>
     /// Deactivate housing flat
     /// </summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPatch("housing-flats/{id:int}/deactivate")]
     public async Task<ActionResult> DeactivateHousingFlat(int id)
     {
@@ -1599,7 +1599,7 @@ public class LookupManagementController : ControllerBase
     /// Accessible by Admin and SuperAdmin roles
     /// </summary>
     [HttpGet("mission-interview-types")]
-    [Authorize(Roles = "Admin,SuperAdmin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "Admin,SuperAdmin")]
     public async Task<ActionResult<List<MissionInterviewTypeDto>>> GetMissionInterviewTypes()
     {
         try
@@ -1864,7 +1864,7 @@ public class LookupManagementController : ControllerBase
     }
 
     /// <summary>Create house ownership</summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPost("house-ownerships")]
     public async Task<ActionResult<HouseOwnershipDto>> CreateHouseOwnership([FromBody] CreateHouseOwnershipDto model)
     {
@@ -1881,7 +1881,7 @@ public class LookupManagementController : ControllerBase
     }
 
     /// <summary>Update house ownership</summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPut("house-ownerships/{id:int}")]
     public async Task<ActionResult<HouseOwnershipDto>> UpdateHouseOwnership(int id, [FromBody] UpdateHouseOwnershipDto model)
     {
@@ -1902,7 +1902,7 @@ public class LookupManagementController : ControllerBase
     }
 
     /// <summary>Delete house ownership</summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpDelete("house-ownerships/{id:int}")]
     public async Task<ActionResult> DeleteHouseOwnership(int id)
     {
@@ -1928,7 +1928,7 @@ public class LookupManagementController : ControllerBase
     }
 
     /// <summary>Activate house ownership</summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPatch("house-ownerships/{id:int}/activate")]
     public async Task<ActionResult> ActivateHouseOwnership(int id)
     {
@@ -1949,7 +1949,7 @@ public class LookupManagementController : ControllerBase
     }
 
     /// <summary>Deactivate house ownership</summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPatch("house-ownerships/{id:int}/deactivate")]
     public async Task<ActionResult> DeactivateHouseOwnership(int id)
     {
@@ -2010,7 +2010,7 @@ public class LookupManagementController : ControllerBase
     }
 
     /// <summary>Create income type</summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPost("income-types")]
     public async Task<ActionResult<IncomeTypeDto>> CreateIncomeType([FromBody] CreateIncomeTypeDto model)
     {
@@ -2027,7 +2027,7 @@ public class LookupManagementController : ControllerBase
     }
 
     /// <summary>Update income type</summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPut("income-types/{id:int}")]
     public async Task<ActionResult<IncomeTypeDto>> UpdateIncomeType(int id, [FromBody] UpdateIncomeTypeDto model)
     {
@@ -2048,7 +2048,7 @@ public class LookupManagementController : ControllerBase
     }
 
     /// <summary>Delete income type</summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpDelete("income-types/{id:int}")]
     public async Task<ActionResult> DeleteIncomeType(int id)
     {
@@ -2074,7 +2074,7 @@ public class LookupManagementController : ControllerBase
     }
 
     /// <summary>Activate income type</summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPatch("income-types/{id:int}/activate")]
     public async Task<ActionResult> ActivateIncomeType(int id)
     {
@@ -2095,7 +2095,7 @@ public class LookupManagementController : ControllerBase
     }
 
     /// <summary>Deactivate income type</summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPatch("income-types/{id:int}/deactivate")]
     public async Task<ActionResult> DeactivateIncomeType(int id)
     {
@@ -2156,7 +2156,7 @@ public class LookupManagementController : ControllerBase
     }
 
     /// <summary>Create family project status</summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPost("family-project-statuses")]
     public async Task<ActionResult<FamilyProjectStatusDto>> CreateFamilyProjectStatus([FromBody] CreateFamilyProjectStatusDto model)
     {
@@ -2173,7 +2173,7 @@ public class LookupManagementController : ControllerBase
     }
 
     /// <summary>Update family project status</summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPut("family-project-statuses/{id:int}")]
     public async Task<ActionResult<FamilyProjectStatusDto>> UpdateFamilyProjectStatus(int id, [FromBody] UpdateFamilyProjectStatusDto model)
     {
@@ -2194,7 +2194,7 @@ public class LookupManagementController : ControllerBase
     }
 
     /// <summary>Delete family project status</summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpDelete("family-project-statuses/{id:int}")]
     public async Task<ActionResult> DeleteFamilyProjectStatus(int id)
     {
@@ -2220,7 +2220,7 @@ public class LookupManagementController : ControllerBase
     }
 
     /// <summary>Activate family project status</summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPatch("family-project-statuses/{id:int}/activate")]
     public async Task<ActionResult> ActivateFamilyProjectStatus(int id)
     {
@@ -2241,7 +2241,7 @@ public class LookupManagementController : ControllerBase
     }
 
     /// <summary>Deactivate family project status</summary>
-    [Authorize(Policy = "SuperAdminOnly")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Policy = "SuperAdminOnly")]
     [HttpPatch("family-project-statuses/{id:int}/deactivate")]
     public async Task<ActionResult> DeactivateFamilyProjectStatus(int id)
     {

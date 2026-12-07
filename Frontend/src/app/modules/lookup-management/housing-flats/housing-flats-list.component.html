@@ -1,22 +1,6 @@
-<div class="page-header">
-  <div class="row align-items-center">
-    <div class="col-6">
-      <h3 class="page-title">{{ 'lookupManagement.housingFlats.title' | translate }}</h3>
-      <nav aria-label="breadcrumb" class="mt-2">
-        <ol class="breadcrumb">
-          <li class="breadcrumb-item"><a routerLink="/lookup-management">{{ 'lookupManagement.title' | translate }}</a></li>
-          <li class="breadcrumb-item active" aria-current="page">{{ 'lookupManagement.housingFlats.title' | translate }}</li>
-        </ol>
-      </nav>
-    </div>
-    <div class="col-6 text-end">
-      <button class="btn btn-primary" (click)="openCreateModal()" [disabled]="!selectedBuildingId">
-        <i class="fe fe-plus"></i>
-        {{ 'lookupManagement.addHousingFlat' | translate }}
-      </button>
-    </div>
-  </div>
-</div>
+<app-breadcrumb [items]="breadcrumbs"></app-breadcrumb>
+
+<app-page-header [title]="'lookupManagement.housingFlats.title'" [actions]="pageActions"></app-page-header>
 
 <div class="container-fluid">
   <div class="row">
@@ -37,12 +21,6 @@
                   </option>
                 </select>
               </div>
-            </div>
-            <div class="col-md-7">
-              <button class="btn btn-outline-success" (click)="exportFlats()" [disabled]="loading">
-                <i class="fe fe-download mr-1"></i>
-                {{ 'common.export' | translate }}
-              </button>
             </div>
           </div>
         </div>

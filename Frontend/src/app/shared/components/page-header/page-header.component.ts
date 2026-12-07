@@ -21,7 +21,7 @@ import { TranslateModule } from '@ngx-translate/core';
             <button
               type="button"
               class="btn"
-              [class]="'btn-' + action.type"
+              [class]="'btn-' + (action.icon === 'fe-download' ? 'success' : (action.type || 'secondary'))"
               (click)="action.click()">
               <i *ngIf="action.icon" [class]="'fe ' + action.icon"></i>
               <span>{{ action.label | translate }}</span>

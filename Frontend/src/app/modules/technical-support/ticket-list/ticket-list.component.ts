@@ -440,6 +440,11 @@ export class TicketListComponent implements OnInit, OnDestroy {
   }
 
   onViewModeChange(mode: 'my-tickets' | 'all-tickets'): void {
+    if (!this.isAdmin && mode === 'all-tickets') {
+      this.viewMode = 'my-tickets';
+      return;
+    }
+
     this.viewMode = mode;
     this.searchRequest.pageNumber = 1;
     this.loadTickets();
@@ -522,10 +527,6 @@ export class TicketListComponent implements OnInit, OnDestroy {
   }
 
   // Display helpers
-  shortId(id: string): string {
-    return id ? id.substring(0, 8).toUpperCase() : '';
-  }
-
   trackByTicketId(index: number, ticket: SupportTicket): string {
     return ticket.id;
   }

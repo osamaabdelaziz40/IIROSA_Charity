@@ -33,6 +33,17 @@ public class NotificationsLogRepository : Repository<NotificationsLog>, INotific
             .Select(x => x.NotificationId).ToListAsync();
     }
 
+    public async Task<int> GetUnreadCountAsync(Guid userId, Guid? charityId)
+    {
+        var userToken = $",{userId},";
+        var charityToken = charityId.HasValue ? $",{charityId.Value}," : string.Empty;
+        var hasCharity = charityId.HasValue;
+        return await _dbSet.AsNoTracking()
+            .Where(n => !n.IsDeleted && ((n.IsUser && ("," + n.RecipientUserIds + ",").Contains(userToken))
+                || (n.IsCharity && hasCharity && ("," + n.RecipientCharityIds + ",").Contains(charityToken))))
+            .CountAsync(n => !_context.Set<NotificationReadState>().Any(r => r.UserId == userId && r.NotificationId == n.Id));
+    }
+
     public async Task MarkNotificationsReadAsync(Guid userId, IEnumerable<Guid> notificationIds)
     {
         var ids = notificationIds.Distinct().ToList();

@@ -31,6 +31,7 @@ public interface ISupportTicketService
 
     // UC-13.5: Update Ticket Status (Admin/Super Admin only)
     Task UpdateTicketStatusAsync(UpdateTicketStatusDto dto, string adminUserId);
+    Task ReopenTicketAsync(Guid ticketId, string userId, string reason);
 
     // UC-13.6: Mark Ticket as Solved (Admin/Super Admin only)
     Task MarkTicketAsSolvedAsync(MarkTicketSolvedDto dto, string adminUserId);

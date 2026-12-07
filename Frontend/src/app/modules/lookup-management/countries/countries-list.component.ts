@@ -11,12 +11,12 @@ import {
   LookupFilterDto,
   LookupPagedResult
 } from '../models/lookup.model';
-import { PaginationComponent, BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components';
+import { PaginationComponent, BreadcrumbComponent, PageHeaderComponent, BreadcrumbItem } from '../../../shared/components';
 
 @Component({
   selector: 'app-countries-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslateModule, PaginationComponent, BreadcrumbComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslateModule, PaginationComponent, BreadcrumbComponent, PageHeaderComponent],
   templateUrl: './countries-list.component.html',
   styleUrls: ['./countries-list.component.scss']
 })
@@ -26,6 +26,10 @@ export class CountriesListComponent implements OnInit {
     { label: 'common.home', url: '/dashboard' },
     { label: 'lookupManagement.title', url: '/lookup-management' },
     { label: 'lookupManagement.countries.title' }
+  ];
+  pageActions = [
+    { label: 'lookupManagement.addCountry', type: 'primary', icon: 'fe-plus', click: () => this.openCreateModal() },
+    { label: 'common.export', type: 'success', icon: 'fe-download', click: () => this.exportCountries() }
   ];
   countries: CountryDto[] = [];
   filteredCountries: CountryDto[] = [];

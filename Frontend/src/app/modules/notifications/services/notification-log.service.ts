@@ -39,6 +39,10 @@ export class NotificationLogService {
     return this.http.get<NotificationsLogPagedResult>(`${this.apiBaseUrl}/my`, { params: this.buildParams(search) });
   }
 
+  getMyUnreadCount(): Observable<number> {
+    return this.http.get<number>(`${this.apiBaseUrl}/my/unread-count`);
+  }
+
   markMyNotificationsRead(ids: string[]): Observable<void> {
     return this.http.post<void>(`${this.apiBaseUrl}/my/read`, ids);
   }

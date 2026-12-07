@@ -34,7 +34,7 @@ public class SeasonalAidController : ControllerBase
     /// Get all campaigns with filtering and pagination (UC-9.6 / UC-PRJ-01)
     /// </summary>
     [HttpGet("campaigns")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(IEnumerable<SeasonalAidCampaignListDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<(IEnumerable<SeasonalAidCampaignListDto> Items, int TotalCount)>> GetCampaigns(
         [FromQuery] SeasonalAidCampaignFilterDto filter)
@@ -59,7 +59,7 @@ public class SeasonalAidController : ControllerBase
     // Literal segment beats the campaigns/{id} route, but it stays above it by convention
     // so the pairing with the list is visible where GetCampaigns is read.
     [HttpGet("campaigns/statistics")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(CampaignStatisticsDto), StatusCodes.Status200OK)]
     public async Task<ActionResult<CampaignStatisticsDto>> GetCampaignStatistics()
     {
@@ -79,7 +79,7 @@ public class SeasonalAidController : ControllerBase
     /// Get active campaigns
     /// </summary>
     [HttpGet("campaigns/active")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(IEnumerable<SeasonalAidCampaignListDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IEnumerable<SeasonalAidCampaignListDto>>> GetActiveCampaigns()
     {
@@ -99,7 +99,7 @@ public class SeasonalAidController : ControllerBase
     /// Get campaign by ID (UC-PRJ-03)
     /// </summary>
     [HttpGet("campaigns/{id}")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(SeasonalAidCampaignDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<SeasonalAidCampaignDto>> GetCampaign(Guid id)
@@ -125,7 +125,7 @@ public class SeasonalAidController : ControllerBase
     /// Create new campaign (UC-9.1 / UC-PRJ-02)
     /// </summary>
     [HttpPost("campaigns")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(typeof(SeasonalAidCampaignDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<SeasonalAidCampaignDto>> CreateCampaign([FromBody] CreateSeasonalAidCampaignDto dto)
@@ -168,7 +168,7 @@ public class SeasonalAidController : ControllerBase
     /// Update campaign (UC-9.8 / UC-PRJ-04)
     /// </summary>
     [HttpPut("campaigns/{id}")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(typeof(SeasonalAidCampaignDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -215,7 +215,7 @@ public class SeasonalAidController : ControllerBase
     /// Delete campaign (UC-PRJ-05)
     /// </summary>
     [HttpDelete("campaigns/{id}")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> DeleteCampaign(Guid id)
@@ -248,7 +248,7 @@ public class SeasonalAidController : ControllerBase
     /// Set campaign period (UC-9.2)
     /// </summary>
     [HttpPut("campaigns/{id}/period")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> SetCampaignPeriod(Guid id, [FromBody] SetPeriodDto dto)
@@ -281,7 +281,7 @@ public class SeasonalAidController : ControllerBase
     /// Set campaign budget (UC-9.3)
     /// </summary>
     [HttpPut("campaigns/{id}/budget")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> SetCampaignBudget(Guid id, [FromBody] SetBudgetDto dto)
@@ -314,7 +314,7 @@ public class SeasonalAidController : ControllerBase
     /// Get eligible families for a campaign (UC-PRJ-10 — كافة الأسر للمشروع)
     /// </summary>
     [HttpGet("campaigns/{campaignId}/eligible-families")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(IEnumerable<SeasonalAidBeneficiaryDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<(IEnumerable<SeasonalAidBeneficiaryDto> Items, int TotalCount)>> GetEligibleFamilies(
         Guid campaignId, [FromQuery] EligibleFamiliesFilterDto filter)
@@ -340,7 +340,7 @@ public class SeasonalAidController : ControllerBase
     /// Register beneficiaries for a campaign — quick add (UC-9.4 / UC-PRJ-07)
     /// </summary>
     [HttpPost("campaigns/{campaignId}/beneficiaries")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult> RegisterBeneficiaries(Guid campaignId, [FromBody] CreateSeasonalAidBeneficiaryDto dto)
@@ -392,7 +392,7 @@ public class SeasonalAidController : ControllerBase
     /// as one diff, all-or-nothing.
     /// </summary>
     [HttpPut("campaigns/{campaignId}/beneficiaries")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(UpdateBeneficiariesResultDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -435,7 +435,7 @@ public class SeasonalAidController : ControllerBase
     /// Get campaign beneficiaries (UC-9.7 / UC-PRJ-06, UC-PRJ-09)
     /// </summary>
     [HttpGet("campaigns/{campaignId}/beneficiaries")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(IEnumerable<SeasonalAidBeneficiaryDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<(IEnumerable<SeasonalAidBeneficiaryDto> Items, int TotalCount)>> GetBeneficiaries(
         Guid campaignId, [FromQuery] SeasonalAidBeneficiaryFilterDto filter)
@@ -456,7 +456,7 @@ public class SeasonalAidController : ControllerBase
     /// Remove beneficiary from campaign
     /// </summary>
     [HttpDelete("beneficiaries/{beneficiaryId}")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> RemoveBeneficiary(Guid beneficiaryId)
@@ -486,7 +486,7 @@ public class SeasonalAidController : ControllerBase
     /// (isMain = true) or the pending list awaiting confirmation (isMain = false).
     /// </summary>
     [HttpPut("beneficiaries/{beneficiaryId}/main-status")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(SeasonalAidBeneficiaryDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -521,7 +521,7 @@ public class SeasonalAidController : ControllerBase
     /// Record aid distribution (UC-9.5)
     /// </summary>
     [HttpPost("beneficiaries/{beneficiaryId}/distributions")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(SeasonalAidDistributionDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<SeasonalAidDistributionDto>> RecordDistribution(
@@ -565,7 +565,7 @@ public class SeasonalAidController : ControllerBase
     /// Record multiple distributions at once
     /// </summary>
     [HttpPost("distributions/batch")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult> RecordDistributionsBatch([FromBody] List<CreateSeasonalAidDistributionDto> distributions)
@@ -602,7 +602,7 @@ public class SeasonalAidController : ControllerBase
     /// Close campaign (UC-9.9)
     /// </summary>
     [HttpPost("campaigns/{id}/close")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> CloseCampaign(Guid id, [FromBody] CloseCampaignDto dto)
@@ -632,7 +632,7 @@ public class SeasonalAidController : ControllerBase
     /// Reopen campaign
     /// </summary>
     [HttpPost("campaigns/{id}/reopen")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> ReopenCampaign(Guid id)
@@ -665,7 +665,7 @@ public class SeasonalAidController : ControllerBase
     /// Generate campaign report (UC-9.10 / UC-PRJ-11, UC-PRJ-12)
     /// </summary>
     [HttpGet("campaigns/{id}/report")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(typeof(SeasonalAidCampaignReportDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<SeasonalAidCampaignReportDto>> GenerateCampaignReport(Guid id)
@@ -690,7 +690,7 @@ public class SeasonalAidController : ControllerBase
     /// Export campaign report to PDF (UC-9.10)
     /// </summary>
     [HttpGet("campaigns/{id}/report/pdf")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> ExportCampaignReportToPdf(Guid id)
@@ -719,7 +719,7 @@ public class SeasonalAidController : ControllerBase
     /// Export campaign report to Excel (UC-9.10)
     /// </summary>
     [HttpGet("campaigns/{id}/report/excel")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> ExportCampaignReportToExcel(Guid id)
@@ -753,7 +753,7 @@ public class SeasonalAidController : ControllerBase
     /// Get beneficiary by ID
     /// </summary>
     [HttpGet("beneficiaries/{id}")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(SeasonalAidBeneficiaryDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<SeasonalAidBeneficiaryDto>> GetBeneficiary(Guid id)

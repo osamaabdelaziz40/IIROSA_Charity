@@ -35,4 +35,17 @@ public interface ICurrentUserService
 
     /// <summary>True when the caller holds the named role.</summary>
     bool IsInRole(string role);
+
+    /// <summary>True when the caller has the named permission claim.</summary>
+    bool HasPermission(string permission);
+
+    /// <summary>True when the caller has a matching claim.</summary>
+    bool HasClaim(string claimType, string? claimValue = null);
+
+    /// <summary>
+    /// Evaluates the shared role, permission, and claim rules for application services.
+    /// A matching role, permission, or claim is sufficient; Admin and SuperAdmin bypass these
+    /// per-action checks. Services must still enforce charity and resource ownership boundaries.
+    /// </summary>
+    bool IsAuthorized(string? roles = null, string? permissions = null, string? claimType = null, string? claimValue = null);
 }

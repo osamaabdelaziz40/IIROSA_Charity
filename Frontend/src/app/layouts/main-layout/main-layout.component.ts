@@ -1,4 +1,7 @@
 import { Component, OnInit, Renderer2, AfterViewInit, OnDestroy, ElementRef } from '@angular/core';
+import { MainLayoutHeaderComponent } from './header/header.component';
+import { MainLayoutMenuComponent } from './menu/menu.component';
+import { MainLayoutFooterComponent } from './footer/footer.component';
 import { Router } from '@angular/router';
 import { first } from 'rxjs/operators';
 import { Subscription } from 'rxjs';
@@ -26,7 +29,7 @@ declare var $: any;  // jQuery declaration for Select2
 @Component({
   selector: 'app-main-layout',
   templateUrl: './main-layout.component.html',
-  styleUrls: ['./main-layout.component.scss']
+  styleUrls: ['./main-layout.component.scss'],
 })
 export class MainLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   currentUser$ = this.authService.currentUser$;
@@ -34,7 +37,7 @@ export class MainLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   currentLang = 'en';
   // TinyDash theme in effect — mirrors the "mode" key config.js reads.
   currentTheme: 'light' | 'dark' | 'navy' = 'light';
-  unreadCount = 0; // retained for the future header badge — not rendered yet
+  unreadCount = 0;
   latestNotifications: NotificationsLog[] = [];
   currentYear = new Date().getFullYear();
   appVersion = '1.0.0';
@@ -53,6 +56,7 @@ export class MainLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   charities: CharityDto[] = [];
   private charitySelect2: any = null;
   private charitiesSub?: Subscription;
+  private notificationSub?: Subscription;
 
   // jquery, popper, moment, bootstrap, select2, daterangepicker and
   // jquery.timepicker are deliberately NOT in this list: they are already
@@ -165,6 +169,9 @@ export class MainLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
     } catch (error) {
       console.warn('SignalR not available (this is expected):', error);
     }
+    this.notificationSub = new Subscription();
+    this.notificationSub.add(this.signalRService.unreadCount$.subscribe(count => this.unreadCount = count));
+    this.refreshUnreadCount();
     this.openNotificationsModal();
   }
 
@@ -325,9 +332,16 @@ export class MainLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
       next: result => {
         const unread = (result.items || []).filter(item => !item.isRead);
         this.latestNotifications = unread.slice(0, 5);
-        this.unreadCount = unread.length;
+        this.refreshUnreadCount();
       },
       error: () => this.latestNotifications = []
+    });
+  }
+
+  private refreshUnreadCount(): void {
+    this.notificationLogService.getMyUnreadCount().subscribe({
+      next: count => this.unreadCount = count,
+      error: () => this.unreadCount = 0
     });
   }
 
@@ -467,6 +481,7 @@ export class MainLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.notificationSub?.unsubscribe();
     this.charitiesSub?.unsubscribe();
     if (typeof $ !== 'undefined' && $.fn?.select2) {
       const selectElement = $(this.elementRef.nativeElement).find('#charitySelect');

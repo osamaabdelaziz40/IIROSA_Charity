@@ -35,7 +35,7 @@ public class OrphanReportCyclesController : ApiController
     /// The HQ register — paged, newest first, with report counts and the progress column.
     /// </summary>
     [HttpGet]
-    [Authorize(Roles = "Admin,SuperAdmin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "Admin,SuperAdmin")]
     public async Task<ActionResult<OrphanReportCyclePagedResult>> GetCycles(
         [FromQuery] OrphanReportCycleFilterDto filter)
     {
@@ -52,7 +52,7 @@ public class OrphanReportCyclesController : ApiController
 
     /// <summary>Detail read for the edit screen (UC-ORC-03).</summary>
     [HttpGet("{id:guid}")]
-    [Authorize(Roles = "Admin,SuperAdmin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "Admin,SuperAdmin")]
     public async Task<ActionResult<OrphanReportCycleDto>> GetCycle(Guid id)
     {
         try
@@ -79,7 +79,7 @@ public class OrphanReportCyclesController : ApiController
     /// already runs is born In Progress. Overlapping cycles are legal.
     /// </summary>
     [HttpPost]
-    [Authorize(Roles = "Admin,SuperAdmin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "Admin,SuperAdmin")]
     public async Task<ActionResult<OrphanReportCycleDto>> CreateCycle([FromBody] CreateOrphanReportCycleDto model)
     {
         try
@@ -110,7 +110,7 @@ public class OrphanReportCyclesController : ApiController
     /// end date may be extended but never pulled before today (BR-ORC-08).
     /// </summary>
     [HttpPut("{id:guid}")]
-    [Authorize(Roles = "Admin,SuperAdmin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "Admin,SuperAdmin")]
     public async Task<ActionResult<OrphanReportCycleDto>> UpdateCycle(Guid id, [FromBody] UpdateOrphanReportCycleDto model)
     {
         try
@@ -149,7 +149,7 @@ public class OrphanReportCyclesController : ApiController
     /// reports (BR-ORC-07); completed cycles are the audit record of a reporting round.
     /// </summary>
     [HttpDelete("{id:guid}")]
-    [Authorize(Roles = "Admin,SuperAdmin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "Admin,SuperAdmin")]
     public async Task<IActionResult> DeleteCycle(Guid id)
     {
         try

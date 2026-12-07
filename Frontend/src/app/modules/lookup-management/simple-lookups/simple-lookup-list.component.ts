@@ -11,7 +11,7 @@ import {
   LookupFilterDto,
   LookupPagedResult
 } from '../models/lookup.model';
-import { PaginationComponent } from '../../../shared/components';
+import { PaginationComponent, BreadcrumbComponent, PageHeaderComponent, BreadcrumbItem } from '../../../shared/components';
 
 /** Per-table labels + export key — the §4 family-data catalogues share one screen. */
 interface SimpleLookupConfig {
@@ -67,11 +67,22 @@ const TABLE_CONFIGS: Record<string, SimpleLookupConfig> = {
 @Component({
   selector: 'app-simple-lookup-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslateModule, PaginationComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, TranslateModule, PaginationComponent, BreadcrumbComponent, PageHeaderComponent],
   templateUrl: './simple-lookup-list.component.html',
   styleUrls: ['./simple-lookup-list.component.scss']
 })
 export class SimpleLookupListComponent implements OnInit {
+  get breadcrumbs(): BreadcrumbItem[] {
+    return [
+      { label: 'common.home', url: '/dashboard' },
+      { label: 'lookupManagement.title', url: '/lookup-management' },
+      { label: this.cfg?.keys.title ?? '' }
+    ];
+  }
+  pageActions = [
+    { label: 'lookupManagement.familyProjectStatuses.add', type: 'primary', icon: 'fe-plus', click: () => this.openCreateModal() },
+    { label: 'common.export', type: 'success', icon: 'fe-download', click: () => this.exportItems() }
+  ];
   cfg!: SimpleLookupConfig;
 
   items: LookupDto[] = [];
@@ -105,6 +116,7 @@ export class SimpleLookupListComponent implements OnInit {
   ngOnInit(): void {
     const table = this.route.snapshot.data['table'] as string;
     this.cfg = TABLE_CONFIGS[table];
+    this.pageActions[0].label = this.cfg?.keys.add ?? '';
     if (!this.cfg) {
       console.error(`Unknown simple lookup table: ${table}`);
       return;

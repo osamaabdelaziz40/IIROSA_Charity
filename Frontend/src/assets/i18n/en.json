@@ -1,4 +1,71 @@
 {
+  "userMenu": {
+    "quickImpersonation": "Quick Impersonation",
+    "activeSessions": "Active Sessions",
+    "impersonationHistory": "Impersonation History"
+  },
+  "userProfile": {
+    "linkedCharity": "Linked charity",
+    "reference": "Reference",
+    "updateContactDetails": "Update the contact details on your account.",
+    "emailAddress": "Email address",
+    "fullNameRequired": "Full name is required.",
+    "validEmailRequired": "Enter a valid email address.",
+    "saveChanges": "Save changes",
+    "organization": "Organization",
+    "charityDescription": "Charity information associated with your account.",
+    "openCharity": "Open charity reference",
+    "notLinkedToCharity": "This account is not linked to a charity.",
+    "accountDetails": "Account details",
+    "accountInformation": "Account information and access.",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmNewPassword": "Confirm new password",
+    "passwordsRequired": "Enter all password fields.",
+    "passwordsDoNotMatch": "The new passwords do not match.",
+    "passwordChanged": "Password changed successfully.",
+    "passwordChangeFailed": "Failed to change password.",
+    "identifyUserFailed": "Unable to identify the signed-in user.",
+    "loadFailed": "Unable to load your profile.",
+    "updateSuccess": "Profile updated successfully",
+    "updateFailed": "Failed to update profile",
+    "fields": {
+      "fullName": "Full name",
+      "username": "Username",
+      "roles": "Roles",
+      "accountStatus": "Account status",
+      "emailVerified": "Email verified",
+      "preferredLanguage": "Preferred language",
+      "country": "Country"
+    },
+    "charityFields": {
+      "referenceCode": "Reference code",
+      "type": "Type",
+      "address": "Address",
+      "country": "Country",
+      "region": "Region",
+      "center": "Center",
+      "secondaryPhone": "Secondary phone",
+      "homePhone": "Home phone",
+      "fax": "Fax",
+      "mailbox": "Mailbox",
+      "mapLocation": "Map location",
+      "bank": "Bank",
+      "bankAccount": "Bank account",
+      "iban": "IBAN",
+      "chairperson": "Chairperson",
+      "chairpersonJobTitle": "Chairperson job title",
+      "chairpersonPhones": "Chairperson phones",
+      "responsibleJobTitle": "Responsible job title",
+      "responsiblePhones": "Responsible phones",
+      "receivingDonations": "Receiving donations",
+      "locked": "Locked",
+      "notes": "Notes",
+      "familyCount": "Family count",
+      "orphanCount": "Orphan count"
+    }
+  },
   "error": {
     "title": "An unexpected error occurred",
     "body": "We are sorry about that. The error has been logged and our support team will review it — you can return to the dashboard and try again.",
@@ -71,6 +138,7 @@
     "saveSuccess": "Record saved successfully",
     "exportToExcel": "Export to Excel",
     "browse": "Browse",
+    "profilePhoto": "Profile photo",
     "dragDrop": "Drag & drop files here",
     "uploadFailed": "File upload failed — try again",
     "or": "or",
@@ -115,6 +183,8 @@
     "signingIn": "Signing in...",
     "emailRequired": "Email is required",
     "passwordRequired": "Password is required",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "copyright": "© 2025 IIROSA"
   },
   "dashboard": {
@@ -377,6 +447,8 @@
     "confirmEnableUpdateRights": "Are you sure you want to enable update rights for this charity?",
     "confirmDisableUpdateRights": "Are you sure you want to disable update rights for this charity?",
     "confirmResetPassword": "Are you sure you want to reset the password for charity \"{{name}}\"? A new password will be generated and shown to you so you can hand it to the charity.",
+    "enterNewPassword": "Enter a new password for {{name}}.",
+    "passwordRequired": "Password is required.",
     "noUserAccount": "This charity does not have a login account yet. Create one first from the charity edit form ('Create user account' option), then try again.",
     "noUserAccountShort": "Password reset unavailable: the charity has no login account",
     "confirmDelete": "Are you sure you want to delete charity \"{{name}}\"? This action cannot be undone.",
@@ -414,7 +486,15 @@
     "allReports": {
       "title": "All Reports",
       "subtitle": "Report directory — pick a report to open it",
-      "emptyState": "No reports are available to you"
+      "emptyState": "No reports are available to you",
+      "categories": {
+        "orphans": "Orphan Reports",
+        "sponsorship": "Sponsorship Reports",
+        "family": "Family Reports",
+        "payments": "Payments and Finance",
+        "compliance": "Report Follow-up and Compliance",
+        "operations": "Other Reports"
+      }
     },
     "cycleCoverage": {
       "title": "Cycle Reports",
@@ -1829,7 +1909,8 @@
     "managePermissions": "Manage Permissions",
     "viewActivity": "View Activity",
     "resetPassword": "Reset Password",
-    "confirmResetPassword": "Are you sure you want to reset the password for user \"{{name}}\"? A new password will be generated and shown to you so you can hand it to them.",
+    "confirmResetPassword": "Are you sure you want to reset the password for user \"{{name}}\"?",
+    "enterNewPassword": "Enter a new password for {{name}}.",
     "newPassword": "New Password",
     "resetPasswordFailed": "Failed to reset password",
     "credentialsMessage": "Please store these credentials securely. They will not be shown again.",
@@ -1840,6 +1921,32 @@
     "claimsManagement": "Claims Management",
     "noRolesAssigned": "No roles assigned",
     "activityLogNotImplemented": "Activity log feature will be implemented soon",
+    "loadingUserDetails": "Loading user details...",
+    "loadingPermissions": "Loading permissions...",
+    "accountContactDetails": "Contact details for this account.",
+    "manageUserAccess": "Manage this user's access.",
+    "loadUserFailed": "Failed to load user",
+    "confirmToggleUser": "Are you sure you want to {{action}} this user?",
+    "activateUserSuccess": "User activated successfully",
+    "deactivateUserSuccess": "User deactivated successfully",
+    "activateUserFailed": "Failed to activate user",
+    "deactivateUserFailed": "Failed to deactivate user",
+    "loadActivityFailed": "Failed to load user activity",
+    "loadClaimsFailed": "Failed to load user claims",
+    "claimAdded": "Claim added successfully",
+    "addClaimFailed": "Failed to add claim",
+    "confirmRemoveClaim": "Are you sure you want to remove claim \"{{claim}}\"?",
+    "claimRemoved": "Claim removed successfully",
+    "removeClaimFailed": "Failed to remove claim",
+    "permissionLabels": {
+      "viewUsers": "View charity users",
+      "createUsers": "Create charity users",
+      "editUsers": "Edit charity users",
+      "activateUsers": "Activate or deactivate users",
+      "resetPasswords": "Reset user passwords",
+      "managePermissions": "Manage user permissions",
+      "deleteUsers": "Delete charity users"
+    },
     "claimsManagementNotImplemented": "Claims management feature will be implemented soon",
     "addRole": "Add Role",
     "editRole": "Edit Role",
@@ -1875,6 +1982,7 @@
     "emailInvalid": "Invalid email address",
     "fixValidationErrors": "Please fix the validation errors before submitting",
     "phoneOptional": "Phone number is optional",
+    "profilePhotoHelp": "Select an image up to 5 MB.",
     "activeUser": "Active User",
     "passwordTooShort": "Password must be at least 6 characters long",
     "fullNameRequired": "Full name is required",
@@ -1886,7 +1994,12 @@
     "settings": "Settings",
     "charity": "Charity",
     "selectCharity": "Select Charity",
-    "charityRequired": "Charity selection is required for Charity role"
+    "charityRequired": "Charity selection is required for Charity role",
+    "lastAccess": "Last system access",
+    "neverAccessed": "Never",
+    "systemPresence": "System presence",
+    "workingNow": "Currently working",
+    "notWorkingNow": "Not currently connected"
   },
   "menu": {
     "dashboard": "Dashboard",
@@ -3390,6 +3503,25 @@
     "cancel": "Cancel",
     "proceedToFormat": "Proceed to Format"
   },
+  "reportProblem": {
+    "button": "Report a problem",
+    "title": "Report a problem on this page",
+    "description": "Describe the problem",
+    "descriptionPlaceholder": "Explain what happened and what you expected to happen...",
+    "descriptionRequired": "Please provide a description (up to 4000 characters).",
+    "category": "Category",
+    "selectCategory": "Select a category",
+    "priority": "Priority",
+    "selectPriority": "Select a priority",
+    "pageUrl": "Current page URL",
+    "cancel": "Cancel",
+    "close": "Close",
+    "submit": "Submit report",
+    "submitting": "Submitting...",
+    "success": "Your problem report was submitted.",
+    "error": "The problem report could not be submitted.",
+    "lookupError": "Ticket options could not be loaded. Please try again."
+  },
   "technicalSupport": {
     "title": "Technical Support",
     "ticketTitle": "Title",
@@ -3401,6 +3533,7 @@
     "createTicket": "Create Ticket",
     "editTicket": "Edit Ticket",
     "deleteTicket": "Delete Ticket",
+    "ticketNumber": "Ticket Number",
     "ticketId": "Ticket ID",
     "category": "Category",
     "priority": "Priority",
@@ -3425,6 +3558,7 @@
     "updateStatus": "Update Status",
     "markAsSolved": "Mark as Solved",
     "closeTicket": "Close Ticket",
+    "reopenTicket": "Reopen Ticket",
     "assignTo": "Assign To",
     "unassign": "Unassign",
     "ticketCreated": "Ticket created successfully",
@@ -3456,6 +3590,15 @@
       "resolved": "Resolved",
       "closed": "Closed"
     },
+    "history": {
+      "supportTeam": "Support Team",
+      "ticketOwner": "Ticket owner",
+      "statusChanged": "Status changed from {{from}} to {{to}}",
+      "ticketSolved": "Ticket marked as solved.",
+      "ticketReopened": "Ticket reopened by its owner. Status changed from {{from}} to {{to}}. Reason: {{reason}}",
+      "resolution": "Resolution",
+      "solutionSteps": "Solution Steps"
+    },
     "validation": {
       "titleRequired": "Title is required",
       "descriptionRequired": "Description is required",
@@ -3471,6 +3614,9 @@
       "ticketDetailsNotFound": "Ticket details not found",
       "confirmDelete": "Are you sure you want to delete this ticket?",
       "confirmClose": "Are you sure you want to close this ticket?",
+      "closedTicketReopenHint": "This ticket is closed. You can reopen it if the issue is still unresolved.",
+      "reopenReasonPrompt": "Why are you reopening this ticket? Please enter a reason:",
+      "reopenReasonRequired": "Please enter a reason of at least 3 characters.",
       "confirmSolve": "Are you sure you want to mark this ticket as solved?",
       "noResponses": "No responses yet",
       "internalNoteWarning": "This note is only visible to administrators",
@@ -4445,4 +4591,4 @@
     "banque_misr": "Banque Misr",
     "unhcr": "UNHCR"
   }
-}
+}\n

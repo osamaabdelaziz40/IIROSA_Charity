@@ -49,7 +49,7 @@ public class FamiliesController : ControllerBase
     /// never be swallowed by a parameterized route.
     /// </remarks>
     [HttpGet("provider-requests")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(IEnumerable<GuardianChangeRequestListDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<object>> GetGuardianChangeRequests(
         [FromQuery] GuardianChangeRequestFilterDto filter)
@@ -92,7 +92,7 @@ public class FamiliesController : ControllerBase
     /// request on the same family with the legacy message.
     /// </summary>
     [HttpPost("{familyId}/provider-requests")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
@@ -148,7 +148,7 @@ public class FamiliesController : ControllerBase
     /// mandatory reason. Re-deciding an already-decided request is refused with a 400.
     /// </summary>
     [HttpPost("provider-requests/{requestId}/approve")]
-    [Authorize(Roles = "SuperAdmin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin")]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
@@ -217,7 +217,7 @@ public class FamiliesController : ControllerBase
     /// Literal route segment — sits above the <c>{id}</c> templates like the queue paths.
     /// </remarks>
     [HttpGet("follow-up")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(IEnumerable<FamilyFollowUpListDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<object>> GetFollowUpActivity(
         [FromQuery] FamilyFollowUpFilterDto filter)
@@ -263,7 +263,7 @@ public class FamiliesController : ControllerBase
     /// </summary>
     /// <remarks>Route id is the charity; Guid.Empty (<c>000…000</c>) means كل الجهات (HQ only).</remarks>
     [HttpGet("{id}/follow-up")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -318,7 +318,7 @@ public class FamiliesController : ControllerBase
     /// Get all families with filtering and pagination (UC-4.12: View Family List)
     /// </summary>
     [HttpGet]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(IEnumerable<FamilyListDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<(IEnumerable<FamilyListDto> Items, int TotalCount)>> GetFamilies(
         [FromQuery] FamilyFilterDto filter)
@@ -347,7 +347,7 @@ public class FamiliesController : ControllerBase
     // Literal segment beats the {id} route, but it stays above it by convention so the
     // pairing is visible where GetFamily is read.
     [HttpGet("statistics")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(FamilyStatisticsDto), StatusCodes.Status200OK)]
     public async Task<ActionResult<FamilyStatisticsDto>> GetStatistics([FromQuery] string? familyType)
     {
@@ -371,7 +371,7 @@ public class FamiliesController : ControllerBase
     /// filters and scoping as the list, with the page widened to every matching row.
     /// </summary>
     [HttpPost("export")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK)]
     public async Task<IActionResult> ExportFamilies([FromBody] FamilyFilterDto filter)
     {
@@ -400,7 +400,7 @@ public class FamiliesController : ControllerBase
     /// Get family by ID (UC-4.13: View Family Details)
     /// </summary>
     [HttpGet("{id}")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(FamilyDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<FamilyDto>> GetFamily(Guid id)
@@ -432,7 +432,7 @@ public class FamiliesController : ControllerBase
     /// Create new family (UC-4.1: Register Family)
     /// </summary>
     [HttpPost]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(FamilyDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<FamilyDto>> CreateFamily([FromBody] CreateFamilyDto dto)
@@ -499,7 +499,7 @@ public class FamiliesController : ControllerBase
     /// Update family (UC-4.8: Update Family Information)
     /// </summary>
     [HttpPut("{id}")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(FamilyDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -567,7 +567,7 @@ public class FamiliesController : ControllerBase
     /// Delete family
     /// </summary>
     [HttpDelete("{id}")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> DeleteFamily(Guid id)
@@ -596,7 +596,7 @@ public class FamiliesController : ControllerBase
     /// Add father to family (UC-4.2: Add Family Father)
     /// </summary>
     [HttpPost("{familyId}/father")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(FatherDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<FatherDto>> AddFather(Guid familyId, [FromBody] CreateFatherDto dto)
@@ -632,7 +632,7 @@ public class FamiliesController : ControllerBase
     /// Update father details (UC-4.9: Update Father Details)
     /// </summary>
     [HttpPut("father/{fatherId}")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(FatherDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<FatherDto>> UpdateFather(Guid fatherId, [FromBody] UpdateFatherDto dto)
@@ -662,7 +662,7 @@ public class FamiliesController : ControllerBase
     /// Add mother to family (UC-4.3: Add Family Mother)
     /// </summary>
     [HttpPost("{familyId}/mother")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(MotherDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<MotherDto>> AddMother(Guid familyId, [FromBody] CreateMotherDto dto)
@@ -698,7 +698,7 @@ public class FamiliesController : ControllerBase
     /// Update mother details (UC-4.10: Update Mother Details)
     /// </summary>
     [HttpPut("mother/{motherId}")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(MotherDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<MotherDto>> UpdateMother(Guid motherId, [FromBody] UpdateMotherDto dto)
@@ -728,7 +728,7 @@ public class FamiliesController : ControllerBase
     /// Add relative to family (UC-4.7: Add Family Relative)
     /// </summary>
     [HttpPost("{familyId}/relatives")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(RelativeDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<RelativeDto>> AddRelative(Guid familyId, [FromBody] CreateRelativeDto dto)
@@ -764,7 +764,7 @@ public class FamiliesController : ControllerBase
     /// Update relative details (UC-4.8: Update Relative Details)
     /// </summary>
     [HttpPut("relatives/{relativeId}")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(RelativeDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<RelativeDto>> UpdateRelative(Guid relativeId, [FromBody] UpdateRelativeDto dto)
@@ -790,7 +790,7 @@ public class FamiliesController : ControllerBase
     /// Remove relative from family (UC-4.9: Remove Relative from Family)
     /// </summary>
     [HttpDelete("{familyId}/relatives/{relativeId}")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> RemoveRelative(Guid familyId, Guid relativeId)
@@ -830,7 +830,7 @@ public class FamiliesController : ControllerBase
     /// Get family relatives
     /// </summary>
     [HttpGet("{familyId}/relatives")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(IEnumerable<RelativeListDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IEnumerable<RelativeListDto>>> GetFamilyRelatives(Guid familyId)
     {
@@ -865,7 +865,7 @@ public class FamiliesController : ControllerBase
     /// Add orphan to family (UC-4.4: Add Orphan to Family)
     /// </summary>
     [HttpPost("{familyId}/orphans")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(OrphanDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<OrphanDto>> AddOrphan(Guid familyId, [FromBody] CreateOrphanDto dto)
@@ -901,7 +901,7 @@ public class FamiliesController : ControllerBase
     /// Update orphan details (UC-4.11: Update Orphan Details)
     /// </summary>
     [HttpPut("orphans/{orphanId}")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(OrphanDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<OrphanDto>> UpdateOrphan(Guid orphanId, [FromBody] UpdateOrphanDto dto)
@@ -927,7 +927,7 @@ public class FamiliesController : ControllerBase
     /// Get family orphans
     /// </summary>
     [HttpGet("{familyId}/orphans")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(IEnumerable<OrphanListDto>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IEnumerable<OrphanListDto>>> GetFamilyOrphans(Guid familyId)
     {
@@ -966,7 +966,7 @@ public class FamiliesController : ControllerBase
     /// in the service, not the menu).
     /// </summary>
     [HttpGet("orphans")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(OrphanLookupDto), StatusCodes.Status200OK)]
     public async Task<ActionResult> SearchOrphans([FromQuery] OrphanSearchFilterDto filter)
     {
@@ -1002,7 +1002,7 @@ public class FamiliesController : ControllerBase
     /// national ID's prior registration, as a verdict the orphan form flags before saving.
     /// </summary>
     [HttpGet("orphans/check-national-id")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(OrphanEligibilityDto), StatusCodes.Status200OK)]
     public async Task<ActionResult<OrphanEligibilityDto>> CheckOrphanCanBeAdded([FromQuery] OrphanEligibilityCheckDto check)
     {
@@ -1036,7 +1036,7 @@ public class FamiliesController : ControllerBase
     /// (familyId) never self-reports.
     /// </summary>
     [HttpGet("check-national-id")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(FamilyNationalIdCheckResultDto), StatusCodes.Status200OK)]
     public async Task<ActionResult<FamilyNationalIdCheckResultDto>> CheckFamilyNationalId([FromQuery] CheckFamilyNationalIdDto check)
     {
@@ -1068,7 +1068,7 @@ public class FamiliesController : ControllerBase
     /// the inline check behind the worklist's تعديل الكود command.
     /// </summary>
     [HttpGet("orphans/check-code")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(OrphanCodeCheckDto), StatusCodes.Status200OK)]
     public async Task<ActionResult<OrphanCodeCheckDto>> CheckOrphanCode([FromQuery] OrphanCodeCheckFilterDto filter)
     {
@@ -1102,7 +1102,7 @@ public class FamiliesController : ControllerBase
     /// orphan's SponsorshipStatus to "Unsponsored".
     /// </summary>
     [HttpPost("orphans/{orphanId}/code")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(typeof(OrphanDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<OrphanDto>> AssignOrphanCode(Guid orphanId, [FromBody] AssignOrphanCodeDto dto)
@@ -1154,7 +1154,7 @@ public class FamiliesController : ControllerBase
     /// the family form. Spans the five phone holders of every other family in scope.
     /// </summary>
     [HttpGet("{familyId}/provider/check-phone")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(PhoneCheckDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<PhoneCheckDto>> CheckPhoneDuplicate(Guid familyId, [FromQuery] PhoneCheckFilterDto filter)
@@ -1198,7 +1198,7 @@ public class FamiliesController : ControllerBase
     /// Set provider type (UC-4.5: Specify Provider Type)
     /// </summary>
     [HttpPut("{familyId}/provider-type")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> SetProviderType(Guid familyId, [FromBody] string providerType)
@@ -1234,7 +1234,7 @@ public class FamiliesController : ControllerBase
     /// Add non-parent provider (UC-4.6: Add Non-Parent Provider)
     /// </summary>
     [HttpPost("{familyId}/provider")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(ProviderDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ProviderDto>> AddProvider(Guid familyId, [FromBody] CreateProviderDto dto)
@@ -1283,7 +1283,7 @@ public class FamiliesController : ControllerBase
     // Review D4 2026-08-26: role-gated like its sibling reads — the bare [Authorize] let a
     // no-role token through as userRole=null, which every FamilyService scope gate treats as
     // head office (fail-open).
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(ProviderDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ProviderDto>> GetProvider(Guid familyId)
@@ -1322,7 +1322,7 @@ public class FamiliesController : ControllerBase
     /// Update the family's guardian (UC-REF-04 — §12.S.2 refugee edit screen, per-member PUT)
     /// </summary>
     [HttpPut("{familyId}/provider")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(ProviderDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -1365,7 +1365,7 @@ public class FamiliesController : ControllerBase
     /// Verify parent as provider (UC-4.7: Verify Parent as Provider)
     /// </summary>
     [HttpPost("{familyId}/verify-provider")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> VerifyParentProvider(Guid familyId, [FromBody] VerifyProviderDto dto)
@@ -1412,7 +1412,7 @@ public class FamiliesController : ControllerBase
     /// Deactivate family (UC-4.14: Deactivate Family)
     /// </summary>
     [HttpPost("{id}/deactivate")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> DeactivateFamily(Guid id)
@@ -1452,7 +1452,7 @@ public class FamiliesController : ControllerBase
     /// Attach document to family (UC-4.15: Attach Family Documents)
     /// </summary>
     [HttpPost("{familyId}/attachments")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(typeof(Guid), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<Guid>> AttachDocument(Guid familyId, [FromBody] AttachDocumentDto dto)
@@ -1501,7 +1501,7 @@ public class FamiliesController : ControllerBase
     /// user is always taken from the token, never from the request body.
     /// </summary>
     [HttpPut("{id}/received-flag")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -1549,7 +1549,7 @@ public class FamiliesController : ControllerBase
     /// family, orphans and the transfer record commit together or not at all.
     /// </summary>
     [HttpPut("{id}/charity")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
@@ -1603,7 +1603,7 @@ public class FamiliesController : ControllerBase
     /// on both families and the orphan move commit together or not at all.
     /// </summary>
     [HttpPost("{familyId}/members/{memberId}/control")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
@@ -1658,7 +1658,7 @@ public class FamiliesController : ControllerBase
     /// are unreliable across clients) and is recorded on the provider's notes. HQ roles only.
     /// </summary>
     [HttpDelete("{familyId}/provider/sponsor")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]

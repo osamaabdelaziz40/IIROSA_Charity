@@ -51,7 +51,7 @@ public class ReportsController : ApiController
     /// tab; SubmittedCount/NotSubmittedCount cover both.
     /// </summary>
     [HttpPost("cycle-reports")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -91,7 +91,7 @@ public class ReportsController : ApiController
     /// The charity scope is resolved inside the service from the token, never the payload.
     /// </summary>
     [HttpPost("orphans")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -131,7 +131,7 @@ public class ReportsController : ApiController
     /// token). The exclusion WRITE path belongs to EP-08; nothing is deleted or un-excluded here.
     /// </summary>
     [HttpPost("excluded-orphans")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -171,7 +171,7 @@ public class ReportsController : ApiController
     /// the screen/endpoint/export contract ships now, the predicate lands with the state.
     /// </summary>
     [HttpPost("finished-sponsorship-orphans")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -211,7 +211,7 @@ public class ReportsController : ApiController
     /// Read-only; charity scope resolves inside the service from the token.
     /// </summary>
     [HttpPost("unsponsored-orphans")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -252,7 +252,7 @@ public class ReportsController : ApiController
     /// floor: mother alive, registered family, husband death date present, orphans present.
     /// </summary>
     [HttpPost("widows-allowing-sponsorship")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -294,7 +294,7 @@ public class ReportsController : ApiController
     /// registration vertical lands the fields.
     /// </summary>
     [HttpPost("meza-cards")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -341,7 +341,7 @@ public class ReportsController : ApiController
     /// استخراج has rows to extract (recorded). Read-only; scope resolves inside the service.
     /// </summary>
     [HttpPost("beneficiary-family-details")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -383,7 +383,7 @@ public class ReportsController : ApiController
     /// family-project vertical lands the linkage. The screen/endpoint/export contract ships now.
     /// </summary>
     [HttpPost("registered-family-projects")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -424,7 +424,7 @@ public class ReportsController : ApiController
     /// from the token, never the payload.
     /// </summary>
     [HttpPost("provider-sponsor-changes")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -465,7 +465,7 @@ public class ReportsController : ApiController
     /// resolves server-side from the token, never the payload.
     /// </summary>
     [HttpPost("orphans-missing-reports")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -504,7 +504,7 @@ public class ReportsController : ApiController
     /// naming another charity is clamped to its own rows (pin-never-widen). Read-only.
     /// </summary>
     [HttpPost("orphans-missing-reports/details")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -546,7 +546,7 @@ public class ReportsController : ApiController
     /// scope resolves server-side from the token, never the payload.
     /// </summary>
     [HttpPost("orphans-missing-files")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -586,7 +586,7 @@ public class ReportsController : ApiController
     /// EditOrpReport jump happens client-side to /periodic-orphan-reports/{id}/review.
     /// </summary>
     [HttpPost("reports-awaiting-approval")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -628,7 +628,7 @@ public class ReportsController : ApiController
     /// records the decision itself.
     /// </summary>
     [HttpPost("refused-reports")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -672,7 +672,7 @@ public class ReportsController : ApiController
     /// from the token, never the payload.
     /// </summary>
     [HttpPost("non-renewed-reports")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,Employee,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,Employee,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -713,7 +713,7 @@ public class ReportsController : ApiController
     /// Read-only; the pins (charity claim, country claim) hold defensively server-side.
     /// </summary>
     [HttpPost("charity-payment-tracking")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -755,7 +755,7 @@ public class ReportsController : ApiController
     /// HQ-only: the sheet is cross-charity by design; the pins still hold in the service.
     /// </summary>
     [HttpPost("family-update-tracking")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -797,7 +797,7 @@ public class ReportsController : ApiController
     /// arrears reason exists (real-data-only ruling).
     /// </summary>
     [HttpPost("missed-payments")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -841,7 +841,7 @@ public class ReportsController : ApiController
     /// live attachment endpoint the manifest's downloadUrl points at (19-2 — not rebuilt).
     /// </summary>
     [HttpPost("orphan-files/export")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -882,7 +882,7 @@ public class ReportsController : ApiController
     /// stream through the live attachment endpoint (19-2).
     /// </summary>
     [HttpPost("certificate-files/export")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -922,7 +922,7 @@ public class ReportsController : ApiController
     /// defence-in-depth under the HQ role gate.
     /// </summary>
     [HttpPost("orphans-without-payment")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -963,7 +963,7 @@ public class ReportsController : ApiController
     /// a charity caller is pinned server-side, HQ may narrow by charityId.
     /// </summary>
     [HttpPost("payments-received")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -1003,7 +1003,7 @@ public class ReportsController : ApiController
     /// server-side, HQ may narrow by charityId.
     /// </summary>
     [HttpPost("cheque-numbers")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -1044,7 +1044,7 @@ public class ReportsController : ApiController
     /// caller is pinned server-side, HQ may narrow by charityId.
     /// </summary>
     [HttpPost("receipt-cards")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -1085,7 +1085,7 @@ public class ReportsController : ApiController
     /// + the canonical variant echo, never PDF bytes.
     /// </summary>
     [HttpPost("new-beneficiaries")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -1126,7 +1126,7 @@ public class ReportsController : ApiController
     /// token; HQ may narrow via charityId; a country claim intersects.
     /// </summary>
     [HttpGet("follow-up-sheets")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -1169,7 +1169,7 @@ public class ReportsController : ApiController
     /// narrow via charityId; a country claim intersects.
     /// </summary>
     [HttpPost("guardian-identification-sheets")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -1211,7 +1211,7 @@ public class ReportsController : ApiController
     /// GET with a query-bound filter — the screen is query/grid-only (no print payload).
     /// </summary>
     [HttpGet("missing-outgoing-attachments")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -1255,7 +1255,7 @@ public class ReportsController : ApiController
     /// GET /api/Families/{id}/follow-up (different controller family).
     /// </summary>
     [HttpPost("family-orphans")]
-    [Authorize(Roles = "SuperAdmin,Admin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
@@ -1298,7 +1298,7 @@ public class ReportsController : ApiController
     /// nothing to produce; the charity pin resolves inside the service from the token.
     /// </summary>
     [HttpPost("orphan-report-form/export/pdf")]
-    [Authorize(Roles = "SuperAdmin,Admin,Accountant,Employee,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Accountant,Employee,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
@@ -1338,7 +1338,7 @@ public class ReportsController : ApiController
     /// An empty selection refuses with 400 (nothing to produce) instead of an empty document.
     /// </summary>
     [HttpPost("{reportKey}/export/pdf")]
-    [Authorize(Roles = "SuperAdmin,Admin,Charity")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin,Charity")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> ExportSheetPdf(string reportKey, [FromBody] ReportSheetRequestDto dto)

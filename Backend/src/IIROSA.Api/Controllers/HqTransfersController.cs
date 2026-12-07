@@ -13,7 +13,7 @@ namespace IIROSA.Api.Controllers;
 /// Roles: the spec's actors (Fin. Director, Gen. Director) map to the platform's Admin/SuperAdmin
 /// — an HQ module; the caller's country claim scopes reads server-side (never menu-only).
 /// </summary>
-[Authorize(Roles = "Admin,SuperAdmin")]
+[IIROSA.Api.Authorization.AccessAuthorize(Roles = "Admin,SuperAdmin")]
 public class HqTransfersController : ApiController
 {
     private readonly IHqTransferService _transferService;
@@ -211,7 +211,7 @@ public class HqTransfersController : ApiController
     /// consequential, few-should-do-it write.
     /// </summary>
     [HttpPut("max-amount")]
-    [Authorize(Roles = "SuperAdmin")]
+    [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin")]
     public async Task<ActionResult<CountryMaxTransferAmountDto>> UpdateMaxTransferAmount(
         [FromBody] UpdateCountryMaxTransferDto model)
     {

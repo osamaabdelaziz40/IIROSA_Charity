@@ -9,6 +9,9 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using IIROSA.Api.Authorization;
+using DGA.Raqmi.Application.Services.Users.Dtos;
+using IIROSA.Api.Services;
 
 namespace IIROSA.Api.Controllers
 {
@@ -17,6 +20,12 @@ namespace IIROSA.Api.Controllers
         public string? FullName { get; set; }
         public string? Email { get; set; }
         public string? PhoneNumber { get; set; }
+    }
+
+    public class ChangeMyPasswordDto
+    {
+        public string OldPassword { get; set; } = string.Empty;
+        public string NewPassword { get; set; } = string.Empty;
     }
 
     /// <summary>
@@ -32,17 +41,20 @@ namespace IIROSA.Api.Controllers
         private readonly IUserAppServiceExtended _userAppService;
         private readonly IRoleAppService _roleAppService;
         private readonly ICharityRepository _charityRepository;
+        private readonly NotificationDispatcher _notificationDispatcher;
         private readonly ILogger<UserManagementController> _logger;
 
         public UserManagementController(
             IUserAppServiceExtended userAppService,
             IRoleAppService roleAppService,
             ICharityRepository charityRepository,
+            NotificationDispatcher notificationDispatcher,
             ILogger<UserManagementController> logger)
         {
             _userAppService = userAppService;
             _roleAppService = roleAppService;
             _charityRepository = charityRepository;
+            _notificationDispatcher = notificationDispatcher;
             _logger = logger;
         }
 
@@ -79,7 +91,39 @@ namespace IIROSA.Api.Controllers
             var updated = await _userAppService.GetUserDetailAsync(userId);
             if (updated == null) return NotFound();
             await EnrichUserWithCharityNameAsync(updated);
+            await _notificationDispatcher.RecordAndSendToRolesAsync(
+                "User profile updated",
+                $"{updated.FullName ?? updated.UserName} updated their profile.",
+                "Admin", "SuperAdmin");
             return Ok(updated);
+        }
+
+        [HttpPost("me/change-password")]
+        public async Task<ActionResult> ChangeMyPassword([FromBody] ChangeMyPasswordDto model)
+        {
+            var idValue = User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? User.FindFirstValue("sub")
+                ?? User.FindFirstValue("userId");
+            if (!Guid.TryParse(idValue, out var userId)) return Unauthorized();
+            if (string.IsNullOrWhiteSpace(model.OldPassword) || string.IsNullOrWhiteSpace(model.NewPassword))
+                return BadRequest(new { message = "Current and new passwords are required." });
+
+            var user = await _userAppService.GetUserDetailAsync(userId);
+            if (user == null) return NotFound();
+
+            var changed = await _userAppService.ChangePassword(user.UserName, new ChangePasswordDto
+            {
+                OldPassword = model.OldPassword,
+                NewPassword = model.NewPassword
+            });
+            if (!changed) return BadRequest(new { message = "The current password is incorrect or the new password does not meet the password policy." });
+
+            _logger.LogInformation("Password changed for current user {UserId}", userId);
+            await _notificationDispatcher.RecordAndSendToRolesAsync(
+                "User password changed",
+                $"{user.FullName ?? user.UserName} changed their password.",
+                "Admin", "SuperAdmin");
+            return Ok(new { message = "Password changed successfully." });
         }
 
         private async Task EnrichUserWithCharityNameAsync(UserDetailDto user)
@@ -91,15 +135,21 @@ namespace IIROSA.Api.Controllers
             }
         }
 
+        private Guid? CallerCharityId => Guid.TryParse(User.FindFirst("CharityId")?.Value, out var charityId) ? charityId : null;
+
+        private bool CanManage(UserDetailDto? user) => user != null &&
+            (!User.IsInRole("Charity") || (CallerCharityId.HasValue && user.CharityId == CallerCharityId));
+
         /// <summary>
         /// Get all users with filtering and pagination (UC-1.9: View All Users)
         /// </summary>
         [HttpGet]
-        [Authorize(Policy = "ManagementOnly")]
+        [AccessAuthorize(Roles = "Charity", Permissions = "users.view")]
         public async Task<ActionResult<UserListResponseDto>> GetUsers(
             [FromQuery] string? search = null,
             [FromQuery] string? role = null,
             [FromQuery] bool? isActive = null,
+            [FromQuery] Guid? charityId = null,
             [FromQuery] int page = 1,
             [FromQuery] int pageSize = 20)
         {
@@ -110,9 +160,16 @@ namespace IIROSA.Api.Controllers
                     SearchText = search,
                     Role = role,
                     IsActive = isActive,
+                    CharityId = charityId,
                     Page = page,
                     PageSize = pageSize
                 };
+
+                if (User.IsInRole("Charity"))
+                {
+                    if (!CallerCharityId.HasValue) return Forbid();
+                    filter.CharityId = CallerCharityId.Value;
+                }
 
                 var result = await _userAppService.GetUsersFilteredAsync(filter);
                 return Ok(result);
@@ -128,13 +185,13 @@ namespace IIROSA.Api.Controllers
         /// Get user by ID (UC-1.9: View All Users)
         /// </summary>
         [HttpGet("{id}")]
-        [Authorize(Policy = "ManagementOnly")]
+        [AccessAuthorize(Roles = "Charity", Permissions = "users.view")]
         public async Task<ActionResult<UserDetailDto>> GetUser(Guid id)
         {
             try
             {
                 var user = await _userAppService.GetUserDetailAsync(id);
-                if (user == null)
+                if (!CanManage(user))
                 {
                     return NotFound(new { message = "User not found" });
                 }
@@ -153,11 +210,18 @@ namespace IIROSA.Api.Controllers
         /// Create new user (UC-1.2: Create User)
         /// </summary>
         [HttpPost]
-        [Authorize(Policy = "CanManageUsers")]
+        [AccessAuthorize(Roles = "Charity", Permissions = "users.create")]
         public async Task<ActionResult<UserDetailDto>> CreateUser([FromBody] CreateUserDto model)
         {
             try
             {
+                if (User.IsInRole("Charity"))
+                {
+                    if (!CallerCharityId.HasValue) return Forbid();
+                    model.CharityId = CallerCharityId;
+                    model.CountryId = null;
+                    model.Roles = new List<string> { "Charity" };
+                }
                 var result = await _userAppService.CreateUserAsync(model);
 
                 if (!result.Success)
@@ -167,6 +231,13 @@ namespace IIROSA.Api.Controllers
 
                 var user = await _userAppService.GetUserDetailAsync(result.InsertedId);
                 await EnrichUserWithCharityNameAsync(user);
+                if (User.IsInRole("Admin") || User.IsInRole("SuperAdmin"))
+                {
+                    await _notificationDispatcher.RecordAndSendToUsersAsync(
+                        "Welcome to IIROSA",
+                        $"Welcome, {user.FullName ?? user.UserName}. Your account is ready. You can now sign in to the system.",
+                        new[] { result.InsertedId });
+                }
                 return CreatedAtAction(nameof(GetUser), new { id = result.InsertedId }, user);
             }
             catch (Exception ex)
@@ -180,11 +251,20 @@ namespace IIROSA.Api.Controllers
         /// Update user (UC-1.3: Update User)
         /// </summary>
         [HttpPut("{id}")]
-        [Authorize(Policy = "CanManageUsers")]
+        [AccessAuthorize(Roles = "Charity", Permissions = "users.edit")]
         public async Task<ActionResult<UserDetailDto>> UpdateUser(Guid id, [FromBody] UpdateUserDto model)
         {
             try
             {
+                var existing = await _userAppService.GetUserDetailAsync(id);
+                if (!CanManage(existing)) return NotFound();
+                if (User.IsInRole("Charity"))
+                {
+                    model.CharityId = CallerCharityId;
+                    model.CountryId = null;
+                    model.Roles = null;
+                    model.IsActive = null;
+                }
                 var result = await _userAppService.UpdateUserDetailAsync(id, model);
 
                 if (result == Guid.Empty)
@@ -207,11 +287,12 @@ namespace IIROSA.Api.Controllers
         /// Deactivate user (UC-1.4: Deactivate User)
         /// </summary>
         [HttpPatch("{id}/deactivate")]
-        [Authorize(Policy = "CanManageUsers")]
+        [AccessAuthorize(Roles = "Charity", Permissions = "users.activate")]
         public async Task<ActionResult> DeactivateUser(Guid id)
         {
             try
             {
+                if (!CanManage(await _userAppService.GetUserDetailAsync(id))) return NotFound();
                 var success = await _userAppService.SetUserActiveStatusAsync(id, false);
                 if (!success)
                 {
@@ -232,11 +313,12 @@ namespace IIROSA.Api.Controllers
         /// Activate user
         /// </summary>
         [HttpPatch("{id}/activate")]
-        [Authorize(Policy = "CanManageUsers")]
+        [AccessAuthorize(Roles = "Charity", Permissions = "users.activate")]
         public async Task<ActionResult> ActivateUser(Guid id)
         {
             try
             {
+                if (!CanManage(await _userAppService.GetUserDetailAsync(id))) return NotFound();
                 var success = await _userAppService.SetUserActiveStatusAsync(id, true);
                 if (!success)
                 {
@@ -257,11 +339,12 @@ namespace IIROSA.Api.Controllers
         /// Reset user password (UC-1.5: Reset User Password)
         /// </summary>
         [HttpPost("{id}/reset-password")]
-        [Authorize(Policy = "CanManageUsers")]
+        [Authorize(Roles = "Admin,SuperAdmin")]
         public async Task<ActionResult> ResetUserPassword(Guid id, [FromBody] ResetPasswordDto model)
         {
             try
             {
+                if (!CanManage(await _userAppService.GetUserDetailAsync(id))) return NotFound();
                 var appliedPassword = await _userAppService.ResetUserPasswordAsync(id, model.NewPassword);
                 if (appliedPassword == null)
                 {
@@ -272,6 +355,11 @@ namespace IIROSA.Api.Controllers
                 }
 
                 _logger.LogInformation("Password reset for user {UserId} by {ResetBy}", id, User.Identity?.Name);
+                var changedBy = await _notificationDispatcher.GetUserDisplayNameAsync(User.FindFirstValue(ClaimTypes.NameIdentifier));
+                await _notificationDispatcher.RecordAndSendToUsersAsync(
+                    "Your password was changed",
+                    $"{changedBy} changed your password. Please sign in with your new credentials.",
+                    new[] { id });
 
                 // The applied password is returned exactly once: no e-mail delivery exists yet, so
                 // the client must show it to the operator now (NotificationService.showGeneratedPassword).
@@ -292,26 +380,49 @@ namespace IIROSA.Api.Controllers
         /// Assign user to role (UC-1.6: Assign User to Role)
         /// </summary>
         [HttpPost("{id}/roles")]
-        [Authorize(Policy = "CanManageUsers")]
+        [AccessAuthorize(Roles = "Charity", Permissions = "users.permissions")]
         public async Task<ActionResult> AssignUserToRole(Guid id, [FromBody] AssignRoleDto model)
         {
             try
             {
-                var roleExists = await _roleAppService.FindByRoleNameAsync(model.RoleName);
-                if (roleExists == null)
+                if (!CanManage(await _userAppService.GetUserDetailAsync(id))) return NotFound();
+                var requestedRoles = (model.RoleNames ?? new List<string>())
+                    .Concat(string.IsNullOrWhiteSpace(model.RoleName) ? Array.Empty<string>() : new[] { model.RoleName })
+                    .Where(name => !string.IsNullOrWhiteSpace(name))
+                    .Select(name => name.Trim())
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+
+                if (User.IsInRole("Charity"))
                 {
-                    return BadRequest(new { message = $"Role '{model.RoleName}' does not exist" });
+                    // A charity may manage custom roles for its own users but cannot grant
+                    // head-office/finance roles or remove the Charity tenant role.
+                    var protectedRoles = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+                        { "SuperAdmin", "Admin", "Accountant", "FinancialOfficer" };
+                    if (protectedRoles.Any(requestedRoles.Contains)) return Forbid();
+                    if (!requestedRoles.Contains("Charity", StringComparer.OrdinalIgnoreCase)) return Forbid();
                 }
 
-                var success = await _userAppService.AssignUserToRoleAsync(id, model.RoleName);
-                if (!success)
+                var currentRoles = await _userAppService.GetUserRolesAsync(id);
+                foreach (var roleName in requestedRoles.Except(currentRoles, StringComparer.OrdinalIgnoreCase))
                 {
-                    return BadRequest(new { message = "Failed to assign role" });
+                    if (await _roleAppService.FindByRoleNameAsync(roleName) == null)
+                        return BadRequest(new { message = $"Role '{roleName}' does not exist" });
+                    if (!await _userAppService.AssignUserToRoleAsync(id, roleName))
+                        return BadRequest(new { message = $"Failed to assign role '{roleName}'" });
                 }
 
-                _logger.LogInformation("User {UserId} assigned to role {RoleName} by {AssignedBy}", id, model.RoleName, User.Identity?.Name);
+                foreach (var roleName in currentRoles.Except(requestedRoles, StringComparer.OrdinalIgnoreCase))
+                {
+                    if (User.IsInRole("Charity") && string.Equals(roleName, "Charity", StringComparison.OrdinalIgnoreCase))
+                        return Forbid();
+                    if (!await _userAppService.RemoveUserFromRoleAsync(id, roleName))
+                        return BadRequest(new { message = $"Failed to remove role '{roleName}'" });
+                }
 
-                return Ok(new { message = $"User successfully assigned to role '{model.RoleName}'" });
+                _logger.LogInformation("Roles assigned to user {UserId} by {AssignedBy}", id, User.Identity?.Name);
+
+                return Ok(new { message = "User roles updated successfully" });
             }
             catch (Exception ex)
             {
@@ -324,11 +435,16 @@ namespace IIROSA.Api.Controllers
         /// Remove user from role
         /// </summary>
         [HttpDelete("{id}/roles/{roleName}")]
-        [Authorize(Policy = "CanManageUsers")]
+        [AccessAuthorize(Roles = "Charity", Permissions = "users.permissions")]
         public async Task<ActionResult> RemoveUserFromRole(Guid id, string roleName)
         {
             try
             {
+                if (!CanManage(await _userAppService.GetUserDetailAsync(id))) return NotFound();
+                if (User.IsInRole("Charity") &&
+                    (string.Equals(roleName, "Charity", StringComparison.OrdinalIgnoreCase) ||
+                     new[] { "SuperAdmin", "Admin", "Accountant", "FinancialOfficer" }.Contains(roleName, StringComparer.OrdinalIgnoreCase)))
+                    return Forbid();
                 var success = await _userAppService.RemoveUserFromRoleAsync(id, roleName);
                 if (!success)
                 {
@@ -350,11 +466,12 @@ namespace IIROSA.Api.Controllers
         /// Delete user
         /// </summary>
         [HttpDelete("{id}")]
-        [Authorize(Policy = "CanManageUsers")]
+        [AccessAuthorize(Roles = "Charity", Permissions = "users.delete")]
         public async Task<ActionResult> DeleteUser(Guid id)
         {
             try
             {
+                if (!CanManage(await _userAppService.GetUserDetailAsync(id))) return NotFound();
                 var success = await _userAppService.DeleteAsync(id);
                 if (!success)
                 {
@@ -376,7 +493,7 @@ namespace IIROSA.Api.Controllers
         /// Export users to Excel (UC-1.9: View All Users - Export functionality)
         /// </summary>
         [HttpGet("export")]
-        [Authorize(Policy = "ManagementOnly")]
+        [AccessAuthorize(Roles = "Charity", Permissions = "users.view")]
         public async Task<IActionResult> ExportUsers(
             [FromQuery] string? search = null,
             [FromQuery] string? role = null,
@@ -389,6 +506,7 @@ namespace IIROSA.Api.Controllers
                     SearchText = search,
                     Role = role,
                     IsActive = isActive,
+                    CharityId = User.IsInRole("Charity") ? CallerCharityId : null,
                     Page = 1,
                     PageSize = 10000 // Export all matching records
                 };
@@ -429,11 +547,12 @@ namespace IIROSA.Api.Controllers
         /// Get user activity log (UC-1.10: View User Activity)
         /// </summary>
         [HttpGet("{id}/activity")]
-        [Authorize(Policy = "ManagementOnly")]
+        [AccessAuthorize(Roles = "Charity", Permissions = "users.view")]
         public async Task<ActionResult> GetUserActivity(Guid id)
         {
             try
             {
+                if (!CanManage(await _userAppService.GetUserDetailAsync(id))) return NotFound();
                 // TODO: Implement actual audit log retrieval
                 // For now, return a placeholder response
                 var user = await _userAppService.GetUserDetailAsync(id);
@@ -476,22 +595,19 @@ namespace IIROSA.Api.Controllers
         /// Get user claims (UC-1.11: Manage User Claims)
         /// </summary>
         [HttpGet("{id}/claims")]
-        [Authorize(Policy = "SuperAdminOnly")]
+        [AccessAuthorize(Roles = "Charity", Permissions = "users.permissions")]
         public async Task<ActionResult> GetUserClaims(Guid id)
         {
             try
             {
                 var user = await _userAppService.GetUserDetailAsync(id);
-                if (user == null)
+                if (!CanManage(user))
                 {
                     return NotFound(new { message = "User not found" });
                 }
 
-                // TODO: Implement actual claims retrieval from Identity
-                // For now, return a placeholder response
-                var claims = new List<object>();
-
-                return Ok(new { userId = id, claims });
+                var claims = await _userAppService.GetUserClaimsAsync(id);
+                return Ok(new { userId = id, claims = claims.Where(c => c.Type == "permission").Select(c => c.Value).ToList() });
             }
             catch (Exception ex)
             {
@@ -504,18 +620,30 @@ namespace IIROSA.Api.Controllers
         /// Add claim to user (UC-1.11: Manage User Claims)
         /// </summary>
         [HttpPost("{id}/claims")]
-        [Authorize(Policy = "SuperAdminOnly")]
+        [AccessAuthorize(Roles = "Charity", Permissions = "users.permissions")]
         public async Task<ActionResult> AddUserClaim(Guid id, [FromBody] AddClaimDto model)
         {
             try
             {
                 var user = await _userAppService.GetUserDetailAsync(id);
-                if (user == null)
+                if (!CanManage(user))
                 {
                     return NotFound(new { message = "User not found" });
                 }
 
-                // TODO: Implement actual claim addition to Identity
+                if (User.IsInRole("Charity") && string.Equals(User.FindFirstValue(ClaimTypes.NameIdentifier), id.ToString(), StringComparison.OrdinalIgnoreCase))
+                    return Forbid();
+
+                if (User.IsInRole("Charity") && !CallerCharityId.HasValue) return Forbid();
+                var allowedPermissions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+                    { "users.view", "users.create", "users.edit", "users.activate", "users.resetPassword", "users.permissions", "users.delete" };
+                if (string.IsNullOrWhiteSpace(model.ClaimValue) || !allowedPermissions.Contains(model.ClaimValue.Trim()))
+                    return BadRequest(new { message = "Permission is invalid" });
+                var existingClaims = await _userAppService.GetUserClaimsAsync(id);
+                var permissions = existingClaims.Where(c => c.Type == "permission").Select(c => c.Value).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                permissions.Add(model.ClaimValue.Trim());
+                if (!await _userAppService.SetUserClaimsAsync(id, permissions.Select(p => new Claim("permission", p))))
+                    return BadRequest(new { message = "Failed to update permissions" });
                 _logger.LogInformation("Claim added to user {UserId} by {AddedBy}", id, User.Identity?.Name);
 
                 return Ok(new { message = "Claim added successfully" });
@@ -531,18 +659,25 @@ namespace IIROSA.Api.Controllers
         /// Remove claim from user (UC-1.11: Manage User Claims)
         /// </summary>
         [HttpDelete("{id}/claims/{claimType}")]
-        [Authorize(Policy = "SuperAdminOnly")]
+        [AccessAuthorize(Roles = "Charity", Permissions = "users.permissions")]
         public async Task<ActionResult> RemoveUserClaim(Guid id, string claimType)
         {
             try
             {
                 var user = await _userAppService.GetUserDetailAsync(id);
-                if (user == null)
+                if (!CanManage(user))
                 {
                     return NotFound(new { message = "User not found" });
                 }
 
-                // TODO: Implement actual claim removal from Identity
+                if (User.IsInRole("Charity") && string.Equals(User.FindFirstValue(ClaimTypes.NameIdentifier), id.ToString(), StringComparison.OrdinalIgnoreCase))
+                    return Forbid();
+
+                var permissions = (await _userAppService.GetUserClaimsAsync(id))
+                    .Where(c => c.Type == "permission" && !string.Equals(c.Value, claimType, StringComparison.OrdinalIgnoreCase))
+                    .Select(c => new Claim("permission", c.Value));
+                if (!await _userAppService.SetUserClaimsAsync(id, permissions))
+                    return BadRequest(new { message = "Failed to update permissions" });
                 _logger.LogInformation("Claim removed from user {UserId} by {RemovedBy}", id, User.Identity?.Name);
 
                 return Ok(new { message = "Claim removed successfully" });
@@ -564,7 +699,8 @@ namespace IIROSA.Api.Controllers
 
     public class AssignRoleDto
     {
-        public string RoleName { get; set; }
+        public string? RoleName { get; set; }
+        public List<string>? RoleNames { get; set; }
     }
 
     public class AddClaimDto

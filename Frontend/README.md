@@ -2,6 +2,14 @@
 
 Angular 18+ frontend for IIROSA Orphan Management System with TinyDash Dark RTL template.
 
+## Runtime API Configuration
+
+The frontend reads its API origin from `src/assets/config.js` at startup. The file is copied
+as a static asset, so a deployment can change `apiUrl` in the built `assets/config.js`
+without rebuilding Angular. Set it to the API origin only, for example
+`https://api.example.org` (no trailing slash and no `/api`). Leave it empty to use the
+development or production fallback from the Angular environment file.
+
 ## Structure
 
 ```
