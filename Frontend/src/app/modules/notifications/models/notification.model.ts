@@ -6,8 +6,10 @@
 /** NotificationsLogListDto as the API serializes it (camelCase). */
 export interface NotificationsLog {
   id: string;
-  title: string;
-  message: string;
+  titleAr: string;
+  titleEn: string;
+  messageAr: string;
+  messageEn: string;
   isUser: boolean;
   isCharity: boolean;
   /** Optional on the wire — defensive ?? at the render sites treats a missing list as empty. */
@@ -24,8 +26,10 @@ export interface NotificationsLog {
 }
 
 export interface CreateNotificationsLogRequest {
-  title: string;
-  message: string;
+  titleAr: string;
+  titleEn: string;
+  messageAr: string;
+  messageEn: string;
   isUser: boolean;
   isCharity: boolean;
   recipientUserIds: string[];

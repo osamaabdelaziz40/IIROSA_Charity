@@ -15,6 +15,7 @@ import { NotificationLogService } from '../services/notification-log.service';
 import { UserManagementService } from '../../user-management/services/user-management.service';
 import { CharityService } from '../../charities/services/charity.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { LanguageService } from '../../../core/services/language.service';
 import { NotificationsLog } from '../models/notification.model';
 
 describe('NotificationFormComponent', () => {
@@ -23,8 +24,10 @@ describe('NotificationFormComponent', () => {
 
   const stored: NotificationsLog = {
     id: '00000000-0000-0000-0000-000000000001',
-    title: 'إشعار تجريبي',
-    message: 'نص الإشعار',
+    titleAr: 'إشعار تجريبي',
+    titleEn: 'Test notification',
+    messageAr: 'نص الإشعار',
+    messageEn: 'Notification body',
     isUser: true,
     isCharity: false,
     recipientUserIds: ['00000000-0000-0000-0000-000000000002'],
@@ -45,8 +48,10 @@ describe('NotificationFormComponent', () => {
   const userManagementSpy = jasmine.createSpyObj<UserManagementService>('UserManagementService', ['getUsers']);
   const charitySpy = jasmine.createSpyObj<CharityService>('CharityService', ['getCharities']);
   const notificationSpy = jasmine.createSpyObj<NotificationService>('NotificationService', ['success', 'error', 'confirm']);
+  const languageSpy = jasmine.createSpyObj<LanguageService>('LanguageService', ['getCurrentLanguage']);
 
   beforeEach(async () => {
+    languageSpy.getCurrentLanguage.and.returnValue('ar');
     await TestBed.configureTestingModule({
       imports: [ReactiveFormsModule, TranslateModule.forRoot()],
       declarations: [NotificationFormComponent],
@@ -55,6 +60,7 @@ describe('NotificationFormComponent', () => {
         { provide: UserManagementService, useValue: userManagementSpy },
         { provide: CharityService, useValue: charitySpy },
         { provide: NotificationService, useValue: notificationSpy },
+        { provide: LanguageService, useValue: languageSpy },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -82,8 +88,10 @@ describe('NotificationFormComponent', () => {
 
   it('edit mode loads the stored row into the form', () => {
     expect(component.isEditMode).toBeTrue();
-    expect(component.notificationForm.value.title).toBe(stored.title);
-    expect(component.notificationForm.value.message).toBe(stored.message);
+    expect(component.notificationForm.value.titleAr).toBe(stored.titleAr);
+    expect(component.notificationForm.value.titleEn).toBe(stored.titleEn);
+    expect(component.notificationForm.value.messageAr).toBe(stored.messageAr);
+    expect(component.notificationForm.value.messageEn).toBe(stored.messageEn);
     expect(component.notificationForm.value.isUser).toBeTrue();
     expect(component.notificationForm.value.recipientUserIds).toEqual(stored.recipientUserIds);
   });
@@ -106,17 +114,19 @@ describe('NotificationFormComponent', () => {
     notificationLogSpy.createNotification.and.returnValue(throwError(() => ({
       error: {
         message: 'invalid',
-        errors: { Title: ['Title is required'], IsUser: ['Select at least one target'] }
+        errors: { TitleAr: ['Arabic title is required'], IsUser: ['Select at least one target'] }
       }
     })));
     component.notificationForm.patchValue({
-      title: 't',
-      message: 'm',
+      titleAr: 'ع',
+      titleEn: 't',
+      messageAr: 'و',
+      messageEn: 'm',
       isUser: true,
       recipientUserIds: ['00000000-0000-0000-0000-000000000002']
     });
     component.onSubmit();
-    expect(component.notificationForm.get('title')!.errors?.['server']).toBe('Title is required');
+    expect(component.notificationForm.get('titleAr')!.errors?.['server']).toBe('Arabic title is required');
     expect(component.notificationForm.get('isUser')!.errors?.['server']).toBe('Select at least one target');
   });
 
@@ -124,8 +134,10 @@ describe('NotificationFormComponent', () => {
     notificationLogSpy.createNotification.and.returnValue(throwError(() => ({ error: { message: 'boom' } })));
     component.isEditMode = false;
     component.notificationForm.patchValue({
-      title: 't',
-      message: 'm',
+      titleAr: 'ع',
+      titleEn: 't',
+      messageAr: 'و',
+      messageEn: 'm',
       isUser: true,
       recipientUserIds: ['00000000-0000-0000-0000-000000000002']
     });

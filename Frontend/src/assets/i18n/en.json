@@ -24,6 +24,7 @@
     "confirmNewPassword": "Confirm new password",
     "passwordsRequired": "Enter all password fields.",
     "passwordsDoNotMatch": "The new passwords do not match.",
+    "passwordIncorrectOrPolicy": "The current password is incorrect, or the new password does not meet the password policy.",
     "passwordChanged": "Password changed successfully.",
     "passwordChangeFailed": "Failed to change password.",
     "identifyUserFailed": "Unable to identify the signed-in user.",
@@ -111,6 +112,7 @@
     "error": "Error",
     "warning": "Warning",
     "info": "Information",
+    "ok": "OK",
     "selectAll": "Select All",
     "clear": "Clear",
     "active": "Active",
@@ -4362,8 +4364,16 @@
     "audience": "Audience",
     "titleLabel": "Title",
     "titlePlaceholder": "Enter notification title",
-    "message": "Message",
-    "messagePlaceholder": "Enter notification text",
+    "titleArLabel": "Title (Arabic)",
+    "titleEnLabel": "Title (English)",
+    "titleArPlaceholder": "Enter notification title in Arabic",
+    "titleEnPlaceholder": "Enter notification title in English",
+    "message": "Description",
+    "messagePlaceholder": "Enter notification description",
+    "messageArLabel": "Description (Arabic)",
+    "messageEnLabel": "Description (English)",
+    "messageArPlaceholder": "Enter notification description in Arabic",
+    "messageEnPlaceholder": "Enter notification description in English",
     "isUser": "Specific users",
     "isCharity": "Charities",
     "selectUsers": "Users",
@@ -4591,4 +4601,4 @@
     "banque_misr": "Banque Misr",
     "unhcr": "UNHCR"
   }
-}\n
+}

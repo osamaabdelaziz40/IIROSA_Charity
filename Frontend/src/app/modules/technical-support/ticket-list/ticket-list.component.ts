@@ -490,32 +490,24 @@ export class TicketListComponent implements OnInit, OnDestroy {
     });
   }
 
-  closeTicket(ticket: SupportTicket): void {
+  async closeTicket(ticket: SupportTicket): Promise<void> {
     if (this.closedStatusId === null) {
       // Lookups not loaded — closing is impossible; say so instead of silently doing nothing
       this.notification.error(this.translate.instant('technicalSupport.messages.operationFailed'));
       return;
     }
 
-    if (confirm(this.translate.instant('technicalSupport.messages.confirmClose'))) {
-      this.technicalSupportService
-        .updateTicketStatus(ticket.id, { statusId: this.closedStatusId })
-        .subscribe({
-          next: () => {
-            this.technicalSupportService.notifyTicketsUpdated();
-          },
-          error: () => {
-            this.notification.error(this.translate.instant('technicalSupport.messages.operationFailed'));
-          }
-        });
+    // SweetAlert2 confirm (not the native dialog) so the buttons follow the app language
+    const confirmed = await this.notification.confirm(
+      this.translate.instant('technicalSupport.messages.confirmClose')
+    );
+    if (!confirmed) {
+      return;
     }
-  }
 
-  deleteTicket(ticket: SupportTicket): void {
-    if (confirm(
-      this.translate.instant('technicalSupport.messages.confirmDelete', { title: ticket.title })
-    )) {
-      this.technicalSupportService.deleteTicket(ticket.id).subscribe({
+    this.technicalSupportService
+      .updateTicketStatus(ticket.id, { statusId: this.closedStatusId })
+      .subscribe({
         next: () => {
           this.technicalSupportService.notifyTicketsUpdated();
         },
@@ -523,7 +515,24 @@ export class TicketListComponent implements OnInit, OnDestroy {
           this.notification.error(this.translate.instant('technicalSupport.messages.operationFailed'));
         }
       });
+  }
+
+  async deleteTicket(ticket: SupportTicket): Promise<void> {
+    const confirmed = await this.notification.confirm(
+      this.translate.instant('technicalSupport.messages.confirmDelete', { title: ticket.title })
+    );
+    if (!confirmed) {
+      return;
     }
+
+    this.technicalSupportService.deleteTicket(ticket.id).subscribe({
+      next: () => {
+        this.technicalSupportService.notifyTicketsUpdated();
+      },
+      error: () => {
+        this.notification.error(this.translate.instant('technicalSupport.messages.operationFailed'));
+      }
+    });
   }
 
   // Display helpers

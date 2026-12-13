@@ -7,8 +7,10 @@ namespace IIROSA.Application.DTOs.Notifications;
 public class NotificationsLogListDto
 {
     public Guid Id { get; set; }
-    public string Title { get; set; } = string.Empty;
-    public string Message { get; set; } = string.Empty;
+    public string TitleAr { get; set; } = string.Empty;
+    public string TitleEn { get; set; } = string.Empty;
+    public string MessageAr { get; set; } = string.Empty;
+    public string MessageEn { get; set; } = string.Empty;
     public bool IsUser { get; set; }
     public bool IsCharity { get; set; }
     public List<Guid> RecipientUserIds { get; set; } = new();
@@ -29,15 +31,17 @@ public class NotificationsLogListDto
 }
 
 /// <summary>
-/// Create payload (UC-NTF push): Title + Message plus the audience flags.
+/// Create payload (UC-NTF push): TitleAr/TitleEn + MessageAr/MessageEn plus the audience flags.
 /// Exactly the two multi-selects the screen shows — isUser shows the user
 /// picker, isCharity the charity picker; at least one recipient list must
 /// accompany each raised flag (validator).
 /// </summary>
 public class CreateNotificationsLogDto
 {
-    public string Title { get; set; } = string.Empty;
-    public string Message { get; set; } = string.Empty;
+    public string TitleAr { get; set; } = string.Empty;
+    public string TitleEn { get; set; } = string.Empty;
+    public string MessageAr { get; set; } = string.Empty;
+    public string MessageEn { get; set; } = string.Empty;
     public bool IsUser { get; set; }
     public bool IsCharity { get; set; }
     public List<Guid> RecipientUserIds { get; set; } = new();
@@ -53,7 +57,7 @@ public class UpdateNotificationsLogDto : CreateNotificationsLogDto
 /// <summary>Filter for the admin register read (UC-NTF list).</summary>
 public class NotificationsLogFilterDto
 {
-    /// <summary>Free-text match on Title or Message.</summary>
+    /// <summary>Free-text match on Arabic/English Title or Message.</summary>
     public string? Search { get; set; }
     public int Page { get; set; } = 1;
     public int PageSize { get; set; } = 20;

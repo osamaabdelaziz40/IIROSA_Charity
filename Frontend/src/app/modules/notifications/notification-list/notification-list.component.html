@@ -132,10 +132,10 @@
             <span class="notification-icon mr-3"><i class="fe fe-bell fe-20"></i></span>
             <div class="flex-grow-1">
               <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
-                <h5 class="mb-1">{{ item.title }} <span *ngIf="!item.isRead" class="badge badge-primary ml-1">{{ 'notifications.unread' | translate }}</span></h5>
+                <h5 class="mb-1">{{ getLocalizedTitle(item) }} <span *ngIf="!item.isRead" class="badge badge-primary ml-1">{{ 'notifications.unread' | translate }}</span></h5>
                 <small class="badge badge-pill badge-light text-muted">{{ (item.lastSentOn || item.createdOn) | date:'medium' }}</small>
               </div>
-              <p class="text-muted mb-0 notification-message">{{ item.message }}</p>
+              <p class="text-muted mb-0 notification-message">{{ getLocalizedMessage(item) }}</p>
             </div>
             <button *ngIf="!item.isRead" class="btn btn-sm btn-outline-primary ml-3" type="button" [disabled]="markingRead" (click)="markNotificationRead(item)">
               {{ 'notifications.markRead' | translate }}
@@ -165,9 +165,9 @@
         <tbody>
           <tr *ngFor="let item of notifications; let i = index; trackBy: trackNotification">
             <td>{{ serial(i) }}</td>
-            <td><strong>{{ item.title }}</strong></td>
-            <td class="text-truncate" style="max-width: 320px;" [title]="item.message">
-              {{ item.message }}
+            <td><strong>{{ getLocalizedTitle(item) }}</strong></td>
+            <td class="text-truncate" style="max-width: 320px;" [title]="getLocalizedMessage(item)">
+              {{ getLocalizedMessage(item) }}
             </td>
             <td>
               <span class="badge badge-light mr-1" *ngIf="item.isUser">

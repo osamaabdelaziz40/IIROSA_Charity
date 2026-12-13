@@ -12,11 +12,18 @@ public class NotificationsLogConfiguration : IEntityTypeConfiguration<Notificati
 
         builder.HasKey(x => x.Id);
 
-        builder.Property(x => x.Title)
+        builder.Property(x => x.TitleAr)
             .IsRequired()
             .HasMaxLength(250);
 
-        builder.Property(x => x.Message)
+        builder.Property(x => x.TitleEn)
+            .IsRequired()
+            .HasMaxLength(250);
+
+        builder.Property(x => x.MessageAr)
+            .IsRequired();
+
+        builder.Property(x => x.MessageEn)
             .IsRequired();
 
         // CSV id lists — read/written by the application layer, never queried by

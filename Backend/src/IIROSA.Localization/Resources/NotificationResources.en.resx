@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AdministratorDisplayName" xml:space="preserve">
+    <value>An administrator</value>
+  </data>
+  <data name="WelcomeCharityTitle" xml:space="preserve">
+    <value>Welcome to IIROSA</value>
+  </data>
+  <data name="WelcomeCharityMessage" xml:space="preserve">
+    <value>Welcome to IIROSA, {0}. Your charity account is ready. You can now sign in to the system.</value>
+  </data>
+  <data name="WelcomeUserTitle" xml:space="preserve">
+    <value>Welcome to IIROSA</value>
+  </data>
+  <data name="WelcomeUserMessage" xml:space="preserve">
+    <value>Welcome, {0}. Your account is ready. You can now sign in to the system.</value>
+  </data>
+  <data name="PasswordChangedTitle" xml:space="preserve">
+    <value>Your password was changed</value>
+  </data>
+  <data name="PasswordChangedMessage" xml:space="preserve">
+    <value>{0} changed your password. Please sign in with your new credentials.</value>
+  </data>
+  <data name="UserProfileUpdatedTitle" xml:space="preserve">
+    <value>User profile updated</value>
+  </data>
+  <data name="UserProfileUpdatedMessage" xml:space="preserve">
+    <value>{0} updated their profile.</value>
+  </data>
+  <data name="UserPasswordChangedTitle" xml:space="preserve">
+    <value>User password changed</value>
+  </data>
+  <data name="UserPasswordChangedMessage" xml:space="preserve">
+    <value>{0} changed their password.</value>
+  </data>
+  <data name="SupportTicketCreatedTitle" xml:space="preserve">
+    <value>New support ticket</value>
+  </data>
+  <data name="SupportTicketCreatedMessage" xml:space="preserve">
+    <value>Ticket #{0}: {1} was submitted and needs review.</value>
+  </data>
+  <data name="SupportTicketReopenedTitle" xml:space="preserve">
+    <value>Support ticket reopened</value>
+  </data>
+  <data name="SupportTicketReopenedMessage" xml:space="preserve">
+    <value>Ticket #{0}: {1} was reopened by its owner and needs review.</value>
+  </data>
+  <data name="SupportTicketStatusUpdatedTitle" xml:space="preserve">
+    <value>Support ticket status updated</value>
+  </data>
+  <data name="SupportTicketStatusUpdatedMessage" xml:space="preserve">
+    <value>Ticket #{0}: {1} status changed to {2}.</value>
+  </data>
+</root>

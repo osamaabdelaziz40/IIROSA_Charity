@@ -6,6 +6,7 @@ using IIROSA.Application.DTOs.TechnicalSupport;
 using Microsoft.AspNetCore.Identity;
 using Framework.Identity.Data.Entities;
 using IIROSA.Api.Services;
+using IIROSA.Localization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 namespace IIROSA.Api.Controllers;
@@ -71,9 +72,12 @@ public class SupportTicketsController : ControllerBase
                 dto.UserAction = "Create Ticket";
 
             var ticket = await _ticketService.CreateTicketAsync(dto, userId);
+            var ticketArgs = new object[] { ticket.TicketNumber, ticket.Title };
             await NotifySupportAdminsAsync(
-                "New support ticket",
-                $"Ticket #{ticket.TicketNumber}: {ticket.Title} was submitted and needs review.");
+                NotificationResourceKeys.SupportTicketCreatedTitle,
+                NotificationResourceKeys.SupportTicketCreatedMessage,
+                ticketArgs,
+                ticketArgs);
             return CreatedAtAction(nameof(GetTicket), new { id = ticket.Id }, ticket);
         }
         catch (KeyNotFoundException ex)
@@ -165,7 +169,7 @@ public class SupportTicketsController : ControllerBase
             var previousTicket = await _ticketService.GetTicketDetailsAsync(id, userId, isAdmin: true);
             var updated = await _ticketService.UpdateTicketAsync(dto, userId);
             if (previousTicket.StatusId != updated.StatusId)
-                await NotifyTicketOwnerOfStatusChangeAsync(id, userId, updated.StatusName);
+                await NotifyTicketOwnerOfStatusChangeAsync(id, userId, updated.StatusId, updated.StatusName);
             return Ok(updated);
         }
         catch (KeyNotFoundException ex)
@@ -350,9 +354,12 @@ public class SupportTicketsController : ControllerBase
         {
             await _ticketService.ReopenTicketAsync(id, userId, dto.Reason);
             var ticket = await _ticketService.GetTicketDetailsAsync(id, userId);
+            var ticketArgs = new object[] { ticket.TicketNumber, ticket.Title };
             await NotifySupportAdminsAsync(
-                "Support ticket reopened",
-                $"Ticket #{ticket.TicketNumber}: {ticket.Title} was reopened by its owner and needs review.");
+                NotificationResourceKeys.SupportTicketReopenedTitle,
+                NotificationResourceKeys.SupportTicketReopenedMessage,
+                ticketArgs,
+                ticketArgs);
             return Ok(new { message = "Ticket reopened successfully" });
         }
         catch (KeyNotFoundException ex) { return NotFound(new { message = ex.Message }); }
@@ -389,7 +396,7 @@ public class SupportTicketsController : ControllerBase
             if (previousTicket.StatusId != dto.StatusId)
             {
                 var updatedTicket = await _ticketService.GetTicketDetailsAsync(id, adminUserId, isAdmin: true);
-                await NotifyTicketOwnerOfStatusChangeAsync(id, adminUserId, updatedTicket.StatusName);
+                await NotifyTicketOwnerOfStatusChangeAsync(id, adminUserId, updatedTicket.StatusId, updatedTicket.StatusName);
             }
             return Ok(new { message = "Ticket status updated successfully" });
         }
@@ -436,7 +443,7 @@ public class SupportTicketsController : ControllerBase
             await _ticketService.MarkTicketAsSolvedAsync(dto, adminUserId);
             var updatedTicket = await _ticketService.GetTicketDetailsAsync(id, adminUserId, isAdmin: true);
             if (previousTicket.StatusId != updatedTicket.StatusId)
-                await NotifyTicketOwnerOfStatusChangeAsync(id, adminUserId, updatedTicket.StatusName);
+                await NotifyTicketOwnerOfStatusChangeAsync(id, adminUserId, updatedTicket.StatusId, updatedTicket.StatusName);
             return Ok(new { message = "Ticket marked as solved successfully" });
         }
         catch (KeyNotFoundException ex)
@@ -636,11 +643,11 @@ public class SupportTicketsController : ControllerBase
 
     #region Helper Methods
 
-    private async Task NotifySupportAdminsAsync(string title, string message)
+    private async Task NotifySupportAdminsAsync(string titleKey, string messageKey, object[]? arArgs = null, object[]? enArgs = null)
     {
         try
         {
-            await SendTicketNotificationAsync(title, message, await GetActiveSupportAdminsAsync());
+            await SendTicketNotificationAsync(titleKey, messageKey, await GetActiveSupportAdminsAsync(), arArgs, enArgs);
         }
         catch (Exception ex)
         {
@@ -648,17 +655,23 @@ public class SupportTicketsController : ControllerBase
         }
     }
 
-    private async Task NotifyTicketOwnerOfStatusChangeAsync(Guid ticketId, string adminUserId, string statusName)
+    private async Task NotifyTicketOwnerOfStatusChangeAsync(Guid ticketId, string adminUserId, int statusId, string fallbackStatusName)
     {
         try
         {
             var ticket = await _ticketService.GetTicketDetailsAsync(ticketId, adminUserId, isAdmin: true);
             if (Guid.TryParse(ticket.CreatedByUserId, out var creatorId))
             {
+                var lookups = await _ticketService.GetTicketLookupsAsync();
+                var statusLookup = lookups.Statuses.FirstOrDefault(s => s.Id == statusId);
+                var statusNameAr = statusLookup?.NameAr ?? fallbackStatusName;
+                var statusNameEn = statusLookup?.NameEn ?? fallbackStatusName;
                 await SendTicketNotificationAsync(
-                    "Support ticket status updated",
-                    $"Ticket #{ticket.TicketNumber}: {ticket.Title} status changed to {statusName}.",
-                    new[] { creatorId });
+                    NotificationResourceKeys.SupportTicketStatusUpdatedTitle,
+                    NotificationResourceKeys.SupportTicketStatusUpdatedMessage,
+                    new[] { creatorId },
+                    new object[] { ticket.TicketNumber, ticket.Title, statusNameAr },
+                    new object[] { ticket.TicketNumber, ticket.Title, statusNameEn });
             }
         }
         catch (Exception ex)
@@ -679,9 +692,14 @@ public class SupportTicketsController : ControllerBase
     }
 
     /// <summary>Persist the notification, then push it live without failing the ticket operation.</summary>
-    private async Task SendTicketNotificationAsync(string title, string message, IEnumerable<Guid> recipientIds)
+    private async Task SendTicketNotificationAsync(
+        string titleKey,
+        string messageKey,
+        IEnumerable<Guid> recipientIds,
+        object[]? arArgs = null,
+        object[]? enArgs = null)
     {
-        await _notificationDispatcher.RecordAndSendToUsersAsync(title, message, recipientIds);
+        await _notificationDispatcher.RecordAndSendByKeyToUsersAsync(titleKey, messageKey, recipientIds, arArgs, enArgs);
     }
 
     private string? GetCurrentUserId()

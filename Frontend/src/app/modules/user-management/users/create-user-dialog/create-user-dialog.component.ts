@@ -91,9 +91,8 @@ export class CreateUserDialogComponent implements OnInit {
     };
 
     this.userManagementService.createUser(request).subscribe({
-      next: (response) => {
+      next: (user) => {
         this.loading = false;
-        const user = response.value;
         this.snackBar.open(`User ${user?.email} created successfully`, 'Close', { duration: 3000 });
         this.dialogRef.close(user);
       },

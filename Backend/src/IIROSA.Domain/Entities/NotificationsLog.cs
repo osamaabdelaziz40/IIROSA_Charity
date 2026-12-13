@@ -14,11 +14,17 @@ namespace IIROSA.Domain.Entities;
 /// </summary>
 public class NotificationsLog : FullAuditedEntity
 {
-    /// <summary>Notification headline shown in the bell toast and the list.</summary>
-    public string Title { get; set; } = string.Empty;
+    /// <summary>Arabic notification headline shown in the bell toast and the list.</summary>
+    public string TitleAr { get; set; } = string.Empty;
 
-    /// <summary>Notification body typed once by the sender — one language, shown as-is.</summary>
-    public string Message { get; set; } = string.Empty;
+    /// <summary>English notification headline shown in the bell toast and the list.</summary>
+    public string TitleEn { get; set; } = string.Empty;
+
+    /// <summary>Arabic notification body/description.</summary>
+    public string MessageAr { get; set; } = string.Empty;
+
+    /// <summary>English notification body/description.</summary>
+    public string MessageEn { get; set; } = string.Empty;
 
     /// <summary>Target kind flag 1/2: notification is addressed to specific users.</summary>
     public bool IsUser { get; set; }

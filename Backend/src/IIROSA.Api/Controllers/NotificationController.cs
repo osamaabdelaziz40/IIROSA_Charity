@@ -290,8 +290,10 @@ public class NotificationController : ControllerBase
                 .SendAsync("ReceiveNotification", new
                 {
                     id = notification.Id,
-                    title = notification.Title,
-                    message = notification.Message,
+                    titleAr = notification.TitleAr,
+                    titleEn = notification.TitleEn,
+                    messageAr = notification.MessageAr,
+                    messageEn = notification.MessageEn,
                     type = "info",
                     timestamp = notification.LastSentOn ?? notification.CreatedOn
                 });

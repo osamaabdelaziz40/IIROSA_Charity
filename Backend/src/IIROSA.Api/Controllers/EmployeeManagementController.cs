@@ -1,6 +1,7 @@
 using IIROSA.Application.DTOs.EmployeeManagement;
 using IIROSA.Application.Interfaces;
 using IIROSA.Api.Services;
+using IIROSA.Localization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -150,10 +151,13 @@ namespace IIROSA.Api.Controllers
                 var employee = await _employeeService.CreateEmployeeAsync(model);
                 if ((User.IsInRole("Admin") || User.IsInRole("SuperAdmin")) && employee.FK_UserId.HasValue)
                 {
-                    await _notificationDispatcher.RecordAndSendToUsersAsync(
-                        "Welcome to IIROSA",
-                        $"Welcome, {employee.FullName}. Your account is ready. You can now sign in to the system.",
-                        new[] { employee.FK_UserId.Value });
+                    var nameArgs = new object[] { employee.FullName };
+                    await _notificationDispatcher.RecordAndSendByKeyToUsersAsync(
+                        NotificationResourceKeys.WelcomeUserTitle,
+                        NotificationResourceKeys.WelcomeUserMessage,
+                        new[] { employee.FK_UserId.Value },
+                        nameArgs,
+                        nameArgs);
                 }
                 return CreatedAtAction(nameof(GetEmployee), new { id = employee.Id }, employee);
             }
@@ -259,12 +263,14 @@ namespace IIROSA.Api.Controllers
                 _logger.LogInformation("Password reset for employee {EmployeeId} by {ResetBy}", id, User.Identity?.Name);
                 if ((User.IsInRole("Admin") || User.IsInRole("SuperAdmin")) && employee?.FK_UserId is Guid userId)
                 {
-                    var changedBy = await _notificationDispatcher.GetUserDisplayNameAsync(
+                    var changedBy = await _notificationDispatcher.GetActorDisplayNamesAsync(
                         User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value);
-                    await _notificationDispatcher.RecordAndSendToUsersAsync(
-                        "Your password was changed",
-                        $"{changedBy} changed your password. Please sign in with your new credentials.",
-                        new[] { userId });
+                    await _notificationDispatcher.RecordAndSendByKeyToUsersAsync(
+                        NotificationResourceKeys.PasswordChangedTitle,
+                        NotificationResourceKeys.PasswordChangedMessage,
+                        new[] { userId },
+                        new object[] { changedBy.Ar },
+                        new object[] { changedBy.En });
                 }
                 return Ok(new
                 {

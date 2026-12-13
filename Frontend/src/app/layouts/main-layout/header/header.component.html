@@ -120,8 +120,8 @@
         <div class="modal-body p-0">
           <div class="list-group list-group-flush" *ngIf="layout.latestNotifications.length; else noLatestNotifications">
             <button type="button" class="list-group-item list-group-item-action" *ngFor="let item of layout.latestNotifications" (click)="layout.openNotificationList()">
-              <div class="d-flex justify-content-between"><strong>{{ item.title }}</strong><small>{{ item.createdOn | date:'short' }}</small></div>
-              <div class="small text-muted text-truncate">{{ item.message }}</div>
+              <div class="d-flex justify-content-between"><strong>{{ layout.getNotificationTitle(item) }}</strong><small>{{ item.createdOn | date:'short' }}</small></div>
+              <div class="small text-muted text-truncate">{{ layout.getNotificationMessage(item) }}</div>
             </button>
           </div>
           <ng-template #noLatestNotifications><div class="p-4 text-center text-muted">{{ 'notifications.empty' | translate }}</div></ng-template>

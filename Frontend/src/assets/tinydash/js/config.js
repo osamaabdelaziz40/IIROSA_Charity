@@ -55,11 +55,10 @@ function modeSwitch() {
     localStorage.setItem("mode", o === "dark" ? "light" : "dark");
 }
 
-// Boot: apply the saved theme, falling back to the body.dark class the shell
-// ships with, exactly like the original two-theme logic did.
+// Boot: apply the saved theme; first visit defaults to light.
 curentTheme = localStorage.getItem("mode");
 if (curentTheme !== "light" && curentTheme !== "dark" && curentTheme !== "navy") {
-    curentTheme = typeof $ !== "undefined" && $("body").hasClass("dark") ? "dark" : "light";
+    curentTheme = "light";
     localStorage.setItem("mode", curentTheme);
 }
 applyTheme(curentTheme);

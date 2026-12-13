@@ -11,6 +11,7 @@
     <ProjectReference Include="..\IIROSA.Domain\IIROSA.Domain.csproj" />
     <ProjectReference Include="..\IIROSA.Application\IIROSA.Application.csproj" />
     <ProjectReference Include="..\IIROSA.Infrastructure\IIROSA.Infrastructure.csproj" />
+    <ProjectReference Include="..\IIROSA.Localization\IIROSA.Localization.csproj" />
     <ProjectReference Include="..\..\Framework\Framework.Core\Framework.Core.csproj" />
     <ProjectReference Include="..\..\Framework\Framework.Identity\Framework.Identity.csproj" />
   </ItemGroup>

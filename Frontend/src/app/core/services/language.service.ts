@@ -93,6 +93,17 @@ export class LanguageService {
   }
 
   /**
+   * Pick the Arabic or English text matching the active language, falling back
+   * to the opposite language if only one translation is present.
+   */
+  pickLocalized(arValue?: string | null, enValue?: string | null, fallback?: string | null, lang?: string): string {
+    const isArabic = (lang || this.getCurrentLanguage()) === 'ar';
+    const primary = isArabic ? arValue : enValue;
+    const secondary = isArabic ? enValue : arValue;
+    return primary || fallback || secondary || '';
+  }
+
+  /**
    * Get all supported languages
    */
   getSupportedLanguages(): string[] {

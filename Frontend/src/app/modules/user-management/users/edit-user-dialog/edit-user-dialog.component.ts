@@ -120,9 +120,8 @@ export class EditUserDialogComponent implements OnInit {
     };
 
     this.userManagementService.updateUser(this.data.user.id, request).subscribe({
-      next: (response) => {
+      next: (user) => {
         this.loading = false;
-        const user = response.value;
         this.snackBar.open(`User ${user?.email} updated successfully`, 'Close', { duration: 3000 });
         this.dialogRef.close(user);
       },

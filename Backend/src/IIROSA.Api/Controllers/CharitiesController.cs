@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using IIROSA.Application.Interfaces;
 using IIROSA.Application.DTOs.Charity;
 using IIROSA.Api.Services;
+using IIROSA.Localization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 namespace IIROSA.Api.Controllers;
@@ -315,10 +316,13 @@ public class CharitiesController : ControllerBase
             var charity = await _charityService.CreateCharityAsync(dto);
             if (!string.IsNullOrWhiteSpace(charity.UserId) && Guid.TryParse(charity.UserId, out var charityUserId))
             {
-                await _notificationDispatcher.RecordAndSendToUsersAsync(
-                    "Welcome to IIROSA",
-                    $"Welcome to IIROSA, {charity.Name}. Your charity account is ready. You can now sign in to the system.",
-                    new[] { charityUserId });
+                var nameArgs = new object[] { charity.Name };
+                await _notificationDispatcher.RecordAndSendByKeyToUsersAsync(
+                    NotificationResourceKeys.WelcomeCharityTitle,
+                    NotificationResourceKeys.WelcomeCharityMessage,
+                    new[] { charityUserId },
+                    nameArgs,
+                    nameArgs);
             }
             return CreatedAtAction(nameof(GetCharity), new { id = charity.Id }, charity);
         }
@@ -500,12 +504,14 @@ public class CharitiesController : ControllerBase
 
             if (Guid.TryParse(charity?.UserId, out var charityUserId))
             {
-                var changedBy = await _notificationDispatcher.GetUserDisplayNameAsync(
+                var changedBy = await _notificationDispatcher.GetActorDisplayNamesAsync(
                     User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value);
-                await _notificationDispatcher.RecordAndSendToUsersAsync(
-                    "Your password was changed",
-                    $"{changedBy} changed your password. Please sign in with your new credentials.",
-                    new[] { charityUserId });
+                await _notificationDispatcher.RecordAndSendByKeyToUsersAsync(
+                    NotificationResourceKeys.PasswordChangedTitle,
+                    NotificationResourceKeys.PasswordChangedMessage,
+                    new[] { charityUserId },
+                    new object[] { changedBy.Ar },
+                    new object[] { changedBy.En });
             }
 
             // The new password travels back once, for the operator to read off the popup and hand to

@@ -24,6 +24,7 @@
     "confirmNewPassword": "تأكيد كلمة المرور الجديدة",
     "passwordsRequired": "أدخل جميع حقول كلمة المرور.",
     "passwordsDoNotMatch": "كلمتا المرور الجديدتان غير متطابقتين.",
+    "passwordIncorrectOrPolicy": "كلمة المرور الحالية غير صحيحة، أو كلمة المرور الجديدة لا تستوفي سياسة كلمات المرور.",
     "passwordChanged": "تم تغيير كلمة المرور بنجاح.",
     "passwordChangeFailed": "فشل تغيير كلمة المرور.",
     "identifyUserFailed": "تعذر تحديد هوية المستخدم المسجل دخوله.",
@@ -111,6 +112,7 @@
     "error": "خطأ",
     "warning": "تحذير",
     "info": "معلومات",
+    "ok": "حسناً",
     "selectAll": "تحديد الكل",
     "clear": "مسح",
     "active": "نشط",
@@ -4370,8 +4372,16 @@
     "audience": "المستهدفون",
     "titleLabel": "العنوان",
     "titlePlaceholder": "أدخل عنوان الإشعار",
-    "message": "الرسالة",
-    "messagePlaceholder": "أدخل نص الإشعار",
+    "titleArLabel": "العنوان (بالعربية)",
+    "titleEnLabel": "العنوان (بالإنجليزية)",
+    "titleArPlaceholder": "أدخل عنوان الإشعار بالعربية",
+    "titleEnPlaceholder": "أدخل عنوان الإشعار بالإنجليزية",
+    "message": "الوصف",
+    "messagePlaceholder": "أدخل وصف الإشعار",
+    "messageArLabel": "الوصف (بالعربية)",
+    "messageEnLabel": "الوصف (بالإنجليزية)",
+    "messageArPlaceholder": "أدخل وصف الإشعار بالعربية",
+    "messageEnPlaceholder": "أدخل وصف الإشعار بالإنجليزية",
     "isUser": "مستخدمون محددون",
     "isCharity": "جمعيات",
     "selectUsers": "المستخدمون",
@@ -4590,4 +4600,4 @@
     "banque_misr": "??? ???",
     "unhcr": "UNHCR"
   }
-}\n
+}

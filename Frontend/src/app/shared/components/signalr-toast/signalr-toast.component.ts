@@ -2,6 +2,7 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Subscription } from 'rxjs';
 import { SignalRService, NotificationMessage } from '../../../core/services/signalr.service';
+import { LanguageService } from '../../../core/services/language.service';
 
 @Component({
   selector: 'app-signalr-toast',
@@ -21,8 +22,8 @@ import { SignalRService, NotificationMessage } from '../../../core/services/sign
             <i [class]="getIcon(toast.type)"></i>
           </div>
           <div class="toast-message">
-            <strong class="toast-title">{{ toast.title }}</strong>
-            <p class="toast-text">{{ toast.message }}</p>
+            <strong class="toast-title">{{ getToastTitle(toast) }}</strong>
+            <p class="toast-text">{{ getToastMessage(toast) }}</p>
           </div>
           <button type="button" class="toast-close" (click)="removeToast(toast)">
             <i class="fe fe-x"></i>
@@ -211,13 +212,20 @@ import { SignalRService, NotificationMessage } from '../../../core/services/sign
 export class SignalrToastComponent implements OnInit, OnDestroy {
   toasts: (NotificationMessage & { duration?: number })[] = [];
   private subscription?: Subscription;
+  private langSubscription?: Subscription;
   isRTL = false;
 
-  constructor(private signalRService: SignalRService) {
-    this.checkRTL();
+  constructor(
+    private signalRService: SignalRService,
+    private languageService: LanguageService
+  ) {
+    this.isRTL = this.languageService.isRTL();
   }
 
   ngOnInit() {
+    this.langSubscription = this.languageService.currentLang$.subscribe(lang => {
+      this.isRTL = this.languageService.isRTL(lang);
+    });
     this.subscription = this.signalRService.notifications$.subscribe((message: NotificationMessage) => {
       if (message) {
         this.showToast(message);
@@ -227,12 +235,15 @@ export class SignalrToastComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.subscription?.unsubscribe();
+    this.langSubscription?.unsubscribe();
   }
 
-  private checkRTL() {
-    if (typeof document !== 'undefined') {
-      this.isRTL = document.documentElement.getAttribute('dir') === 'rtl';
-    }
+  getToastTitle(toast: NotificationMessage): string {
+    return this.languageService.pickLocalized(toast.titleAr, toast.titleEn, toast.title);
+  }
+
+  getToastMessage(toast: NotificationMessage): string {
+    return this.languageService.pickLocalized(toast.messageAr, toast.messageEn, toast.message);
   }
 
   private showToast(message: NotificationMessage) {

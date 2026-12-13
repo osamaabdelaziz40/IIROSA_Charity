@@ -9,27 +9,45 @@
 <div class="container-fluid" *ngIf="!loading">
   <form [formGroup]="notificationForm" (ngSubmit)="onSubmit()">
 
-    <!-- Content Section -->
+    <!-- Content Section (Arabic & English) -->
     <app-collapsible-card titleKey="notifications.content" icon="fe-info">
       <div class="row">
-        <div class="col-md-12">
+        <div class="col-md-6" [ngClass]="isArabic ? 'order-md-1' : 'order-md-2'">
           <div class="form-group">
-            <label>{{ 'notifications.titleLabel' | translate }} <span class="text-danger">*</span></label>
-            <input type="text" class="form-control" formControlName="title" maxlength="250"
-                   [class.is-invalid]="!!fieldError('title')"
-                   [placeholder]="'notifications.titlePlaceholder' | translate" />
-            <div class="invalid-feedback" *ngIf="fieldError('title') as err">{{ err }}</div>
+            <label>{{ 'notifications.titleArLabel' | translate }} <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" formControlName="titleAr" maxlength="250" dir="rtl"
+                   [class.is-invalid]="!!fieldError('titleAr')"
+                   [placeholder]="'notifications.titleArPlaceholder' | translate" />
+            <div class="invalid-feedback" *ngIf="fieldError('titleAr') as err">{{ err }}</div>
+          </div>
+        </div>
+        <div class="col-md-6" [ngClass]="isArabic ? 'order-md-2' : 'order-md-1'">
+          <div class="form-group">
+            <label>{{ 'notifications.titleEnLabel' | translate }} <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" formControlName="titleEn" maxlength="250" dir="ltr"
+                   [class.is-invalid]="!!fieldError('titleEn')"
+                   [placeholder]="'notifications.titleEnPlaceholder' | translate" />
+            <div class="invalid-feedback" *ngIf="fieldError('titleEn') as err">{{ err }}</div>
           </div>
         </div>
       </div>
       <div class="row">
-        <div class="col-md-12">
+        <div class="col-md-6" [ngClass]="isArabic ? 'order-md-1' : 'order-md-2'">
           <div class="form-group">
-            <label>{{ 'notifications.message' | translate }} <span class="text-danger">*</span></label>
-            <textarea class="form-control" formControlName="message" rows="5" maxlength="4000"
-                      [class.is-invalid]="!!fieldError('message')"
-                      [placeholder]="'notifications.messagePlaceholder' | translate"></textarea>
-            <div class="invalid-feedback" *ngIf="fieldError('message') as err">{{ err }}</div>
+            <label>{{ 'notifications.messageArLabel' | translate }} <span class="text-danger">*</span></label>
+            <textarea class="form-control" formControlName="messageAr" rows="5" maxlength="4000" dir="rtl"
+                      [class.is-invalid]="!!fieldError('messageAr')"
+                      [placeholder]="'notifications.messageArPlaceholder' | translate"></textarea>
+            <div class="invalid-feedback" *ngIf="fieldError('messageAr') as err">{{ err }}</div>
+          </div>
+        </div>
+        <div class="col-md-6" [ngClass]="isArabic ? 'order-md-2' : 'order-md-1'">
+          <div class="form-group">
+            <label>{{ 'notifications.messageEnLabel' | translate }} <span class="text-danger">*</span></label>
+            <textarea class="form-control" formControlName="messageEn" rows="5" maxlength="4000" dir="ltr"
+                      [class.is-invalid]="!!fieldError('messageEn')"
+                      [placeholder]="'notifications.messageEnPlaceholder' | translate"></textarea>
+            <div class="invalid-feedback" *ngIf="fieldError('messageEn') as err">{{ err }}</div>
           </div>
         </div>
       </div>

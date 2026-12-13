@@ -95,7 +95,10 @@ export class UserManagementService {
   }
 
   getAllRoles(): Observable<Role[]> {
-    return this.api.get(`${this.endpoint}/roles/all`);
+    // The roles catalogue lives on RoleManagementController (GET /api/rolemanagement),
+    // not under usermanagement — `/roles/all` never existed and 404'd on every screen
+    // that fills a roles dropdown.
+    return this.api.get<Role[]>('/api/rolemanagement');
   }
 
   createRole(request: CreateRoleRequest): Observable<ApiResponse<Role>> {

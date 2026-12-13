@@ -33,13 +33,14 @@ import {
   UpdateHousingReportRequest,
   HousingReportDetail
 } from '../models/housing-project.model';
+import { environment } from '../../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class HousingProjectService {
-  private readonly apiBaseUrl = '/api/housingprojects';
-  private readonly reportsBaseUrl = '/api/PeriodicOrphanReports';
+  private readonly apiBaseUrl = `${environment.apiUrl}/api/housingprojects`;
+  private readonly reportsBaseUrl = `${environment.apiUrl}/api/PeriodicOrphanReports`;
 
   constructor(private http: HttpClient) {}
 

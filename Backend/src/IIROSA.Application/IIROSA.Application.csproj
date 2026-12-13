@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\IIROSA.Domain\IIROSA.Domain.csproj" />
+    <ProjectReference Include="..\IIROSA.Localization\IIROSA.Localization.csproj" />
     <ProjectReference Include="..\..\Framework\Framework.Core\Framework.Core.csproj" />
     <ProjectReference Include="..\..\Framework\Framework.Identity\Framework.Identity.csproj" />
   </ItemGroup>

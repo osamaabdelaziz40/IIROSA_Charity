@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using IIROSA.Api.Authorization;
 using DGA.Raqmi.Application.Services.Users.Dtos;
 using IIROSA.Api.Services;
+using IIROSA.Localization;
 
 namespace IIROSA.Api.Controllers
 {
@@ -91,10 +92,14 @@ namespace IIROSA.Api.Controllers
             var updated = await _userAppService.GetUserDetailAsync(userId);
             if (updated == null) return NotFound();
             await EnrichUserWithCharityNameAsync(updated);
-            await _notificationDispatcher.RecordAndSendToRolesAsync(
-                "User profile updated",
-                $"{updated.FullName ?? updated.UserName} updated their profile.",
-                "Admin", "SuperAdmin");
+            var actorName = updated.FullName ?? updated.UserName;
+            var actorArgs = new object[] { actorName };
+            await _notificationDispatcher.RecordAndSendByKeyToRolesAsync(
+                NotificationResourceKeys.UserProfileUpdatedTitle,
+                NotificationResourceKeys.UserProfileUpdatedMessage,
+                new[] { "Admin", "SuperAdmin" },
+                actorArgs,
+                actorArgs);
             return Ok(updated);
         }
 
@@ -119,10 +124,14 @@ namespace IIROSA.Api.Controllers
             if (!changed) return BadRequest(new { message = "The current password is incorrect or the new password does not meet the password policy." });
 
             _logger.LogInformation("Password changed for current user {UserId}", userId);
-            await _notificationDispatcher.RecordAndSendToRolesAsync(
-                "User password changed",
-                $"{user.FullName ?? user.UserName} changed their password.",
-                "Admin", "SuperAdmin");
+            var actorName = user.FullName ?? user.UserName;
+            var actorArgs = new object[] { actorName };
+            await _notificationDispatcher.RecordAndSendByKeyToRolesAsync(
+                NotificationResourceKeys.UserPasswordChangedTitle,
+                NotificationResourceKeys.UserPasswordChangedMessage,
+                new[] { "Admin", "SuperAdmin" },
+                actorArgs,
+                actorArgs);
             return Ok(new { message = "Password changed successfully." });
         }
 
@@ -233,10 +242,14 @@ namespace IIROSA.Api.Controllers
                 await EnrichUserWithCharityNameAsync(user);
                 if (User.IsInRole("Admin") || User.IsInRole("SuperAdmin"))
                 {
-                    await _notificationDispatcher.RecordAndSendToUsersAsync(
-                        "Welcome to IIROSA",
-                        $"Welcome, {user.FullName ?? user.UserName}. Your account is ready. You can now sign in to the system.",
-                        new[] { result.InsertedId });
+                    var recipientName = user.FullName ?? user.UserName;
+                    var nameArgs = new object[] { recipientName };
+                    await _notificationDispatcher.RecordAndSendByKeyToUsersAsync(
+                        NotificationResourceKeys.WelcomeUserTitle,
+                        NotificationResourceKeys.WelcomeUserMessage,
+                        new[] { result.InsertedId },
+                        nameArgs,
+                        nameArgs);
                 }
                 return CreatedAtAction(nameof(GetUser), new { id = result.InsertedId }, user);
             }
@@ -355,11 +368,13 @@ namespace IIROSA.Api.Controllers
                 }
 
                 _logger.LogInformation("Password reset for user {UserId} by {ResetBy}", id, User.Identity?.Name);
-                var changedBy = await _notificationDispatcher.GetUserDisplayNameAsync(User.FindFirstValue(ClaimTypes.NameIdentifier));
-                await _notificationDispatcher.RecordAndSendToUsersAsync(
-                    "Your password was changed",
-                    $"{changedBy} changed your password. Please sign in with your new credentials.",
-                    new[] { id });
+                var changedBy = await _notificationDispatcher.GetActorDisplayNamesAsync(User.FindFirstValue(ClaimTypes.NameIdentifier));
+                await _notificationDispatcher.RecordAndSendByKeyToUsersAsync(
+                    NotificationResourceKeys.PasswordChangedTitle,
+                    NotificationResourceKeys.PasswordChangedMessage,
+                    new[] { id },
+                    new object[] { changedBy.Ar },
+                    new object[] { changedBy.En });
 
                 // The applied password is returned exactly once: no e-mail delivery exists yet, so
                 // the client must show it to the operator now (NotificationService.showGeneratedPassword).

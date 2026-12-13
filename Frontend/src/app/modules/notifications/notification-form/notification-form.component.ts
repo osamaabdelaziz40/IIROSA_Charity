@@ -19,6 +19,7 @@ import { NotificationsLog } from '../models/notification.model';
 import { UserManagementService } from '../../user-management/services/user-management.service';
 import { CharityService } from '../../charities/services/charity.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { LanguageService } from '../../../core/services/language.service';
 import { PageHeaderComponent, BreadcrumbComponent, BreadcrumbItem, CollapsibleCardComponent } from '../../../shared/components';
 import { SharedModule } from '../../../shared/shared.module';
 import type { PageAction } from '../../../shared/components/page-header/page-header.component';
@@ -79,9 +80,14 @@ export class NotificationFormComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private router: Router,
     private translate: TranslateService,
-    private notification: NotificationService
+    private notification: NotificationService,
+    private languageService: LanguageService
   ) {
     this.notificationForm = this.createForm();
+  }
+
+  get isArabic(): boolean {
+    return this.languageService.getCurrentLanguage() === 'ar';
   }
 
   ngOnInit(): void {
@@ -100,14 +106,16 @@ export class NotificationFormComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Title/Message mandatory with the server's length caps; each recipient list
+   * Title/Message (Arabic & English) mandatory with the server's length caps; each recipient list
    * is mandatory only while its flag is raised (the server re-checks — the
    * browser is not the control).
    */
   private createForm(): FormGroup {
     return this.fb.group({
-      title: ['', [Validators.required, Validators.maxLength(250)]],
-      message: ['', [Validators.required, Validators.maxLength(4000)]],
+      titleAr: ['', [Validators.required, Validators.maxLength(250)]],
+      titleEn: ['', [Validators.required, Validators.maxLength(250)]],
+      messageAr: ['', [Validators.required, Validators.maxLength(4000)]],
+      messageEn: ['', [Validators.required, Validators.maxLength(4000)]],
       isUser: [false],
       isCharity: [false],
       recipientUserIds: [[] as string[]],
@@ -132,8 +140,10 @@ export class NotificationFormComponent implements OnInit, OnDestroy {
         next: item => {
           this.storedNotification = item;
           this.notificationForm.patchValue({
-            title: item.title,
-            message: item.message,
+            titleAr: item.titleAr,
+            titleEn: item.titleEn,
+            messageAr: item.messageAr,
+            messageEn: item.messageEn,
             isUser: item.isUser,
             isCharity: item.isCharity,
             recipientUserIds: (item.recipientUserIds || []).map(String),
@@ -274,8 +284,10 @@ export class NotificationFormComponent implements OnInit, OnDestroy {
     const formValue = this.notificationForm.getRawValue();
 
     const request = {
-      title: formValue.title,
-      message: formValue.message,
+      titleAr: formValue.titleAr,
+      titleEn: formValue.titleEn,
+      messageAr: formValue.messageAr,
+      messageEn: formValue.messageEn,
       isUser: !!formValue.isUser,
       isCharity: !!formValue.isCharity,
       recipientUserIds: formValue.isUser ? (formValue.recipientUserIds || []) : [],

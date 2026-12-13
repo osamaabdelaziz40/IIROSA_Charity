@@ -2,20 +2,29 @@ import { Injectable } from '@angular/core';
 import * as signalR from '@microsoft/signalr';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { AuthService } from './auth.service';
+import { LanguageService } from './language.service';
 import { environment } from '../../../environments/environment';
 
 export interface NotificationMessage {
   id: string;
   title: string;
   message: string;
+  titleAr?: string;
+  titleEn?: string;
+  messageAr?: string;
+  messageEn?: string;
   type: 'success' | 'error' | 'warning' | 'info';
   timestamp: Date;
 }
 
 export interface SignalRNotification {
   id: string;
-  title: string;
-  message: string;
+  title?: string;
+  titleAr?: string;
+  titleEn?: string;
+  message?: string;
+  messageAr?: string;
+  messageEn?: string;
   type: 'success' | 'error' | 'warning' | 'info';
   timestamp: string;
 }
@@ -52,7 +61,10 @@ export class SignalRService {
   public unreadCount$ = this.unreadCountSubject.asObservable();
   public onlineUserIds$ = this.onlineUserIdsSubject.asObservable();
 
-  constructor(private authService: AuthService) { }
+  constructor(
+    private authService: AuthService,
+    private languageService: LanguageService
+  ) { }
 
   startConnection(): void {
     this.manualStop = false;
@@ -107,8 +119,12 @@ export class SignalRService {
     this.hubConnection.on('ReceiveNotification', (notification: SignalRNotification) => {
       const message: NotificationMessage = {
         id: notification.id,
-        title: notification.title,
-        message: notification.message,
+        title: this.languageService.pickLocalized(notification.titleAr, notification.titleEn, notification.title),
+        message: this.languageService.pickLocalized(notification.messageAr, notification.messageEn, notification.message),
+        titleAr: notification.titleAr,
+        titleEn: notification.titleEn,
+        messageAr: notification.messageAr,
+        messageEn: notification.messageEn,
         type: notification.type as 'success' | 'error' | 'warning' | 'info' || 'info',
         timestamp: new Date(notification.timestamp)
       };

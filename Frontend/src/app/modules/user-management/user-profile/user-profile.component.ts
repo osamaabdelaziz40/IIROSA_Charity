@@ -88,9 +88,11 @@ export class UserProfileComponent implements OnInit {
         this.saving = false;
         this.notification.success(this.translate.instant('userProfile.updateSuccess'));
       },
-      error: err => {
+      error: () => {
         this.saving = false;
-        this.notification.error(err?.error?.message || this.translate.instant('userProfile.updateFailed'));
+        // The API answers failures with fixed English strings (UserManagementController);
+        // show the localized equivalents instead of surfacing them raw in the Arabic UI.
+        this.notification.error(this.translate.instant('userProfile.updateFailed'));
       }
     });
   }
@@ -138,7 +140,17 @@ export class UserProfileComponent implements OnInit {
     if (!result.isConfirmed || !result.value) return;
     this.users.changeMyPassword(result.value.oldPassword, result.value.newPassword).subscribe({
       next: () => this.notification.success(this.translate.instant('userProfile.passwordChanged')),
-      error: err => this.notification.error(err?.error?.message || this.translate.instant('userProfile.passwordChangeFailed'))
+      error: err => {
+        // The API's only meaningful failure body is the fixed English string from
+        // UserManagementController.ChangeMyPassword ("current password is incorrect or
+        // ... password policy") — map it to its localized equivalent; anything else
+        // (401, network, 500) falls back to the generic localized failure.
+        const rejected = err?.error?.message ===
+          'The current password is incorrect or the new password does not meet the password policy.';
+        this.notification.error(this.translate.instant(
+          rejected ? 'userProfile.passwordIncorrectOrPolicy' : 'userProfile.passwordChangeFailed'
+        ));
+      }
     });
   }
 

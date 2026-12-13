@@ -17,6 +17,7 @@ import { MainLayoutFooterComponent } from './layouts/main-layout/footer/footer.c
 import { AuthLayoutComponent } from './layouts/auth-layout/auth-layout.component';
 import { SharedPipesModule } from './shared/pipes/shared-pipes.module';
 import { AuthInterceptor } from './core/interceptors/auth.interceptor';
+import { ApiResponseInterceptor } from './core/interceptors/api-response.interceptor';
 import { SessionTimeoutHandlerComponent } from './shared/components/session-timeout-handler/session-timeout-handler.component';
 import { SignalrToastComponent } from './shared/components/signalr-toast/signalr-toast.component';
 import { ImpersonationModule } from './shared/impersonation.module';
@@ -61,6 +62,13 @@ export function HttpLoaderFactory(http: HttpClient) {
     {
       provide: HTTP_INTERCEPTORS,
       useClass: AuthInterceptor,
+      multi: true
+    },
+    {
+      // Strips the { success, value } ApiResponse envelope the API now wraps around every
+      // successful JSON body. Must sit after AuthInterceptor (see the interceptor's docs).
+      provide: HTTP_INTERCEPTORS,
+      useClass: ApiResponseInterceptor,
       multi: true
     }
   ],

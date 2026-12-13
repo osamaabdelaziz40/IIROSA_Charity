@@ -15,12 +15,13 @@ import {
   NotificationsLogPagedResult,
   NotificationsLogStatistics
 } from '../models/notification.model';
+import { environment } from '../../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class NotificationLogService {
-  private readonly apiBaseUrl = '/api/notification';
+  private readonly apiBaseUrl = `${environment.apiUrl}/api/notification`;
 
   constructor(private http: HttpClient) {}
 

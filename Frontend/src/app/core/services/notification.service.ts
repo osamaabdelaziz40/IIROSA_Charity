@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import Swal from 'sweetalert2';
+import { TranslateService } from '@ngx-translate/core';
 import { LanguageService } from './language.service';
 
 export interface NotificationMessage {
@@ -17,7 +18,20 @@ export class NotificationService {
   private notificationSubject = new BehaviorSubject<NotificationMessage | null>(null);
   public notification$: Observable<NotificationMessage | null> = this.notificationSubject.asObservable();
 
-  constructor(private languageService: LanguageService) {}
+  constructor(
+    private languageService: LanguageService,
+    private translate: TranslateService
+  ) {}
+
+  /** Default dialog/toast chrome (titles, buttons) — localized like every other
+   *  user-facing string, never hard-coded. */
+  private t(key: string): string {
+    return this.translate.instant(key);
+  }
+
+  private titleFor(type: 'success' | 'error' | 'warning' | 'info'): string {
+    return this.t(`common.${type}`);
+  }
 
   show(message: string, type: 'success' | 'error' | 'warning' | 'info' = 'info', title?: string, duration = 3000) {
     // Also emit to observable for toast component
@@ -52,19 +66,19 @@ export class NotificationService {
   }
 
   success(message: string, title?: string) {
-    this.show(message, 'success', title || 'Success');
+    this.show(message, 'success', title || this.titleFor('success'));
   }
 
   error(message: string, title?: string) {
-    this.show(message, 'error', title || 'Error', 5000);
+    this.show(message, 'error', title || this.titleFor('error'), 5000);
   }
 
   warning(message: string, title?: string) {
-    this.show(message, 'warning', title || 'Warning');
+    this.show(message, 'warning', title || this.titleFor('warning'));
   }
 
   info(message: string, title?: string) {
-    this.show(message, 'info', title || 'Information');
+    this.show(message, 'info', title || this.titleFor('info'));
   }
 
   // Modal methods for full-screen alerts
@@ -78,20 +92,20 @@ export class NotificationService {
 
     return Swal.fire({
       icon: iconMap[type],
-      title: title || type.charAt(0).toUpperCase() + type.slice(1),
+      title: title || this.titleFor(type),
       text: message,
-      confirmButtonText: this.languageService.isRTL() ? 'حسناً' : 'OK'
+      confirmButtonText: this.t('common.ok')
     });
   }
 
   async confirm(message: string, title?: string): Promise<boolean> {
     const result = await Swal.fire({
-      title: title || 'Confirm',
+      title: title || this.t('common.confirm'),
       text: message,
       icon: 'question',
       showCancelButton: true,
-      confirmButtonText: this.languageService.isRTL() ? 'نعم' : 'Yes',
-      cancelButtonText: this.languageService.isRTL() ? 'لا' : 'No',
+      confirmButtonText: this.t('common.yes'),
+      cancelButtonText: this.t('common.no'),
       confirmButtonColor: '#3085d6',
       cancelButtonColor: '#d33',
       reverseButtons: this.languageService.isRTL()

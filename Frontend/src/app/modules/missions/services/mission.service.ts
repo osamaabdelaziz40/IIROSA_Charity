@@ -20,6 +20,7 @@ import {
   MissionLookupItem,
   MissionStatistics
 } from '../models/mission.model';
+import { environment } from '../../../../environments/environment';
 
 /**
  * Paged response wrapper as the API serializes it
@@ -36,8 +37,8 @@ interface PagedApiResponse<T> {
   providedIn: 'root'
 })
 export class MissionService {
-  private readonly apiBaseUrl = '/api/missionmanagement';
-  private readonly lookupBaseUrl = '/api/lookupmanagement';
+  private readonly apiBaseUrl = `${environment.apiUrl}/api/missionmanagement`;
+  private readonly lookupBaseUrl = `${environment.apiUrl}/api/lookupmanagement`;
 
   constructor(private http: HttpClient) {}
 

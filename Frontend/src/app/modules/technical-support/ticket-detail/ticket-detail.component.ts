@@ -255,25 +255,31 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
   }
 
   // Close Ticket — sets the Closed status via the status endpoint
-  closeTicket(): void {
+  async closeTicket(): Promise<void> {
     if (!this.ticket || this.closedStatusId === null) {
       // Lookups not loaded — closing is impossible; say so instead of silently doing nothing
       this.notification.error(this.translate.instant('technicalSupport.messages.operationFailed'));
       return;
     }
 
-    if (confirm(this.translate.instant('technicalSupport.messages.confirmClose'))) {
-      this.technicalSupportService
-        .updateTicketStatus(this.ticket.id, { statusId: this.closedStatusId })
-        .subscribe({
-          next: () => {
-            this.technicalSupportService.notifyTicketsUpdated();
-          },
-          error: () => {
-            this.notification.error(this.translate.instant('technicalSupport.messages.operationFailed'));
-          }
-        });
+    // SweetAlert2 confirm (not the native dialog) so the buttons follow the app language
+    const confirmed = await this.notification.confirm(
+      this.translate.instant('technicalSupport.messages.confirmClose')
+    );
+    if (!confirmed) {
+      return;
     }
+
+    this.technicalSupportService
+      .updateTicketStatus(this.ticket.id, { statusId: this.closedStatusId })
+      .subscribe({
+        next: () => {
+          this.technicalSupportService.notifyTicketsUpdated();
+        },
+        error: () => {
+          this.notification.error(this.translate.instant('technicalSupport.messages.operationFailed'));
+        }
+      });
   }
 
   reopenTicket(): void {

@@ -15,6 +15,7 @@ using IIROSA.Infrastructure.Data;
 using IIROSA.Infrastructure.Data.Repository;
 using IIROSA.Infrastructure.Data.SeedData;
 using IIROSA.Infrastructure.Extensions;
+using IIROSA.Localization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Identity;
@@ -156,7 +157,14 @@ builder.Host.UseNLog();
 
 
 // Add Controllers
-builder.Services.AddControllers()
+builder.Services.AddControllers(options =>
+{
+    // Architecture's API-response rule, enforced centrally: every successful JSON action result
+    // leaves the API as the Framework.Core ApiResponse envelope ({ success, message, value }).
+    // Error bodies keep their existing contracts (traceId 500s, validator field errors) — the
+    // SPA depends on those shapes. See Filters/ApiResponseWrapperFilter for the full rules.
+    options.Filters.Add<IIROSA.Api.Filters.ApiResponseWrapperFilter>();
+})
 .AddJsonOptions(options =>
 {
     options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
@@ -188,6 +196,10 @@ builder.Services.AddSwaggerGen(options =>
         }
     });
 
+    // 2xx docs must show the ApiResponse<T> envelope ApiResponseWrapperFilter puts on the wire,
+    // not the bare DTO the action declares.
+    options.OperationFilter<IIROSA.Api.Swagger.ApiResponseSchemaFilter>();
+
     // Schema ids default to the bare class name, but some DTOs share a name across
     // module namespaces (Family.OrphanLookupDto vs PeriodicOrphanReport.OrphanLookupDto),
     // which crashes doc generation with "The same schemaId is already used for type ...".
@@ -202,32 +214,32 @@ builder.Services.AddSwaggerGen(options =>
             .Select(g => g.Key)
             .ToHashSet());
 
-    options.CustomSchemaIds(type =>
+    options.CustomSchemaIds(type => SchemaIdFor(type));
+
+    // Closed generics (e.g. LookupPagedResult<RegionDto>) arrive here as-is once
+    // CustomSchemaIds is set; compose "WrapperOfArg" so each closed type gets its
+    // own id, mirroring the default selector's naming. The composition must RECURSE:
+    // routing generic arguments through SchemaIdFor (as an earlier version did) collapses
+    // every nested generic — ApiResponse<IEnumerable<X>> became "ApiResponseOfIEnumerable"
+    // for all X, and Swagger generation crashed with "The same schemaId is already used".
+    string SchemaIdFor(Type t)
     {
-        // Closed generics (e.g. LookupPagedResult<RegionDto>) arrive here as-is once
-        // CustomSchemaIds is set; compose "WrapperOfArg" so each closed type gets its
-        // own id, mirroring the default selector's naming.
-        if (type.IsConstructedGenericType)
+        if (t.IsConstructedGenericType)
         {
-            var wrapperId = SchemaIdFor(type.GetGenericTypeDefinition());
-            var argumentIds = type.GetGenericArguments().Select(SchemaIdFor);
+            var wrapperId = SchemaIdFor(t.GetGenericTypeDefinition());
+            var argumentIds = t.GetGenericArguments().Select(SchemaIdFor);
             return $"{wrapperId}Of{string.Join("And", argumentIds)}";
         }
 
-        return SchemaIdFor(type);
-
-        string SchemaIdFor(Type t)
+        var name = t.IsGenericType ? t.Name.Remove(t.Name.IndexOf('`')) : t.Name;
+        if (!ambiguousTypeNames.Value.Contains(t.Name))
         {
-            var name = t.IsGenericType ? t.Name.Remove(t.Name.IndexOf('`')) : t.Name;
-            if (!ambiguousTypeNames.Value.Contains(t.Name))
-            {
-                return name;
-            }
-
-            var module = t.Namespace?[(t.Namespace.LastIndexOf('.') + 1)..];
-            return $"{module}.{name}";
+            return name;
         }
-    });
+
+        var module = t.Namespace?[(t.Namespace.LastIndexOf('.') + 1)..];
+        return $"{module}.{name}";
+    }
 
     // Include XML comments
     var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
@@ -280,6 +292,7 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddHttpClient();
 builder.Services.AddSignalR();
 builder.Services.AddSingleton<UserPresenceTracker>();
+builder.Services.AddIIROSALocalization();
 builder.Services.AddScoped<NotificationDispatcher>();
 
 // Add Application services (Token, Settings, Notifications, Attachments)
@@ -602,15 +615,12 @@ app.UseAuthorization();
 
 app.MapControllers();
 
-// Map SignalR Hub with CORS support
-app.MapHub<NotificationHub>("/hubs/notifications")
-   .RequireCors(
-       builder => builder
-           .WithOrigins("http://localhost:4200", "https://localhost:4200", "http://localhost:3000", "https://localhost:3000")
-           .AllowAnyMethod()
-           .AllowAnyHeader()
-           .AllowCredentials()
-   );
+// Map SignalR Hub. No endpoint-level RequireCors: endpoint CORS metadata OVERRIDES the
+// environment policy applied by UseCors above, and the hardcoded localhost list that used
+// to live here rejected every deployed origin (e.g. http://51.141.230.122:55) at the
+// negotiate preflight — dev never noticed because the list matched dev origins. The hub
+// must obey the same Cors:AllowedOrigins configuration as the controllers.
+app.MapHub<NotificationHub>("/hubs/notifications");
 
 // Add health check endpoint
 app.MapGet("/health", () =>

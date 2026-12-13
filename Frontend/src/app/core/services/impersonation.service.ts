@@ -18,6 +18,7 @@ import {
   IncrementActionsRequest
 } from '../../core/models/impersonation.model';
 import { AuthService } from './auth.service';
+import { environment } from '../../../environments/environment';
 
 /**
  * Service for User Impersonation functionality
@@ -69,7 +70,7 @@ export class ImpersonationService {
    * Start an impersonation session (UC-19.1, UC-19.5)
    */
   startImpersonation(request: StartImpersonationRequest): Observable<StartImpersonationResponse> {
-    return this.http.post<StartImpersonationResponse>(`${this.endpoint}/start`, request).pipe(
+    return this.http.post<StartImpersonationResponse>(`${environment.apiUrl}${this.endpoint}/start`, request).pipe(
       tap(response => {
         console.log('=== IMPERSONATION STARTED ===');
         console.log('Target user:', response.impersonatedUser.username);
@@ -105,7 +106,7 @@ export class ImpersonationService {
    * End impersonation session and return to original account (UC-19.2)
    */
   endImpersonation(request?: EndImpersonationRequest): Observable<EndImpersonationResponse> {
-    return this.http.post<EndImpersonationResponse>(`${this.endpoint}/end`, request || {}).pipe(
+    return this.http.post<EndImpersonationResponse>(`${environment.apiUrl}${this.endpoint}/end`, request || {}).pipe(
       tap(response => {
         console.log('=== IMPERSONATION ENDED ===');
         console.log('Session duration:', response.sessionDurationSeconds, 'seconds');
@@ -149,7 +150,7 @@ export class ImpersonationService {
    * Super Admin only
    */
   terminateSession(sessionId: string, request?: TerminateSessionRequest): Observable<any> {
-    return this.http.post(`${this.endpoint}/terminate/${sessionId}`, request || {}).pipe(
+    return this.http.post(`${environment.apiUrl}${this.endpoint}/terminate/${sessionId}`, request || {}).pipe(
       tap(() => {
         console.log('Session terminated:', sessionId);
       }),
@@ -175,14 +176,14 @@ export class ImpersonationService {
    * Super Admin only
    */
   getHistory(filter?: ImpersonationHistoryFilter): Observable<ImpersonationSessionHistory[]> {
-    return this.http.post<ImpersonationSessionHistory[]>(`${this.endpoint}/history`, filter || {});
+    return this.http.post<ImpersonationSessionHistory[]>(`${environment.apiUrl}${this.endpoint}/history`, filter || {});
   }
 
   /**
    * Get current impersonation status
    */
   getStatus(): Observable<ImpersonationStatus> {
-    return this.http.get<ImpersonationStatus>(`${this.endpoint}/status`);
+    return this.http.get<ImpersonationStatus>(`${environment.apiUrl}${this.endpoint}/status`);
   }
 
   /**
@@ -198,14 +199,14 @@ export class ImpersonationService {
    * Super Admin only
    */
   updateSettings(settings: ImpersonationSettings): Observable<any> {
-    return this.http.put(`${this.endpoint}/settings`, settings);
+    return this.http.put(`${environment.apiUrl}${this.endpoint}/settings`, settings);
   }
 
   /**
    * Increment action counter for an active session (UC-19.7)
    */
   incrementActions(request: IncrementActionsRequest): Observable<any> {
-    return this.http.post(`${this.endpoint}/increment-actions`, request);
+    return this.http.post(`${environment.apiUrl}${this.endpoint}/increment-actions`, request);
   }
 
   /**

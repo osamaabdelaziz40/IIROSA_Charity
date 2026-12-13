@@ -14,6 +14,7 @@ import { NotificationLogService } from '../services/notification-log.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { SignalRService } from '../../../core/services/signalr.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { LanguageService } from '../../../core/services/language.service';
 import { NotificationsLog, NotificationsLogPagedResult } from '../models/notification.model';
 
 describe('NotificationListComponent', () => {
@@ -24,8 +25,10 @@ describe('NotificationListComponent', () => {
     items: [
       {
         id: '00000000-0000-0000-0000-000000000001',
-        title: 'إشعار تجريبي',
-        message: 'نص الإشعار',
+        titleAr: 'إشعار تجريبي',
+        titleEn: 'Test notification',
+        messageAr: 'نص الإشعار',
+        messageEn: 'Notification body',
         isUser: true,
         isCharity: false,
         recipientUserIds: ['00000000-0000-0000-0000-000000000002'],
@@ -50,6 +53,7 @@ describe('NotificationListComponent', () => {
   const authSpy = jasmine.createSpyObj<AuthService>('AuthService', ['hasAnyRole']);
   const signalRSpy = jasmine.createSpyObj<SignalRService>('SignalRService', [], { notifications$: of() });
   const notificationSpy = jasmine.createSpyObj<NotificationService>('NotificationService', ['success', 'error', 'confirm']);
+  const languageSpy = jasmine.createSpyObj<LanguageService>('LanguageService', ['pickLocalized']);
 
   beforeEach(async () => {
     notificationLogSpy.getNotifications.and.returnValue(of(page));
@@ -57,6 +61,7 @@ describe('NotificationListComponent', () => {
     notificationLogSpy.resendNotification.and.returnValue(of(page.items[0]));
     authSpy.hasAnyRole.and.returnValue(true);
     notificationSpy.confirm.and.resolveTo(true);
+    languageSpy.pickLocalized.and.callFake((ar?: string | null, en?: string | null) => ar || en || '');
 
     await TestBed.configureTestingModule({
       imports: [ReactiveFormsModule, TranslateModule.forRoot()],
@@ -65,7 +70,8 @@ describe('NotificationListComponent', () => {
         { provide: NotificationLogService, useValue: notificationLogSpy },
         { provide: AuthService, useValue: authSpy },
         { provide: SignalRService, useValue: signalRSpy },
-        { provide: NotificationService, useValue: notificationSpy }
+        { provide: NotificationService, useValue: notificationSpy },
+        { provide: LanguageService, useValue: languageSpy }
       ]
     }).compileComponents();
 

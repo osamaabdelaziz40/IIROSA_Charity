@@ -416,9 +416,13 @@ export class DropDownComponent implements OnInit, OnChanges, OnDestroy, AfterVie
     this.lookupService.getLookup(this.url)
       .pipe(map((res): Array<LookupBase> => {
         !this.skipCaching && this.lookupService.saveLookup(this.url, res)
-        const responseValue = res.value;
-        if (!responseValue) return [];
-        return (responseValue).map((obj: any) => {
+        // The ApiResponse envelope is stripped by ApiResponseInterceptor, so `res` is the
+        // payload itself. Lookup endpoints answer with either a bare array or a paged
+        // result ({ items, totalCount }) — normalize both.
+        const responseValue: Array<any> = Array.isArray(res)
+          ? res
+          : ((res as any)?.items ?? (res as any)?.value ?? []);
+        return responseValue.map((obj: any) => {
           return {
             id: obj.id,
             name: obj[this.valueName as keyof typeof obj],

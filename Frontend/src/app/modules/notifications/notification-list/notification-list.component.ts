@@ -19,6 +19,7 @@ import { NotificationsLog, NotificationsLogStatistics } from '../models/notifica
 import { AuthService } from '../../../core/services/auth.service';
 import { SignalRService } from '../../../core/services/signalr.service';
 import { NotificationService } from '../../../core/services/notification.service';
+import { LanguageService } from '../../../core/services/language.service';
 import { PaginationComponent, BreadcrumbComponent, PageHeaderComponent, BreadcrumbItem } from '../../../shared/components';
 import type { PageAction } from '../../../shared/components/page-header/page-header.component';
 import { SharedModule } from '../../../shared/shared.module';
@@ -72,7 +73,8 @@ export class NotificationListComponent implements OnInit, OnDestroy {
     private router: Router,
     private route: ActivatedRoute,
     private translate: TranslateService,
-    private notification: NotificationService
+    private notification: NotificationService,
+    private languageService: LanguageService
   ) {
     this.filterForm = this.fb.group({
       search: ['']
@@ -207,6 +209,14 @@ export class NotificationListComponent implements OnInit, OnDestroy {
           this.notification.error(this.translate.instant('notifications.resendFailed'));
         }
       });
+  }
+
+  getLocalizedTitle(item: NotificationsLog): string {
+    return this.languageService.pickLocalized(item.titleAr, item.titleEn);
+  }
+
+  getLocalizedMessage(item: NotificationsLog): string {
+    return this.languageService.pickLocalized(item.messageAr, item.messageEn);
   }
 
   trackNotification(index: number, item: NotificationsLog): string {

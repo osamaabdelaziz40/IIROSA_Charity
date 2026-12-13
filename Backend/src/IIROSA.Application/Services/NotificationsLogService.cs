@@ -169,9 +169,11 @@ public class NotificationsLogService : INotificationsLogService
         // One lambda, no predicate composition: the search term and the charity
         // scope are captured constants EF evaluates client-side, so the SQL stays
         // a single WHERE with two LIKE matches on the delimited CSV columns.
+        var searchTerm = filter.Search?.Trim();
         Expression<Func<NotificationsLog, bool>> combined = n =>
-            (string.IsNullOrWhiteSpace(filter.Search)
-                || n.Title.Contains(filter.Search!.Trim()) || n.Message.Contains(filter.Search!.Trim()))
+            (string.IsNullOrWhiteSpace(searchTerm)
+                || n.TitleAr.Contains(searchTerm!) || n.TitleEn.Contains(searchTerm!)
+                || n.MessageAr.Contains(searchTerm!) || n.MessageEn.Contains(searchTerm!))
             && ((n.IsUser && ("," + n.RecipientUserIds + ",").Contains(userToken))
                 || (n.IsCharity && hasCharityScope && ("," + n.RecipientCharityIds + ",").Contains(charityToken)));
 
@@ -214,7 +216,7 @@ public class NotificationsLogService : INotificationsLogService
         await _unitOfWork.SaveChangesAsync();
 
         _logger.LogInformation("Created notification {NotificationId} '{Title}' for {RecipientCount} recipients",
-            notification.Id, notification.Title, dto.RecipientUserIds.Count + dto.RecipientCharityIds.Count);
+            notification.Id, notification.TitleEn, dto.RecipientUserIds.Count + dto.RecipientCharityIds.Count);
 
         var result = _mapper.Map<NotificationsLogListDto>(notification);
         result.DeliveredToUserIds = await ResolveAudienceAsync(ParseIds(notification.RecipientUserIds), notification.RecipientCharityIds);
@@ -288,7 +290,8 @@ public class NotificationsLogService : INotificationsLogService
         }
 
         var term = search.Trim();
-        return n => n.Title.Contains(term) || n.Message.Contains(term);
+        return n => n.TitleAr.Contains(term) || n.TitleEn.Contains(term)
+            || n.MessageAr.Contains(term) || n.MessageEn.Contains(term);
     }
 
     /// <summary>CSV of Guids → list, dropping empties and unparsable tokens.</summary>

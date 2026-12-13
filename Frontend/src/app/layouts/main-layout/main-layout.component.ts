@@ -364,6 +364,14 @@ export class MainLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
     this.router.navigate(['/notifications/inbox']);
   }
 
+  getNotificationTitle(item: NotificationsLog): string {
+    return this.languageService.pickLocalized(item.titleAr, item.titleEn, undefined, this.currentLang);
+  }
+
+  getNotificationMessage(item: NotificationsLog): string {
+    return this.languageService.pickLocalized(item.messageAr, item.messageEn, undefined, this.currentLang);
+  }
+
   logout(): void {
     this.signalRService.stopConnection();
     // Drop the header charity selection so it does not leak to the next login.
@@ -533,16 +541,14 @@ export class MainLayoutComponent implements OnInit, AfterViewInit, OnDestroy {
    * Load user preferences from localStorage
    */
   private loadPreferences(): void {
-    // Same key config.js reads ("mode"); the shell ships <body class="dark">,
-    // which is the fallback default before any explicit choice is saved.
+    // Same key config.js reads ("mode"); light is the default before any
+    // explicit choice is saved.
     const savedMode = localStorage.getItem('mode');
     // Trust any of the three values config.js persists — including 'light'.
-    // The static <body class="dark"> fallback is only for the first visit
-    // before any choice is saved; it must not override an explicit 'light'.
     this.currentTheme =
       savedMode === 'dark' || savedMode === 'navy' || savedMode === 'light'
         ? savedMode
-        : document.body.classList.contains('dark') ? 'dark' : 'light';
+        : 'light';
     // Language is now handled by LanguageService
   }
 

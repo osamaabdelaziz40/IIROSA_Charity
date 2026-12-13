@@ -10,6 +10,7 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 import { HqTransfer, HqTransferListResponse, HqTransferDetail, CreateHqTransferRequest, UpdateHqTransferRequest, CountryMaxTransferAmount, UpdateCountryMaxTransferRequest, HqTransferDetails, HqTransferDetailLine, SaveHqTransferDetailLineRequest, HqTransferStatistics } from '../models/hq-transfer.model';
+import { environment } from '../../../../environments/environment';
 
 /**
  * Paged response wrapper as the API serializes it
@@ -26,7 +27,7 @@ interface PagedApiResponse<T> {
   providedIn: 'root'
 })
 export class HqTransferService {
-  private readonly apiBaseUrl = '/api/hqtransfers';
+  private readonly apiBaseUrl = `${environment.apiUrl}/api/hqtransfers`;
 
   constructor(private http: HttpClient) {}
 
