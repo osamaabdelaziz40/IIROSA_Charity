@@ -10,10 +10,12 @@ import {
   UpdateTicketRequest,
   TicketLookups,
   LookupOption,
-  SupportTicket
+  SupportTicket,
+  TicketAttachment
 } from '../../../core/models/technical-support.model';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
-import { BreadcrumbComponent, BreadcrumbItem, CollapsibleCardComponent } from '../../../shared/components';
+import { BreadcrumbComponent, BreadcrumbItem, CollapsibleCardComponent, AttachmentInputComponent } from '../../../shared/components';
+import { AttachmentFileType } from '../../../shared/shared.module';
 import { NotificationService } from '../../../core/services/notification.service';
 
 @Component({
@@ -26,7 +28,8 @@ import { NotificationService } from '../../../core/services/notification.service
     TranslateModule,
     PageHeaderComponent,
     BreadcrumbComponent,
-    CollapsibleCardComponent
+    CollapsibleCardComponent,
+    AttachmentInputComponent
   ],
   templateUrl: './ticket-form.component.html',
   styleUrls: ['./ticket-form.component.scss']
@@ -54,6 +57,14 @@ export class TicketFormComponent implements OnInit {
   // Auto-detected information
   browserInfo: string = '';
   pageUrl: string = '';
+
+  // Optional attachment (Charity.Icon_Attach pattern) — create mode only.
+  attachmentFileType = AttachmentFileType;
+  attachment_Attach_List: TicketAttachment[] = [];
+
+  onAttachmentChange(attachments: TicketAttachment[]): void {
+    this.attachment_Attach_List = attachments;
+  }
 
   /** Collapsible section cards — expanded on a failed submit to reveal the
    *  red fields hidden inside collapsed cards. */
@@ -118,7 +129,8 @@ export class TicketFormComponent implements OnInit {
       message: ['', [Validators.required, Validators.minLength(10)]],
       userAction: [''],
       browserInfo: [''],
-      pageUrl: ['']
+      pageUrl: [''],
+      attachment_Attach: [[]]
     });
   }
 
@@ -202,6 +214,9 @@ export class TicketFormComponent implements OnInit {
         message: this.ticketForm.value.message,
         categoryId: Number(this.ticketForm.value.category),
         priorityId: Number(this.ticketForm.value.priority),
+        // Only entries that actually carry a file reach the server (mirrors the
+        // backend's own FileName+FileData check on create).
+        attachment_Attach: this.attachment_Attach_List.filter(a => a.fileName && a.fileData),
         userAction: this.ticketForm.value.userAction || undefined,
         browserInfo: this.browserInfo,
         pageUrl: this.ticketForm.value.pageUrl || this.pageUrl

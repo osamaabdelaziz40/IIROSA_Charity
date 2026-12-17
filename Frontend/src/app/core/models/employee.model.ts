@@ -28,10 +28,12 @@ export interface Employee {
 }
 
 export interface CreateEmployeeRequest {
-  /** The login name — in this stack the identity UserName IS the email. */
-  email: string;
-  /** Creates the linked login account; required on create (UC-EMP-03). */
-  password: string;
+  /** When true, creates a linked login user account using email, password, and roles. */
+  createUserAccount: boolean;
+  /** The login name — in this stack the identity UserName IS the email (required only when createUserAccount is true). */
+  email?: string | null;
+  /** Creates the linked login account (required only when createUserAccount is true). */
+  password?: string | null;
   fullName: string;
   code?: string;
   position: string;
@@ -43,11 +45,13 @@ export interface CreateEmployeeRequest {
   hireDate: string;
   salary?: number;
   notes?: string;
-  roles: string[];
+  roles?: string[];
 }
 
 export interface UpdateEmployeeRequest {
-  email?: string;
+  createUserAccount?: boolean;
+  password?: string | null;
+  email?: string | null;
   fullName?: string;
   code?: string;
   position?: string;

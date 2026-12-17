@@ -266,28 +266,37 @@ public class EmployeeService : IEmployeeService
             dto.Code = (dto.Code ?? string.Empty).Trim();
             dto.Position = dto.Position?.Trim();
 
-            // §9.S.2 mandatory fields — the screen enforces them and so does the endpoint;
-            // the account is the point of UC-EMP-03, it is never optional here
-            if (string.IsNullOrWhiteSpace(dto.Email))
-                throw new InvalidOperationException("Email (login name) is required");
-            if (string.IsNullOrWhiteSpace(dto.Password))
-                throw new InvalidOperationException("Password is required");
-            if (dto.Roles == null || dto.Roles.Count == 0)
-                throw new InvalidOperationException("At least one role is required");
             if (string.IsNullOrWhiteSpace(dto.Position))
                 throw new InvalidOperationException("Position is required");
+
+            // Login credentials are only required when CreateUserAccount is checked;
+            // otherwise the employee is saved purely in the Employee table without an identity account.
+            if (dto.CreateUserAccount)
+            {
+                if (string.IsNullOrWhiteSpace(dto.Email))
+                    throw new InvalidOperationException("Email (login name) is required");
+                if (string.IsNullOrWhiteSpace(dto.Password))
+                    throw new InvalidOperationException("Password is required");
+                if (dto.Roles == null || dto.Roles.Count == 0)
+                    throw new InvalidOperationException("At least one role is required");
+
+                // Login-name availability across BOTH stores (Employee table + identity users)
+                if (!await IsUserNameAvailableAsync(dto.Email))
+                {
+                    throw new InvalidOperationException($"Email '{dto.Email}' is already in use");
+                }
+            }
+            else
+            {
+                dto.Email = null;
+                dto.Password = null;
+                dto.Roles = new List<string>();
+            }
 
             if (dto.DepartmentId.HasValue &&
                 await _departmentService.GetLookupByIdAsync(dto.DepartmentId.Value) == null)
             {
                 throw new InvalidOperationException($"Department {dto.DepartmentId} does not exist");
-            }
-
-            // Login-name availability across BOTH stores (Employee table + identity users),
-            // the same rule the UC-EMP-02 check exposes to the screen
-            if (!await IsUserNameAvailableAsync(dto.Email))
-            {
-                throw new InvalidOperationException($"Email '{dto.Email}' is already in use");
             }
 
             // Code is uniquely indexed; generate one when the screen leaves it blank,
@@ -305,31 +314,33 @@ public class EmployeeService : IEmployeeService
                 throw new InvalidOperationException($"Employee code '{dto.Code}' already exists");
             }
 
-            // The login account is created FIRST and fails loudly. If the Employee insert then
-            // fails, the just-created login is deleted again — otherwise it would occupy the
-            // email forever and every retry would fail the availability check above.
+            // When CreateUserAccount is true, create the login account FIRST and roll it back
+            // if the Employee insert fails.
             Guid? userId = null;
             Employee? employee = null;
             try
             {
-                var createUserDto = new Framework.Identity.Data.Services.Interfaces.CreateUserDto
+                if (dto.CreateUserAccount)
                 {
-                    Email = dto.Email,
-                    FullName = dto.FullName,
-                    PhoneNumber = dto.PhoneNumber,
-                    Roles = dto.Roles,
-                    Password = dto.Password
-                };
+                    var createUserDto = new Framework.Identity.Data.Services.Interfaces.CreateUserDto
+                    {
+                        Email = dto.Email!,
+                        FullName = dto.FullName,
+                        PhoneNumber = dto.PhoneNumber,
+                        Roles = dto.Roles,
+                        Password = dto.Password
+                    };
 
-                var userResult = await _userAppService.CreateUserAsync(createUserDto);
-                if (!userResult.Success)
-                {
-                    throw new InvalidOperationException(
-                        $"Could not create the login account for '{dto.Email}': {userResult.VerificationMSG}");
+                    var userResult = await _userAppService.CreateUserAsync(createUserDto);
+                    if (!userResult.Success)
+                    {
+                        throw new InvalidOperationException(
+                            $"Could not create the login account for '{dto.Email}': {userResult.VerificationMSG}");
+                    }
+                    userId = userResult.InsertedId;
                 }
-                userId = userResult.InsertedId;
 
-                // Create employee entity, already linked to the account
+                // Create employee entity (linked to the account only when CreateUserAccount is true)
                 employee = _mapper.Map<Employee>(dto);
                 employee.IsActive = true;
                 employee.FK_UserId = userId;
@@ -388,23 +399,40 @@ public class EmployeeService : IEmployeeService
             dto.Code = dto.Code?.Trim();
             dto.FullName = dto.FullName?.Trim();
 
-            // The email is the login credential and FullName a required column — neither may
-            // be blanked by a PUT
-            if (string.IsNullOrWhiteSpace(dto.Email))
-                throw new InvalidOperationException("Email (login name) is required");
             if (string.IsNullOrWhiteSpace(dto.FullName))
                 throw new InvalidOperationException("Full name is required");
+
+            var hasLinkedAccount = employee.FK_UserId.HasValue;
+            var creatingNewAccount = !hasLinkedAccount && dto.CreateUserAccount;
+
+            if (hasLinkedAccount || creatingNewAccount)
+            {
+                if (string.IsNullOrWhiteSpace(dto.Email))
+                    throw new InvalidOperationException("Email (login name) is required");
+
+                // Login-name availability across both stores, sparing this employee's own account
+                if (!await IsUserNameAvailableAsync(dto.Email, id))
+                {
+                    throw new InvalidOperationException($"Email '{dto.Email}' is already in use");
+                }
+            }
+            else
+            {
+                dto.Email = null;
+            }
+
+            if (creatingNewAccount)
+            {
+                if (string.IsNullOrWhiteSpace(dto.Password))
+                    throw new InvalidOperationException("Password is required");
+                if (dto.Roles == null || dto.Roles.Count == 0)
+                    throw new InvalidOperationException("At least one role is required");
+            }
 
             if (dto.DepartmentId.HasValue &&
                 await _departmentService.GetLookupByIdAsync(dto.DepartmentId.Value) == null)
             {
                 throw new InvalidOperationException($"Department {dto.DepartmentId} does not exist");
-            }
-
-            // Login-name availability across both stores, sparing this employee's own account
-            if (!await IsUserNameAvailableAsync(dto.Email, id))
-            {
-                throw new InvalidOperationException($"Email '{dto.Email}' is already in use");
             }
 
             var originalCode = employee.Code;
@@ -413,6 +441,27 @@ public class EmployeeService : IEmployeeService
                 !await _employeeRepository.IsCodeUniqueAsync(dto.Code, id))
             {
                 throw new InvalidOperationException($"Employee code '{dto.Code}' already exists");
+            }
+
+            // If converting a non-login employee into a login user, create the account first.
+            if (creatingNewAccount)
+            {
+                var createUserDto = new Framework.Identity.Data.Services.Interfaces.CreateUserDto
+                {
+                    Email = dto.Email!,
+                    FullName = dto.FullName,
+                    PhoneNumber = dto.PhoneNumber,
+                    Roles = dto.Roles!,
+                    Password = dto.Password
+                };
+
+                var userResult = await _userAppService.CreateUserAsync(createUserDto);
+                if (!userResult.Success)
+                {
+                    throw new InvalidOperationException(
+                        $"Could not create the login account for '{dto.Email}': {userResult.VerificationMSG}");
+                }
+                employee.FK_UserId = userResult.InsertedId;
             }
 
             // Update employee fields. PUT semantics (review decision 2026-08-24): the edit
@@ -429,10 +478,8 @@ public class EmployeeService : IEmployeeService
             _employeeRepository.Update(employee);
             await _employeeRepository.SaveChangesAsync();
 
-            // Mirror profile changes onto the linked login account — the identity UserName IS
-            // the email, so an unsynced change would leave the old credential working.
-            // A failed mirror is a failed save: report it, never claim success over drift.
-            if (employee.FK_UserId.HasValue)
+            // Mirror profile changes onto an existing linked login account — skip when we just created it above.
+            if (hasLinkedAccount && employee.FK_UserId.HasValue)
             {
                 var mirrorResult = await _userAppService.UpdateUserDetailAsync(employee.FK_UserId.Value,
                     new Framework.Identity.Data.Services.Interfaces.UpdateUserDto

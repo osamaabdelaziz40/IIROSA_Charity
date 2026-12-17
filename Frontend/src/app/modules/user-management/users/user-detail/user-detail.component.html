@@ -58,8 +58,104 @@
         </div>
 
         <div class="card mb-4" *ngIf="showActivityLog">
-          <div class="card-header"><h4 class="card-title mb-0">{{ 'userManagement.activityLog' | translate }}</h4></div>
-          <div class="card-body"><div class="alert alert-info mb-0"><i class="fe fe-info mr-1"></i>{{ 'userManagement.activityLogNotImplemented' | translate }}</div></div>
+          <div class="card-header">
+            <h4 class="card-title mb-0">{{ 'userManagement.activityLog' | translate }}</h4>
+          </div>
+          <div class="card-body">
+            <div *ngIf="loadingActivities" class="text-center py-4">
+              <div class="spinner-border text-primary" role="status"><span class="sr-only">{{ 'common.loading' | translate }}</span></div>
+            </div>
+
+            <div *ngIf="!loadingActivities && userActivities.length === 0" class="alert alert-info mb-0">
+              <i class="fe fe-info mr-1"></i>{{ 'userManagement.activity.noActivities' | translate }}
+            </div>
+
+            <div *ngIf="!loadingActivities && userActivities.length > 0">
+              <div class="table-responsive">
+                <table class="table table-hover">
+                  <thead>
+                    <tr>
+                      <th>{{ 'common.date' | translate }}</th>
+                      <th>{{ 'userManagement.activity.action' | translate }}</th>
+                      <th>{{ 'userManagement.activity.entity' | translate }}</th>
+                      <th>{{ 'userManagement.activity.ipAddress' | translate }}</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <ng-container *ngFor="let activity of userActivities; trackBy: trackActivity">
+                      <tr>
+                        <td class="text-nowrap">{{ activity.timestamp | appDate:'yyyy-MM-dd HH:mm' }}</td>
+                        <td>
+                          <span class="badge" [ngClass]="getActivityBadgeClass(activity.operation)">
+                            {{ getActivityActionLabel(activity) }}
+                          </span>
+                        </td>
+                        <td>{{ activity.entityType || '—' }}</td>
+                        <td class="text-nowrap" dir="ltr">{{ activity.ipAddress || '—' }}</td>
+                        <td class="text-nowrap">
+                          <button type="button" class="btn btn-sm btn-outline-secondary"
+                            (click)="toggleActivityDetails(activity.auditLogId)"
+                            [attr.aria-expanded]="expandedActivities.has(activity.auditLogId)">
+                            <i class="fe mr-1" [class.fe-chevron-down]="!expandedActivities.has(activity.auditLogId)"
+                              [class.fe-chevron-up]="expandedActivities.has(activity.auditLogId)"></i>
+                            {{ 'common.details' | translate }}
+                          </button>
+                        </td>
+                      </tr>
+                      <tr *ngIf="expandedActivities.has(activity.auditLogId)">
+                        <td colspan="5" class="bg-light">
+                          <h6 class="mb-2">{{ 'userManagement.activity.changes' | translate }}</h6>
+
+                          <div *ngIf="!activity.parsedFieldChanges || activity.parsedFieldChanges.length === 0"
+                            class="text-muted small mb-2">{{ 'userManagement.activity.noFieldChanges' | translate }}</div>
+
+                          <div class="table-responsive" *ngIf="activity.parsedFieldChanges && activity.parsedFieldChanges.length > 0">
+                            <table class="table table-sm table-bordered mb-2">
+                              <thead>
+                                <tr>
+                                  <th>{{ 'userManagement.activity.field' | translate }}</th>
+                                  <th>{{ 'userManagement.activity.oldValue' | translate }}</th>
+                                  <th>{{ 'userManagement.activity.newValue' | translate }}</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                <tr *ngFor="let change of activity.parsedFieldChanges; trackBy: trackFieldChange">
+                                  <td dir="ltr" class="text-break">{{ change.fieldName }}</td>
+                                  <td dir="ltr" class="text-break">{{ change.oldValue ?? '—' }}</td>
+                                  <td dir="ltr" class="text-break">{{ change.newValue ?? '—' }}</td>
+                                </tr>
+                              </tbody>
+                            </table>
+                          </div>
+
+                          <dl class="row mb-0 small">
+                            <dt class="col-sm-3">{{ 'userManagement.activity.entityId' | translate }}</dt>
+                            <dd class="col-sm-9 text-break" dir="ltr">{{ activity.entityId || '—' }}</dd>
+                            <dt class="col-sm-3">{{ 'userManagement.activity.user' | translate }}</dt>
+                            <dd class="col-sm-9 text-break" dir="ltr">{{ activity.userName || '—' }}</dd>
+                            <dt class="col-sm-3">{{ 'userManagement.activity.userAgent' | translate }}</dt>
+                            <dd class="col-sm-9 text-break" dir="ltr">{{ activity.userAgent || '—' }}</dd>
+                            <ng-container *ngFor="let entry of activityContextEntries(activity)">
+                              <dt class="col-sm-3" dir="ltr">{{ entry.key }}</dt>
+                              <dd class="col-sm-9 text-break" dir="ltr">{{ entry.value }}</dd>
+                            </ng-container>
+                          </dl>
+                        </td>
+                      </tr>
+                    </ng-container>
+                  </tbody>
+                </table>
+              </div>
+
+              <app-pagination
+                [currentPage]="activityPage"
+                [pageSize]="activityPageSize"
+                [totalCount]="activityTotalCount"
+                (pageChange)="changeActivityPage($event)">
+              </app-pagination>
+            </div>
+          </div>
         </div>
 
         <div class="card mb-4" *ngIf="showClaims">

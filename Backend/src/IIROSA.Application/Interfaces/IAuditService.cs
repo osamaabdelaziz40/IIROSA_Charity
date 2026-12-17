@@ -53,6 +53,13 @@ namespace IIROSA.Application.Interfaces
         Task<PagedAuditLogResponseDto<AuditLogListDto>> GetFilteredAsync(AuditLogFilterDto filter);
 
         /// <summary>
+        /// Get filtered audit logs with full change details (parsed field changes,
+        /// additional context, user agent) per entry — the payload for activity
+        /// views that expand each row to show what changed.
+        /// </summary>
+        Task<PagedAuditLogResponseDto<AuditLogDetailDto>> GetFilteredDetailedAsync(AuditLogFilterDto filter);
+
+        /// <summary>
         /// Get audit log details by ID
         /// </summary>
         Task<AuditLogDetailDto> GetByIdAsync(Guid auditLogId);

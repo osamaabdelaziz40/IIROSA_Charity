@@ -10,7 +10,7 @@
   <form [formGroup]="userForm" (ngSubmit)="onSubmit()">
 
     <!-- Basic Information Section -->
-    <app-collapsible-card titleKey="userManagement.basicInformation" icon="fe-info">
+    <app-collapsible-card titleKey="userManagement.basicInformation" icon="fe-info" [expanded]="true">
       <div class="row">
         <div class="col-md-6">
           <app-input-text
@@ -76,7 +76,7 @@
     </app-collapsible-card>
 
     <!-- Roles Section -->
-    <app-collapsible-card titleKey="userManagement.rolesSection" icon="fe-users">
+    <app-collapsible-card titleKey="userManagement.rolesSection" icon="fe-users" [expanded]="true">
       <div class="row">
         <div class="col-md-12">
           <div *ngIf="loadingRoles" class="text-center py-3">
@@ -124,7 +124,7 @@
     </app-collapsible-card>
 
     <!-- Settings Section -->
-    <app-collapsible-card titleKey="userManagement.settings" icon="fe-settings">
+    <app-collapsible-card titleKey="userManagement.settings" icon="fe-settings" [expanded]="true">
       <div class="row">
         <div class="col-md-12">
           <div class="custom-control custom-checkbox">

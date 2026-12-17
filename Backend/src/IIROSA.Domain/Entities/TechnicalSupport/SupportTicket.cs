@@ -39,10 +39,9 @@ public class SupportTicket : FullAuditedEntity
     // User who created the ticket (UC-13.1, UC-13.3)
     public string CreatedByUserId { get; set; } = string.Empty;
 
-    // Attachment (UC-13.1, UC-13.2)
-    public string? AttachmentFilePath { get; set; }
-    public string? AttachmentFileName { get; set; }
-    public long? AttachmentFileSize { get; set; }
+    // Attachment (UC-13.1, UC-13.2) — stored through the shared attachment system,
+    // same pattern as Charity.IconId: a nullable Guid referencing the Attachment record.
+    public Guid? AttachmentId { get; set; }
 
     // Navigation Properties
     public virtual SupportTicketCategory Category { get; set; } = null!;

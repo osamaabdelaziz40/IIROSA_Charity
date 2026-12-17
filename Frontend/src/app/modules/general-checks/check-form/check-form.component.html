@@ -1,22 +1,24 @@
 <app-breadcrumb [items]="breadcrumbs"></app-breadcrumb>
+<app-page-header
+  [title]="isEdit ? 'generalChecks.editCheck' : 'generalChecks.addCheck'"
+  [actions]="pageActions">
+</app-page-header>
 
-<div class="row justify-content-center">
-  <div class="col-12 col-xl-10">
-    <div class="card" *ngIf="!loading; else loadingTemplate">
-      <div class="card-header">
-        <h3 class="card-title">{{ (isEdit ? 'generalChecks.editCheck' : 'generalChecks.addCheck') | translate }}</h3>
-      </div>
-      <div class="card-body">
-        <form [formGroup]="checkForm" (ngSubmit)="onSubmit()">
+<!-- Accordion sections via the shared app-collapsible-card; the
+     actions card stays always visible (matches technical-support/create). -->
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-12">
+      <form [formGroup]="checkForm" (ngSubmit)="onSubmit()" *ngIf="!loading">
 
-          <!-- §16.S.2 — cheque information (charity selector for head office included) -->
-          <app-collapsible-card titleKey="generalChecks.checkInformation" icon="fe-file-text">
+        <!-- §16.S.2 — cheque information (charity selector for head office included) -->
+        <app-collapsible-card titleKey="generalChecks.checkInformation" icon="fe-file-text" [expanded]="true">
 
           <!-- Charity (head office only; a charity user's cheque is stamped server-side) -->
           <div class="row" *ngIf="isHeadOffice && !isEdit">
             <div class="col-md-6">
               <div class="form-group">
-                <label class="form-label">{{ 'generalChecks.charity' | translate }}</label>
+                <label>{{ 'generalChecks.charity' | translate }}</label>
                 <app-drop-down
                   [fg]="checkForm"
                   fcn="charityId"
@@ -31,28 +33,45 @@
           <div class="row">
             <div class="col-md-6">
               <div class="form-group">
-                <label class="form-label">{{ 'generalChecks.checkNumber' | translate }} *</label>
-                <input type="text" class="form-control" formControlName="checkNumber"
-                       [placeholder]="'generalChecks.enterCheckNumber' | translate" />
-                <div class="invalid-feedback d-block"
-                     *ngIf="checkForm.controls['checkNumber'].invalid && checkForm.controls['checkNumber'].touched">
+                <label for="checkNumber">
+                  {{ 'generalChecks.checkNumber' | translate }}
+                  <span class="text-danger">*</span>
+                </label>
+                <input
+                  id="checkNumber"
+                  type="text"
+                  class="form-control"
+                  [class.is-invalid]="isFieldInvalid('checkNumber')"
+                  formControlName="checkNumber"
+                  [placeholder]="'generalChecks.enterCheckNumber' | translate" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('checkNumber')">
                   {{ 'generalChecks.checkNumberRequired' | translate }}
                 </div>
               </div>
             </div>
             <div class="col-md-6">
               <div class="form-group">
-                <label class="form-label">{{ 'generalChecks.checkDate' | translate }} *</label>
-                <input type="date" class="form-control" formControlName="checkDate" />
-                <div class="invalid-feedback d-block"
-                     *ngIf="checkForm.controls['checkDate'].invalid && checkForm.controls['checkDate'].touched">
+                <label for="checkDate">
+                  {{ 'generalChecks.checkDate' | translate }}
+                  <span class="text-danger">*</span>
+                </label>
+                <input
+                  id="checkDate"
+                  type="date"
+                  class="form-control"
+                  [class.is-invalid]="isFieldInvalid('checkDate')"
+                  formControlName="checkDate" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('checkDate')">
                   {{ 'generalChecks.checkDateRequired' | translate }}
                 </div>
               </div>
             </div>
             <div class="col-md-6">
               <div class="form-group">
-                <label class="form-label">{{ 'generalChecks.bank' | translate }} *</label>
+                <label>
+                  {{ 'generalChecks.bank' | translate }}
+                  <span class="text-danger">*</span>
+                </label>
                 <app-drop-down
                   [fg]="checkForm"
                   fcn="bankId"
@@ -60,15 +79,17 @@
                   [initialData]="bankOptions"
                   [hasDefaultValue]="true">
                 </app-drop-down>
-                <div class="invalid-feedback d-block"
-                     *ngIf="checkForm.controls['bankId'].invalid && checkForm.controls['bankId'].touched">
+                <div class="invalid-feedback d-block" *ngIf="isFieldInvalid('bankId')">
                   {{ 'generalChecks.bankRequired' | translate }}
                 </div>
               </div>
             </div>
             <div class="col-md-6">
               <div class="form-group">
-                <label class="form-label">{{ 'generalChecks.currency' | translate }} *</label>
+                <label>
+                  {{ 'generalChecks.currency' | translate }}
+                  <span class="text-danger">*</span>
+                </label>
                 <app-drop-down
                   [fg]="checkForm"
                   fcn="currency"
@@ -76,28 +97,34 @@
                   [initialData]="currencyOptions"
                   [hasDefaultValue]="true">
                 </app-drop-down>
-                <div class="invalid-feedback d-block"
-                     *ngIf="checkForm.controls['currency'].invalid && checkForm.controls['currency'].touched">
+                <div class="invalid-feedback d-block" *ngIf="isFieldInvalid('currency')">
                   {{ 'generalChecks.currencyRequired' | translate }}
                 </div>
               </div>
             </div>
           </div>
 
-          </app-collapsible-card>
+        </app-collapsible-card>
 
-          <!-- Beneficiary (UC-CHQ-05 type-ahead on the reusable table) -->
-          <app-collapsible-card titleKey="generalChecks.beneficiaryInformation" icon="fe-user">
+        <!-- Beneficiary (UC-CHQ-05 type-ahead on the reusable table) -->
+        <app-collapsible-card titleKey="generalChecks.beneficiaryInformation" icon="fe-user" [expanded]="true">
           <div class="row">
             <div class="col-md-6">
               <div class="form-group position-relative">
-                <label class="form-label">{{ 'generalChecks.beneficiaryName' | translate }} *</label>
-                <input type="text" class="form-control" formControlName="beneficiaryName"
-                       [placeholder]="'generalChecks.enterBeneficiaryName' | translate"
-                       autocomplete="off"
-                       (blur)="hideSuggestions()" />
-                <div class="invalid-feedback d-block"
-                     *ngIf="checkForm.controls['beneficiaryName'].invalid && checkForm.controls['beneficiaryName'].touched">
+                <label for="beneficiaryName">
+                  {{ 'generalChecks.beneficiaryName' | translate }}
+                  <span class="text-danger">*</span>
+                </label>
+                <input
+                  id="beneficiaryName"
+                  type="text"
+                  class="form-control"
+                  [class.is-invalid]="isFieldInvalid('beneficiaryName')"
+                  formControlName="beneficiaryName"
+                  [placeholder]="'generalChecks.enterBeneficiaryName' | translate"
+                  autocomplete="off"
+                  (blur)="hideSuggestions()" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('beneficiaryName')">
                   {{ 'generalChecks.beneficiaryNameRequired' | translate }}
                 </div>
                 <!-- Type-ahead suggestions -->
@@ -115,66 +142,73 @@
             </div>
             <div class="col-md-6">
               <div class="form-group">
-                <label class="form-label">{{ 'generalChecks.beneficiaryType' | translate }}</label>
-                <input type="text" class="form-control" formControlName="beneficiaryType" />
+                <label for="beneficiaryType">{{ 'generalChecks.beneficiaryType' | translate }}</label>
+                <input id="beneficiaryType" type="text" class="form-control" formControlName="beneficiaryType" />
               </div>
             </div>
             <div class="col-md-6">
               <div class="form-group">
-                <label class="form-label">{{ 'generalChecks.beneficiaryAddress' | translate }}</label>
-                <input type="text" class="form-control" formControlName="beneficiaryAddress" />
+                <label for="beneficiaryAddress">{{ 'generalChecks.beneficiaryAddress' | translate }}</label>
+                <input id="beneficiaryAddress" type="text" class="form-control" formControlName="beneficiaryAddress" />
               </div>
             </div>
             <div class="col-md-3">
               <div class="form-group">
-                <label class="form-label">{{ 'generalChecks.beneficiaryPhone' | translate }}</label>
-                <input type="text" class="form-control" formControlName="beneficiaryPhone" />
+                <label for="beneficiaryPhone">{{ 'generalChecks.beneficiaryPhone' | translate }}</label>
+                <input id="beneficiaryPhone" type="text" class="form-control" formControlName="beneficiaryPhone" />
               </div>
             </div>
             <div class="col-md-3">
               <div class="form-group">
-                <label class="form-label">{{ 'generalChecks.idPassportNumber' | translate }}</label>
-                <input type="text" class="form-control" formControlName="beneficiaryIdNumber" />
+                <label for="beneficiaryIdNumber">{{ 'generalChecks.idPassportNumber' | translate }}</label>
+                <input id="beneficiaryIdNumber" type="text" class="form-control" formControlName="beneficiaryIdNumber" />
               </div>
             </div>
           </div>
+        </app-collapsible-card>
 
-          </app-collapsible-card>
-
-          <!-- Financial (UC-CHQ-07 تفقيط) -->
-          <app-collapsible-card titleKey="generalChecks.financialInformation" icon="fe-dollar-sign">
+        <!-- Financial (UC-CHQ-07 تفقيط) -->
+        <app-collapsible-card titleKey="generalChecks.financialInformation" icon="fe-dollar-sign" [expanded]="true">
           <div class="row">
             <div class="col-md-4">
               <div class="form-group">
-                <label class="form-label">{{ 'generalChecks.amount' | translate }} *</label>
-                <input type="number" class="form-control" formControlName="amount"
-                       step="0.01" min="0.01"
-                       [placeholder]="'generalChecks.enterAmount' | translate" />
-                <div class="invalid-feedback d-block"
-                     *ngIf="checkForm.controls['amount'].invalid && checkForm.controls['amount'].touched">
+                <label for="amount">
+                  {{ 'generalChecks.amount' | translate }}
+                  <span class="text-danger">*</span>
+                </label>
+                <input
+                  id="amount"
+                  type="number"
+                  class="form-control"
+                  [class.is-invalid]="isFieldInvalid('amount')"
+                  formControlName="amount"
+                  step="0.01"
+                  min="0.01"
+                  [placeholder]="'generalChecks.enterAmount' | translate" />
+                <div class="invalid-feedback" *ngIf="isFieldInvalid('amount')">
                   {{ 'generalChecks.amountMustBePositive' | translate }}
                 </div>
               </div>
             </div>
             <div class="col-md-8">
               <div class="form-group">
-                <label class="form-label">
+                <label for="amountInWords">
                   {{ 'generalChecks.amountInWords' | translate }}
                   <span class="text-muted small">({{ 'generalChecks.amountInWordsAutoGenerated' | translate }})</span>
                 </label>
-                <input type="text" class="form-control" formControlName="amountInWords" dir="rtl" />
+                <input id="amountInWords" type="text" class="form-control" formControlName="amountInWords" dir="rtl" readonly />
               </div>
             </div>
             <div class="col-md-6">
               <div class="form-group">
-                <label class="form-label">{{ 'generalChecks.branch' | translate }}</label>
-                <input type="text" class="form-control" formControlName="bankBranch" />
+                <label for="bankBranch">{{ 'generalChecks.branch' | translate }}</label>
+                <input id="bankBranch" type="text" class="form-control" formControlName="bankBranch" />
               </div>
             </div>
             <div class="col-md-6">
               <div class="form-group">
-                <label class="form-label">{{ 'generalChecks.accountNumber' | translate }}</label>
-                <input type="text" class="form-control" formControlName="accountNumber" />
+                <label for="accountNumber">{{ 'generalChecks.accountNumber' | translate }}</label>
+                <input id="accountNumber" type="text" class="form-control" formControlName="accountNumber" />
               </div>
             </div>
           </div>
@@ -183,7 +217,7 @@
           <div class="row">
             <div class="col-md-6">
               <div class="form-group">
-                <label class="form-label">{{ 'generalChecks.chequeType' | translate }}</label>
+                <label>{{ 'generalChecks.chequeType' | translate }}</label>
                 <div class="d-flex align-items-center mt-2">
                   <div class="custom-control custom-radio mr-4">
                     <input type="radio" id="typeIndividuals" class="custom-control-input"
@@ -203,11 +237,10 @@
               </div>
             </div>
           </div>
+        </app-collapsible-card>
 
-          </app-collapsible-card>
-
-          <!-- §16.S.2 — optional flags -->
-          <app-collapsible-card titleKey="generalChecks.flags" icon="fe-flag">
+        <!-- §16.S.2 — optional flags -->
+        <app-collapsible-card titleKey="generalChecks.flags" icon="fe-flag" [expanded]="true">
           <div class="row">
             <div class="col-12">
               <div class="d-flex flex-wrap">
@@ -231,38 +264,49 @@
             </div>
             <div class="col-md-8 mt-2">
               <div class="form-group">
-                <label class="form-label">{{ 'generalChecks.comment' | translate }}</label>
-                <textarea class="form-control" formControlName="comment" rows="2"></textarea>
+                <label for="comment">{{ 'generalChecks.comment' | translate }}</label>
+                <textarea id="comment" class="form-control" formControlName="comment" rows="2"></textarea>
               </div>
             </div>
           </div>
+        </app-collapsible-card>
 
-          </app-collapsible-card>
-
-          <!-- Commands (always visible): طباعة / طباعة مصري / حفظ -->
-          <div class="card-footer bg-white border-0 d-flex justify-content-end gap-2 px-0">
-            <button type="button" class="btn btn-outline-secondary" (click)="printCheque(false)">
-              <i class="fe fe-printer mr-1"></i> {{ 'generalChecks.print' | translate }}
-            </button>
-            <button type="button" class="btn btn-outline-secondary" (click)="printCheque(true)">
-              <i class="fe fe-printer mr-1"></i> {{ 'generalChecks.printEgyptian' | translate }}
-            </button>
-            <button type="submit" class="btn btn-primary" [disabled]="saving">
-              <i class="fe fe-save mr-1"></i>
-              {{ (saving ? 'common.saving' : 'generalChecks.save') | translate }}
-            </button>
+        <!-- Form Actions (always visible) -->
+        <div class="card shadow mb-4">
+          <div class="card-body">
+            <div class="col-12 mt-4">
+              <div class="form-group">
+                <button type="submit" class="btn btn-primary" [disabled]="saving">
+                  <i class="fe fe-save mr-1" *ngIf="!saving"></i>
+                  <i class="fe fe-loader fe-spin mr-1" *ngIf="saving"></i>
+                  {{ (saving ? 'common.saving' : 'generalChecks.save') | translate }}
+                </button>
+                <button type="button" class="btn btn-outline-secondary ml-2" (click)="printCheque(false)" [disabled]="saving">
+                  <i class="fe fe-printer mr-1"></i>
+                  {{ 'generalChecks.print' | translate }}
+                </button>
+                <button type="button" class="btn btn-outline-secondary ml-2" (click)="printCheque(true)" [disabled]="saving">
+                  <i class="fe fe-printer mr-1"></i>
+                  {{ 'generalChecks.printEgyptian' | translate }}
+                </button>
+                <button type="button" class="btn btn-secondary ml-2" (click)="onCancel()" [disabled]="saving">
+                  <i class="fe fe-x mr-1"></i>
+                  {{ 'common.cancel' | translate }}
+                </button>
+              </div>
+            </div>
           </div>
-        </form>
-      </div>
-    </div>
+        </div>
+      </form>
 
-    <ng-template #loadingTemplate>
-      <div class="text-center py-5">
+      <!-- Loading State -->
+      <div *ngIf="loading" class="text-center py-5">
         <div class="spinner-border text-primary" role="status">
           <span class="sr-only">{{ 'common.loading' | translate }}</span>
         </div>
+        <p class="mt-3 text-muted">{{ 'common.loading' | translate }}...</p>
       </div>
-    </ng-template>
+    </div>
   </div>
 </div>
 

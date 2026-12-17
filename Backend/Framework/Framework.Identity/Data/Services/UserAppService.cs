@@ -424,22 +424,15 @@ namespace Framework.Identity.Data.Services
                     // User successfully signed in
                     return new ApiResponse<UserDto> { Value = userDto, Success = true };
                 }
+                else if (result.Succeeded && !user.IsActive)
+                {
+                    _logger.LogWarning("Login rejected for inactive user {Email}", model.Email);
+                    return new ApiResponse<UserDto> { Value = null, Success = false, Message = "Account Inactive" };
+                }
                 else
                 {
-                    // Map user to DTO
-                    var userDto = user.MapTo<UserDto>();
-
-                    // Load user roles from database and add to DTO
-                    var roles = await _userRepository.GetRolesAsync(user.Id);
-                    userDto.RoleNames = roles.Select(r => r.Name).ToList();
-                    userDto.Roles = roles.Select(r => new LookupBaseDto<string>
-                    {
-                        Id = r.Name,
-                        Name = r.DisplayNameEn ?? r.Name
-                    }).ToList();
-
-                    _logger.LogCritical("login in userappservice" + result.Succeeded);
-                    return new ApiResponse<UserDto> { Value = userDto, Success = false , Message = "Pass Error"};
+                    _logger.LogWarning("Failed login attempt for user {Email}", model.Email);
+                    return new ApiResponse<UserDto> { Value = null, Success = false, Message = "Pass Error" };
                 }
             }
             return new ApiResponse<UserDto> { Value = null, Success = false , Message = "user Not Exist" };

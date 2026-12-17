@@ -50,13 +50,7 @@ public class SupportTicketConfiguration : IEntityTypeConfiguration<SupportTicket
         builder.Property(x => x.UserAction)
             .HasMaxLength(1000);
 
-        builder.Property(x => x.AttachmentFilePath)
-            .HasMaxLength(1000);
-
-        builder.Property(x => x.AttachmentFileName)
-            .HasMaxLength(500);
-
-        builder.Property(x => x.AttachmentFileSize);
+        builder.Property(x => x.AttachmentId);
 
         // Foreign Keys
         builder.HasOne(x => x.Category)

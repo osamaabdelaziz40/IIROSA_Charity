@@ -65,7 +65,8 @@ public class CreateEmployeeDto
     public bool IsActive { get; set; } = true;
     public string? Notes { get; set; }
     public List<string> Roles { get; set; } = new();
-    public string? Password { get; set; } // For creating associated user account
+    public bool CreateUserAccount { get; set; } = false;
+    public string? Password { get; set; } // For creating associated user account when CreateUserAccount is true
 }
 
 /// <summary>
@@ -88,6 +89,8 @@ public class UpdateEmployeeDto
     public bool? IsActive { get; set; }
     public string? Notes { get; set; }
     public List<string>? Roles { get; set; }
+    public bool CreateUserAccount { get; set; } = false;
+    public string? Password { get; set; }
 }
 
 /// <summary>

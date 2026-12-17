@@ -1,6 +1,8 @@
-import { Component, HostListener } from '@angular/core';
+import { Component, HostListener, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Subject } from 'rxjs';
+import { takeUntil } from 'rxjs/operators';
 import { AuthService } from '../../../core/services/auth.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { TranslateService } from '@ngx-translate/core';
@@ -10,13 +12,15 @@ import { TranslateService } from '@ngx-translate/core';
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.css']
 })
-export class LoginComponent {
+export class LoginComponent implements OnDestroy {
   loginForm: FormGroup;
   submitted = false;
   loading = false;
   showPassword = false;
+  errorKey: string | null = null;
   currentLang = 'en';
   isLanguageDropdownOpen = false;
+  private destroy$ = new Subject<void>();
 
   constructor(
     private formBuilder: FormBuilder,
@@ -36,9 +40,25 @@ export class LoginComponent {
     this.currentLang = this.languageService.getCurrentLanguage();
 
     // Subscribe to language changes
-    this.languageService.currentLang$.subscribe(lang => {
-      this.currentLang = lang;
-    });
+    this.languageService.currentLang$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(lang => {
+        this.currentLang = lang;
+      });
+
+    // Clear login error once the user edits their credentials
+    this.loginForm.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        if (this.errorKey) {
+          this.errorKey = null;
+        }
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   get f() {
@@ -51,6 +71,7 @@ export class LoginComponent {
 
   onSubmit(): void {
     this.submitted = true;
+    this.errorKey = null;
 
     if (this.loginForm.invalid) {
       return;
@@ -66,10 +87,34 @@ export class LoginComponent {
         this.router.navigateByUrl(this.postLoginUrl());
         this.loading = false;
       },
-      error: () => {
+      error: (err) => {
         this.loading = false;
+        this.errorKey = this.resolveLoginErrorKey(err);
       }
     });
+  }
+
+  private resolveLoginErrorKey(err: any): string {
+    const rawMessage = (err?.error?.message ?? err?.error?.Message ?? err?.message ?? '')
+      .toString()
+      .trim()
+      .toLowerCase();
+
+    if (rawMessage.includes('inactive') || rawMessage.includes('deactivated') || rawMessage.includes('locked')) {
+      return 'auth.accountInactive';
+    }
+
+    if (
+      rawMessage.includes('pass error') ||
+      rawMessage.includes('user not exist') ||
+      rawMessage.includes('invalid') ||
+      rawMessage.includes('unauthorized') ||
+      err?.status === 401
+    ) {
+      return 'auth.invalidCredentials';
+    }
+
+    return 'auth.loginFailed';
   }
 
   /**

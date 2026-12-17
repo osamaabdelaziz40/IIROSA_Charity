@@ -1,3 +1,5 @@
+using Framework.Core.SharedServices.Dto;
+
 namespace IIROSA.Application.DTOs.TechnicalSupport;
 
 /// <summary>
@@ -39,10 +41,9 @@ public class SupportTicketDto
     public string CreatedByUserName { get; set; } = string.Empty;
     public string CreatedByEmail { get; set; } = string.Empty;
 
-    // Attachment
-    public string? AttachmentFileName { get; set; }
-    public string? AttachmentFilePath { get; set; }
-    public long? AttachmentFileSize { get; set; }
+    // Attachment (Charity.IconId pattern)
+    public Guid? AttachmentId { get; set; }
+    public List<AttachmentDto>? Attachment_Attach { get; set; }
 
     // Audit Fields (inherited from FullAuditedEntity)
     public DateTime CreatedOn { get; set; }

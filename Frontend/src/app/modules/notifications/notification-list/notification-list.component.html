@@ -149,7 +149,7 @@
       </div>
     </div>
 
-    <div *ngIf="!loading && !recipientOnly" class="table-responsive">
+    <div *ngIf="!loading && !recipientOnly" class="table-responsive" [class.menu-open]="openRowMenuId">
       <table class="table table-hover table-striped">
         <thead>
           <tr>
@@ -159,11 +159,11 @@
             <th>{{ 'notifications.target' | translate }}</th>
             <th>{{ 'notifications.sentCount' | translate }}</th>
             <th>{{ 'notifications.lastSentOn' | translate }}</th>
-            <th *ngIf="canManage">{{ 'common.actions' | translate }}</th>
+            <th *ngIf="canManage" class="text-right">{{ 'common.actions' | translate }}</th>
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let item of notifications; let i = index; trackBy: trackNotification">
+          <tr *ngFor="let item of notifications; let i = index; trackBy: trackNotification" class="data-row">
             <td>{{ serial(i) }}</td>
             <td><strong>{{ getLocalizedTitle(item) }}</strong></td>
             <td class="text-truncate" style="max-width: 320px;" [title]="getLocalizedMessage(item)">
@@ -179,24 +179,30 @@
             </td>
             <td>{{ item.sentCount }}</td>
             <td>{{ (item.lastSentOn || item.createdOn) | date:'medium' }}</td>
-            <td *ngIf="canManage">
-              <div class="btn-group">
-                <button
-                  type="button"
-                  class="btn btn-sm btn-light"
-                  [title]="'notifications.editNotification' | translate"
-                  (click)="editNotification(item.id)">
-                  <i class="fe fe-edit"></i>
+            <td *ngIf="canManage" class="text-right actions-cell" (click)="$event.stopPropagation()">
+              <div class="dropdown" [class.show]="openRowMenuId === item.id">
+                <button type="button" class="btn btn-sm btn-icon dropdown-toggle"
+                        [attr.aria-expanded]="openRowMenuId === item.id"
+                        [attr.aria-label]="'common.actions' | translate"
+                        (click)="toggleRowMenu(item.id)">
+                  <i class="fe fe-more-vertical" aria-hidden="true"></i>
                 </button>
-                <button
-                  type="button"
-                  class="btn btn-sm btn-light text-primary"
-                  [title]="'notifications.resend' | translate"
-                  [disabled]="resendingId === item.id"
-                  (click)="resendNotification(item.id)">
-                  <span class="spinner-border spinner-border-sm" *ngIf="resendingId === item.id; else resendIcon"></span>
-                  <ng-template #resendIcon><i class="fe fe-send"></i></ng-template>
-                </button>
+                <div class="dropdown-menu" [class.show]="openRowMenuId === item.id">
+                  <button type="button"
+                          class="dropdown-item"
+                          (click)="openRowMenuId = null; editNotification(item.id)">
+                    <i class="fe fe-edit mr-2" aria-hidden="true"></i>
+                    {{ 'notifications.editNotification' | translate }}
+                  </button>
+                  <button type="button"
+                          class="dropdown-item"
+                          [disabled]="resendingId === item.id"
+                          (click)="openRowMenuId = null; resendNotification(item.id)">
+                    <span class="spinner-border spinner-border-sm mr-2" *ngIf="resendingId === item.id; else resendIcon"></span>
+                    <ng-template #resendIcon><i class="fe fe-send mr-2" aria-hidden="true"></i></ng-template>
+                    {{ 'notifications.resend' | translate }}
+                  </button>
+                </div>
               </div>
             </td>
           </tr>
@@ -215,10 +221,32 @@
     </div>
 
     <!-- Pagination -->
-    <app-pagination
-      [currentPage]="currentPage"
-      [pageSize]="pageSize"
-      [totalCount]="totalCount"
-      (pageChange)="onPageChange($event)">
-    </app-pagination>
+    <div class="row align-items-center" *ngIf="!loading && totalCount > 0">
+      <div class="col-md-6">
+        <p class="text-muted mb-0">
+          {{ 'common.showing' | translate }} {{ (currentPage - 1) * pageSize + 1 }}
+          {{ 'common.to' | translate }} {{ getDisplayEnd() }}
+          {{ 'common.of' | translate }} {{ totalCount }} {{ 'common.records' | translate }}
+        </p>
+      </div>
+      <div class="col-md-6">
+        <div class="d-flex justify-content-md-end align-items-center">
+          <app-pagination
+            [currentPage]="currentPage"
+            [pageSize]="pageSize"
+            [totalCount]="totalCount"
+            (pageChange)="onPageChange($event)">
+          </app-pagination>
+          <select class="form-control form-control-sm page-size-select ml-3"
+                  [(ngModel)]="pageSize"
+                  (ngModelChange)="onPageSizeChange($event)">
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="20">20</option>
+            <option [ngValue]="25">25</option>
+            <option [ngValue]="50">50</option>
+            <option [ngValue]="100">100</option>
+          </select>
+        </div>
+      </div>
+    </div>
 </app-collapsible-card>

@@ -6,9 +6,9 @@
  * is open appears without a manual reload.
  */
 
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subject } from 'rxjs';
@@ -27,7 +27,7 @@ import { SharedModule } from '../../../shared/shared.module';
 @Component({
   selector: 'app-notification-list',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslateModule, PaginationComponent, BreadcrumbComponent, PageHeaderComponent, SharedModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, TranslateModule, PaginationComponent, BreadcrumbComponent, PageHeaderComponent, SharedModule],
   templateUrl: './notification-list.component.html',
   styleUrls: ['./notification-list.component.scss']
 })
@@ -37,6 +37,7 @@ export class NotificationListComponent implements OnInit, OnDestroy {
   notifications: NotificationsLog[] = [];
   loading = false;
   resendingId: string | null = null;
+  openRowMenuId: string | null = null;
   selectedNotificationIds = new Set<string>();
   markingRead = false;
 
@@ -224,7 +225,27 @@ export class NotificationListComponent implements OnInit, OnDestroy {
   }
 
   onPageChange(page: number): void {
+    this.openRowMenuId = null;
     this.loadNotifications(page);
+  }
+
+  onPageSizeChange(size: number): void {
+    this.pageSize = Number(size) || 20;
+    this.openRowMenuId = null;
+    this.loadNotifications(1);
+  }
+
+  getDisplayEnd(): number {
+    return Math.min(this.currentPage * this.pageSize, this.totalCount);
+  }
+
+  toggleRowMenu(id: string): void {
+    this.openRowMenuId = this.openRowMenuId === id ? null : id;
+  }
+
+  @HostListener('document:click')
+  closeRowMenu(): void {
+    this.openRowMenuId = null;
   }
 
   toggleNotificationSelection(id: string, checked: boolean): void {

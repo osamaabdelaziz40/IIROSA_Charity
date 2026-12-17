@@ -239,29 +239,23 @@ export class AuthService {
 
   login(request: LoginRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${this.apiUrl}/login`, request).pipe(
-      tap(response => {
-        console.log('=== LOGIN SUCCESS ===');
-        console.log('Response:', response);
-        console.log('Token received:', !!response.token);
-        console.log('Token length:', response.token?.length || 0);
-        console.log('User:', response.user);
-
-        const user = response.user;
-
+      switchMap(response => {
         // Only persist a real token. On a failed login the API returns an ApiResponse
-        // without `token`, and localStorage.setItem(key, undefined) stores the literal
-        // string "undefined" — the interceptor then attaches `Bearer undefined` to every
-        // request (login included), which the backend rejects as a malformed JWT.
-        if (response.token) {
-          this.setAuthData(response.token, response.refreshToken, response.expiration, user);
-        } else {
-          this.clearAuthData();
+        // without `token` (HTTP 200 with `success: false`), which must be treated as an
+        // authentication error rather than a successful login.
+        if (response?.token) {
+          this.setAuthData(response.token, response.refreshToken, response.expiration, response.user);
+          return of(response);
         }
 
-        // Verify token was stored
-        const storedToken = localStorage.getItem('accessToken');
-        console.log('Token stored in localStorage:', !!storedToken);
-        console.log('Stored token matches:', storedToken === response.token);
+        this.clearAuthData();
+        const failure = response as unknown as { message?: string; Message?: string } | null;
+        return throwError(() => ({
+          status: 401,
+          error: {
+            message: failure?.message ?? failure?.Message ?? ''
+          }
+        }));
       })
     );
   }

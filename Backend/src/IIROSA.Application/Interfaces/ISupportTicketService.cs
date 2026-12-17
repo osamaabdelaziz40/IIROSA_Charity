@@ -8,11 +8,9 @@ namespace IIROSA.Application.Interfaces;
 /// </summary>
 public interface ISupportTicketService
 {
-    // UC-13.1: Create Support Ticket
+    // UC-13.1: Create Support Ticket (attachment is part of the create payload,
+    // persisted through the shared attachment system into SupportTicket.AttachmentId)
     Task<SupportTicketDto> CreateTicketAsync(CreateSupportTicketDto dto, string userId);
-
-    // UC-13.2: Attach File to Ticket (handled as update)
-    Task<SupportTicketDto> AttachFileToTicketAsync(Guid ticketId, string fileName, string filePath, long fileSize);
 
     // UC-CST-04: Update Support Ticket (Admin/Super Admin only)
     Task<SupportTicketDto> UpdateTicketAsync(UpdateSupportTicketDto dto, string userId);

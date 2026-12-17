@@ -29,6 +29,7 @@ export class EmployeeFormComponent implements OnInit, OnDestroy {
   employeeForm: FormGroup;
   loading = false;
   isEditMode = false;
+  hasExistingAccount = false;
   employeeId?: string;
   allDepartments: DepartmentLookup[] = [];
   allRoles: RoleListItem[] = [];
@@ -44,6 +45,7 @@ export class EmployeeFormComponent implements OnInit, OnDestroy {
 
   /** Rebuilds translated gender labels on language switch; torn down in ngOnDestroy. */
   private langChangeSubscription?: Subscription;
+  private loginUserToggleSubscription?: Subscription;
 
   /** True while waiting for the email availability check to settle; see onSubmit(). */
   awaitingValidation = false;
@@ -93,6 +95,11 @@ export class EmployeeFormComponent implements OnInit, OnDestroy {
       this.initializeGenderOptions();
     });
 
+    // Toggle login-account validators when the user checks/unchecks "Is employee a login user?"
+    this.loginUserToggleSubscription = this.employeeForm.get('createUserAccount')?.valueChanges.subscribe((enabled: boolean) => {
+      this.updateAccountValidators(!!enabled);
+    });
+
     this.employeeId = this.route.snapshot.params['id'];
     if (this.employeeId) {
       this.isEditMode = true;
@@ -108,21 +115,20 @@ export class EmployeeFormComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.pendingValidationSubscription?.unsubscribe();
     this.langChangeSubscription?.unsubscribe();
+    this.loginUserToggleSubscription?.unsubscribe();
+  }
+
+  get showAccountFields(): boolean {
+    return this.hasExistingAccount || !!this.employeeForm.get('createUserAccount')?.value;
   }
 
   createForm(): FormGroup {
     return this.fb.group({
-      // The identity UserName IS the email in this stack, so the login-name availability
-      // check (UC-EMP-02) probes exactly this field. The exclude getter is read at check
-      // time, when the route param is already resolved.
-      email: ['', {
-        validators: [Validators.required, Validators.email],
-        asyncValidators: [employeeUserNameUniqueValidator(
-          this.employeeService,
-          () => this.employeeId
-        )]
-      }],
-      password: ['', [Validators.required, passwordStrengthValidator(3)]],
+      // Default unchecked: adding an employee creates only an Employee record unless
+      // the operator opts in to creating a login account.
+      createUserAccount: [false],
+      email: [''],
+      password: [''],
       fullName: ['', [Validators.required, Validators.minLength(3)]],
       code: [''],
       position: ['', Validators.required],
@@ -134,8 +140,49 @@ export class EmployeeFormComponent implements OnInit, OnDestroy {
       hireDate: [new Date().toISOString().split('T')[0], Validators.required],
       salary: ['', [Validators.min(0)]],
       notes: [''],
-      role: ['', Validators.required]
+      role: ['']
     });
+  }
+
+  private updateAccountValidators(enabled: boolean): void {
+    const emailCtrl = this.employeeForm.get('email');
+    const passwordCtrl = this.employeeForm.get('password');
+    const roleCtrl = this.employeeForm.get('role');
+
+    if (enabled) {
+      emailCtrl?.setValidators([Validators.required, Validators.email]);
+      emailCtrl?.setAsyncValidators([employeeUserNameUniqueValidator(
+        this.employeeService,
+        () => this.employeeId
+      )]);
+      if (!this.isEditMode || !this.hasExistingAccount) {
+        passwordCtrl?.setValidators([Validators.required, passwordStrengthValidator(3)]);
+      } else {
+        passwordCtrl?.clearValidators();
+        passwordCtrl?.setValue('');
+      }
+      roleCtrl?.setValidators([Validators.required]);
+    } else {
+      emailCtrl?.clearValidators();
+      emailCtrl?.clearAsyncValidators();
+      emailCtrl?.setValue('');
+      emailCtrl?.markAsPristine();
+      emailCtrl?.markAsUntouched();
+
+      passwordCtrl?.clearValidators();
+      passwordCtrl?.setValue('');
+      passwordCtrl?.markAsPristine();
+      passwordCtrl?.markAsUntouched();
+
+      roleCtrl?.clearValidators();
+      roleCtrl?.setValue('');
+      roleCtrl?.markAsPristine();
+      roleCtrl?.markAsUntouched();
+    }
+
+    emailCtrl?.updateValueAndValidity();
+    passwordCtrl?.updateValueAndValidity();
+    roleCtrl?.updateValueAndValidity();
   }
 
   /** Gender ids are the API values ('Male'/'Female'); names are translated labels. */
@@ -181,7 +228,9 @@ export class EmployeeFormComponent implements OnInit, OnDestroy {
     this.loading = true;
     this.employeeService.getEmployeeById(this.employeeId!).subscribe({
       next: (employee: Employee) => {
+        this.hasExistingAccount = !!employee.hasAccount;
         this.employeeForm.patchValue({
+          createUserAccount: this.hasExistingAccount,
           email: employee.email || '',
           fullName: employee.fullName || '',
           code: employee.code || '',
@@ -195,12 +244,8 @@ export class EmployeeFormComponent implements OnInit, OnDestroy {
           salary: employee.salary ?? '',
           notes: employee.notes || '',
           role: employee.roles && employee.roles.length > 0 ? employee.roles[0] : ''
-        });
-        // The password belongs to account creation only; password changes go through
-        // the reset-password action, not the edit form.
-        this.employeeForm.get('password')?.clearValidators();
-        this.employeeForm.get('password')?.setValue('');
-        this.employeeForm.get('password')?.updateValueAndValidity();
+        }, { emitEvent: false });
+        this.updateAccountValidators(this.hasExistingAccount);
         this.loading = false;
       },
       error: (error: any) => {
@@ -249,14 +294,12 @@ export class EmployeeFormComponent implements OnInit, OnDestroy {
     this.loading = true;
 
     if (this.isEditMode) {
-      // PUT semantics (review decision 2026-08-24): the screen owns the whole record, so the
-      // payload carries explicit state — an emptied field must clear in the database. Roles
-      // are only sent when the operator actually touched the role control: a single-select
-      // cannot represent a multi-role employee, and sending it untouched would strip the
-      // extra roles server-side.
       const roleDirty = this.employeeForm.get('role')?.dirty ?? false;
+      const creatingAccount = !this.hasExistingAccount && !!formValue.createUserAccount;
       const request: UpdateEmployeeRequest = {
-        email: formValue.email,
+        createUserAccount: creatingAccount,
+        email: this.showAccountFields ? formValue.email : null,
+        password: creatingAccount ? formValue.password : null,
         fullName: formValue.fullName,
         code: formValue.code || undefined,
         position: formValue.position,
@@ -268,7 +311,9 @@ export class EmployeeFormComponent implements OnInit, OnDestroy {
         hireDate: formValue.hireDate,
         salary: formValue.salary !== '' ? formValue.salary : null,
         notes: formValue.notes ?? null,
-        roles: roleDirty ? (formValue.role ? [formValue.role] : []) : undefined
+        roles: creatingAccount
+          ? (formValue.role ? [formValue.role] : [])
+          : (roleDirty ? (formValue.role ? [formValue.role] : []) : undefined)
       };
 
       this.employeeService.updateEmployee(this.employeeId!, request).subscribe({
@@ -284,9 +329,11 @@ export class EmployeeFormComponent implements OnInit, OnDestroy {
         }
       });
     } else {
+      const createAccount = !!formValue.createUserAccount;
       const request: CreateEmployeeRequest = {
-        email: formValue.email,
-        password: formValue.password,
+        createUserAccount: createAccount,
+        email: createAccount ? formValue.email : null,
+        password: createAccount ? formValue.password : null,
         fullName: formValue.fullName,
         code: formValue.code || undefined,
         position: formValue.position,
@@ -298,7 +345,7 @@ export class EmployeeFormComponent implements OnInit, OnDestroy {
         hireDate: formValue.hireDate,
         salary: formValue.salary !== '' ? formValue.salary : null,
         notes: formValue.notes || undefined,
-        roles: formValue.role ? [formValue.role] : []
+        roles: createAccount && formValue.role ? [formValue.role] : []
       };
 
       this.employeeService.createEmployee(request).subscribe({

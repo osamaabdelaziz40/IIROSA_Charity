@@ -10,8 +10,19 @@
   <form [formGroup]="employeeForm">
 
     <!-- Login Account Section -->
-    <app-collapsible-card titleKey="employees.accountInformation" icon="fe-lock">
-      <div class="row">
+    <app-collapsible-card titleKey="employees.accountInformation" icon="fe-lock" [expanded]="true">
+      <div class="row" *ngIf="!isEditMode || !hasExistingAccount" [class.mb-3]="showAccountFields">
+        <div class="col-12">
+          <div class="custom-control custom-checkbox">
+            <input type="checkbox" id="createUserAccount" class="custom-control-input" formControlName="createUserAccount">
+            <label class="custom-control-label" for="createUserAccount">
+              {{ 'employees.isLoginUser' | translate }}
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" *ngIf="showAccountFields">
         <div class="col-md-6">
           <div class="form-group">
             <label>{{ 'employees.email' | translate }} <span class="text-danger">*</span></label>
@@ -28,7 +39,7 @@
           </div>
         </div>
 
-        <div class="col-md-6" *ngIf="!isEditMode">
+        <div class="col-md-6" *ngIf="!isEditMode || !hasExistingAccount">
           <div class="form-group">
             <label>{{ 'employees.password' | translate }} <span class="text-danger">*</span></label>
             <input type="password" class="form-control" formControlName="password" autocomplete="new-password"
@@ -43,7 +54,7 @@
     </app-collapsible-card>
 
     <!-- Personal Information Section -->
-    <app-collapsible-card titleKey="employees.personalInformation" icon="fe-user">
+    <app-collapsible-card titleKey="employees.personalInformation" icon="fe-user" [expanded]="true">
       <div class="row">
         <div class="col-md-6">
           <div class="form-group">
@@ -98,7 +109,7 @@
     </app-collapsible-card>
 
     <!-- Employment Information Section -->
-    <app-collapsible-card titleKey="employees.employmentInformation" icon="fe-briefcase">
+    <app-collapsible-card titleKey="employees.employmentInformation" icon="fe-briefcase" [expanded]="true">
       <div class="row">
         <div class="col-md-6">
           <div class="form-group">
@@ -140,7 +151,7 @@
           </div>
         </div>
 
-        <div class="col-md-6">
+        <div class="col-md-6" *ngIf="showAccountFields">
           <app-drop-down
             [fg]="employeeForm"
             fcn="role"

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -16,6 +16,7 @@ import { PaginationComponent } from '../../shared/components';
 export class LookupManagementComponent implements OnInit {
   lookupTables: LookupTableSummaryDto[] = [];
   loading = false;
+  openMenuTableName: string | null = null;
 
   currentPage = 1;
   readonly pageSize = 8;
@@ -162,7 +163,18 @@ export class LookupManagementComponent implements OnInit {
   }
 
   onPageChange(page: number): void {
+    this.openMenuTableName = null;
     this.currentPage = page;
+  }
+
+  toggleMenu(tableName: string, event: Event): void {
+    event.stopPropagation();
+    this.openMenuTableName = this.openMenuTableName === tableName ? null : tableName;
+  }
+
+  @HostListener('document:click')
+  closeMenu(): void {
+    this.openMenuTableName = null;
   }
 
   trackByTableName(_: number, table: LookupTableSummaryDto): string {

@@ -98,8 +98,14 @@ namespace IIROSA.Infrastructure.Data.Repository
             if (!string.IsNullOrEmpty(filter.Operation))
                 query = query.Where(a => a.Operation == filter.Operation);
 
-            if (filter.UserId.HasValue)
+            // A user's trail must catch rows logged with only the user name: the interceptor
+            // stamps UserId, but manual/legacy AuditService writes resolve it to null.
+            if (filter.UserId.HasValue && !string.IsNullOrEmpty(filter.UserName))
+                query = query.Where(a => a.UserId == filter.UserId.Value || a.UserName == filter.UserName);
+            else if (filter.UserId.HasValue)
                 query = query.Where(a => a.UserId == filter.UserId.Value);
+            else if (!string.IsNullOrEmpty(filter.UserName))
+                query = query.Where(a => a.UserName == filter.UserName);
 
             if (filter.EntityId.HasValue)
                 query = query.Where(a => a.EntityId == filter.EntityId.Value);
@@ -229,10 +235,12 @@ namespace IIROSA.Infrastructure.Data.Repository
             };
         }
 
-        public async Task<UserActivitySummaryDto> GetUserActivitySummaryAsync(Guid userId, DateTime? dateFrom = null, DateTime? dateTo = null)
+        public async Task<UserActivitySummaryDto> GetUserActivitySummaryAsync(Guid userId, string userName = null, DateTime? dateFrom = null, DateTime? dateTo = null)
         {
-            var query = _context.AuditLogs.AsNoTracking()
-                .Where(a => a.UserId == userId);
+            var query = _context.AuditLogs.AsNoTracking();
+            query = string.IsNullOrEmpty(userName)
+                ? query.Where(a => a.UserId == userId)
+                : query.Where(a => a.UserId == userId || a.UserName == userName);
 
             if (dateFrom.HasValue)
                 query = query.Where(a => a.Timestamp >= dateFrom.Value);
@@ -280,8 +288,10 @@ namespace IIROSA.Infrastructure.Data.Repository
         public async Task<PagedAuditLogResultDto> GetUserActivityAsync(UserActivityFilterDto filter)
         {
             var query = _context.AuditLogs
-                .AsNoTracking()
-                .Where(a => a.UserId == filter.UserId);
+                .AsNoTracking();
+            query = string.IsNullOrEmpty(filter.UserName)
+                ? query.Where(a => a.UserId == filter.UserId)
+                : query.Where(a => a.UserId == filter.UserId || a.UserName == filter.UserName);
 
             if (filter.DateFrom.HasValue)
                 query = query.Where(a => a.Timestamp >= filter.DateFrom.Value);

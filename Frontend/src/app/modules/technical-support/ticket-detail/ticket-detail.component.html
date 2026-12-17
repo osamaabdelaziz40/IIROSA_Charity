@@ -140,12 +140,13 @@
           <p class="text-pre-wrap">{{ ticket.message }}</p>
         </div>
 
-        <!-- Original Attachment (name only — no download endpoint exists) -->
-        <div class="attachment-section mt-3" *ngIf="ticket.attachmentFileName">
+        <!-- Original Attachment — loaded from the shared attachment store
+             (SupportTicket.AttachmentId, Charity.IconId pattern) -->
+        <div class="attachment-section mt-3" *ngIf="ticket.attachment_Attach?.length">
           <h6>{{ 'technicalSupport.attachFile' | translate }}</h6>
-          <div class="attachment-item">
+          <div class="attachment-item" *ngFor="let attachment of ticket.attachment_Attach">
             <i class="fe fe-file mr-2"></i>
-            {{ ticket.attachmentFileName }}
+            {{ attachment.fileName }}
           </div>
         </div>
 

@@ -7,6 +7,8 @@ using IIROSA.Domain.Entities.TechnicalSupport;
 using IIROSA.Domain.Interfaces;
 using AutoMapper;
 using FluentValidation;
+using Framework.Core.SharedServices.Services;
+using Framework.Core.SharedServices.Dto;
 using Framework.Identity.Data.Entities;
 using Microsoft.AspNetCore.Identity;
 
@@ -26,6 +28,8 @@ public class SupportTicketService : ISupportTicketService
     private readonly ILogger<SupportTicketService> _logger;
     private readonly IValidator<UpdateSupportTicketDto> _updateValidator;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly AttachmentService _attachmentService;
+    private readonly IAttachmentHelperService _attachmentHelperService;
 
     public SupportTicketService(
         ISupportTicketRepository ticketRepository,
@@ -35,7 +39,9 @@ public class SupportTicketService : ISupportTicketService
         IMapper mapper,
         ILogger<SupportTicketService> logger,
         IValidator<UpdateSupportTicketDto> updateValidator,
-        UserManager<ApplicationUser> userManager)
+        UserManager<ApplicationUser> userManager,
+        AttachmentService attachmentService,
+        IAttachmentHelperService attachmentHelperService)
     {
         _ticketRepository = ticketRepository;
         _responseRepository = responseRepository;
@@ -45,6 +51,8 @@ public class SupportTicketService : ISupportTicketService
         _logger = logger;
         _updateValidator = updateValidator;
         _userManager = userManager;
+        _attachmentService = attachmentService;
+        _attachmentHelperService = attachmentHelperService;
     }
 
     // UC-13.1: Create Support Ticket
@@ -53,6 +61,18 @@ public class SupportTicketService : ISupportTicketService
         _logger.LogInformation("Creating support ticket for user {UserId}", userId);
 
         await ValidateLookupsAsync(dto.CategoryId, dto.PriorityId, 1);
+
+        // Save the optional attachment first (Charity.Icon_Attach pattern) and keep only
+        // its Guid on the ticket row.
+        Guid? attachmentId = null;
+        if (dto.Attachment_Attach != null && dto.Attachment_Attach.Any())
+        {
+            var attachment = dto.Attachment_Attach.FirstOrDefault(a => !string.IsNullOrEmpty(a.FileName) && a.FileData != null);
+            if (attachment != null)
+            {
+                attachmentId = await _attachmentHelperService.SaveAttachmentAsync(attachment);
+            }
+        }
 
         var ticket = new SupportTicket
         {
@@ -66,36 +86,13 @@ public class SupportTicketService : ISupportTicketService
             BrowserInfo = dto.BrowserInfo,
             PageUrl = dto.PageUrl,
             UserAction = dto.UserAction,
-            AttachmentFileName = dto.AttachmentFileName,
-            AttachmentFilePath = dto.AttachmentFilePath,
-            AttachmentFileSize = dto.AttachmentFileSize
+            AttachmentId = attachmentId
         };
 
         await _ticketRepository.AddAsync(ticket);
         await _unitOfWork.SaveChangesAsync();
 
         _logger.LogInformation("Support ticket {TicketId} created successfully", ticket.Id);
-
-        return await GetTicketWithDetailsAsync(ticket.Id);
-    }
-
-    // UC-13.2: Attach File to Ticket
-    public async Task<SupportTicketDto> AttachFileToTicketAsync(Guid ticketId, string fileName, string filePath, long fileSize)
-    {
-        _logger.LogInformation("Attaching file to ticket {TicketId}", ticketId);
-
-        var ticket = await _ticketRepository.GetByIdAsync(ticketId);
-        if (ticket == null)
-            throw new KeyNotFoundException($"Ticket with ID {ticketId} not found");
-
-        ticket.AttachmentFileName = fileName;
-        ticket.AttachmentFilePath = filePath;
-        ticket.AttachmentFileSize = fileSize;
-
-        _ticketRepository.Update(ticket);
-        await _unitOfWork.SaveChangesAsync();
-
-        _logger.LogInformation("File attached to ticket {TicketId} successfully", ticketId);
 
         return await GetTicketWithDetailsAsync(ticket.Id);
     }
@@ -322,14 +319,6 @@ public class SupportTicketService : ISupportTicketService
         ticket.ResolvedBy = adminUserId;
         ticket.StatusId = 3; // Set to "Resolved" status
 
-        // Add attachment if provided
-        if (!string.IsNullOrWhiteSpace(dto.AttachmentFileName))
-        {
-            ticket.AttachmentFileName = dto.AttachmentFileName;
-            ticket.AttachmentFilePath = dto.AttachmentFilePath;
-            ticket.AttachmentFileSize = dto.AttachmentFileSize;
-        }
-
         // FindAsync returns a tracked entity; avoid marking the identity TicketNumber modified.
         await _unitOfWork.SaveChangesAsync();
 
@@ -410,6 +399,7 @@ public class SupportTicketService : ISupportTicketService
 
         var ticketDetail = _mapper.Map<SupportTicketDetailDto>(ticket);
         await PopulateCreatorDetailsAsync(ticketDetail);
+        ticketDetail.Attachment_Attach = await LoadAttachmentListAsync(ticket.AttachmentId);
         var responseDtos = _mapper.Map<List<TicketResponseDto>>(responses);
         await PopulateResponderNamesAsync(responseDtos);
         ticketDetail.PublicResponses = responseDtos.Where(r => !r.IsInternalNote).ToList();
@@ -670,7 +660,32 @@ public class SupportTicketService : ISupportTicketService
         ticketDto.CreatedByUserName = creator?.FullName ?? string.Empty;
         ticketDto.CreatedByEmail = creator?.Email ?? string.Empty;
         ticketDto.ResponseCount = responses.Count();
+        ticketDto.Attachment_Attach = await LoadAttachmentListAsync(ticket.AttachmentId);
 
         return ticketDto;
+    }
+
+    /// <summary>
+    /// Load the attachment payload behind an AttachmentId (Charity.GetByIdAsync icon
+    /// pattern): null when the ticket carries no attachment.
+    /// </summary>
+    private async Task<List<Framework.Core.SharedServices.Dto.AttachmentDto>?> LoadAttachmentListAsync(Guid? attachmentId)
+    {
+        if (!attachmentId.HasValue)
+            return null;
+
+        var attachments = await _attachmentService.GetAttachmentAsync(new List<Guid> { attachmentId.Value });
+        if (attachments == null || !attachments.Any())
+            return null;
+
+        return attachments.Select(a => new Framework.Core.SharedServices.Dto.AttachmentDto
+        {
+            Id = a.Id,
+            FileName = a.FileName,
+            ContentType = a.ContentType,
+            FilePath = a.FilePath,
+            Extension = a.Extension.TrimStart('.'),
+            FileData = a.AttachmentContent.FileContent
+        }).ToList();
     }
 }

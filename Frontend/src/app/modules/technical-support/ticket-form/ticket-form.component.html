@@ -97,8 +97,23 @@
             </small>
           </div>
 
-          <!-- File Attachment — hidden until a backend attachment endpoint exists;
-               the picker previously suggested uploads that were never persisted. -->
+          <!-- Optional file attachment — persisted through the shared attachment
+               system into SupportTicket.AttachmentId (Charity.IconId pattern). -->
+          <div class="form-group" *ngIf="!isEditMode">
+            <app-attachment-input
+              [labelKey]="'technicalSupport.attachFile'"
+              [controls]="'attachment_Attach'"
+              [acceptedFileTypes]="[attachmentFileType.Image, attachmentFileType.Document, attachmentFileType.PDF]"
+              [languageSelection]="false"
+              [descriptionEnable]="false"
+              [attachments]="attachment_Attach_List"
+              [displayDiscription]="false"
+              [viewOnly]="false"
+              [maxFilesNumber]="1"
+              [form]="ticketForm"
+              (attachmentsChange)="onAttachmentChange($event)">
+            </app-attachment-input>
+          </div>
 
           <!-- User Action -->
           <div class="form-group">

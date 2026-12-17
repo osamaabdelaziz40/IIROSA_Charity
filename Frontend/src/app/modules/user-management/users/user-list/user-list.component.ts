@@ -1,6 +1,6 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { User } from '../../../../core/models/user.model';
@@ -10,8 +10,7 @@ import { PageHeaderComponent } from '../../../../shared/components/page-header/p
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AppDatePipe } from '../../../../shared/pipes/date.pipe';
 import { RouterModule } from '@angular/router';
-import { BreadcrumbComponent, BreadcrumbItem, DropDownComponent } from '../../../../shared/components';
-import { PaginationComponent } from '../../../../shared/components';
+import { BreadcrumbComponent, BreadcrumbItem, CollapsibleCardComponent, DropDownComponent, PaginationComponent } from '../../../../shared/components';
 import Swal from 'sweetalert2';
 import { AuthService } from '../../../../core/services/auth.service';
 import { SignalRService } from '../../../../core/services/signalr.service';
@@ -19,7 +18,7 @@ import { SignalRService } from '../../../../core/services/signalr.service';
 @Component({
   selector: 'app-user-list',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, PageHeaderComponent, TranslateModule, AppDatePipe, RouterModule, BreadcrumbComponent, PaginationComponent, DropDownComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, PageHeaderComponent, TranslateModule, AppDatePipe, RouterModule, BreadcrumbComponent, CollapsibleCardComponent, PaginationComponent, DropDownComponent],
   templateUrl: './user-list.component.html',
   styleUrls: ['./user-list.component.scss']
 })
@@ -33,6 +32,7 @@ export class UserListComponent implements OnInit, OnDestroy {
   allRoles: string[] = [];
   loading = false;
   loadingRoles = false;
+  openRowMenuId: string | null = null;
   totalCount = 0;
   currentPage = 1;
   pageSize = 20;
@@ -231,8 +231,33 @@ export class UserListComponent implements OnInit, OnDestroy {
     if (page < 1 || page > this.getTotalPages()) {
       return;
     }
+    this.openRowMenuId = null;
     this.currentPage = page;
     this.loadUsers();
+  }
+
+  onPageSizeChange(size: number): void {
+    this.pageSize = Number(size) || 20;
+    this.currentPage = 1;
+    this.openRowMenuId = null;
+    this.loadUsers();
+  }
+
+  getDisplayEnd(): number {
+    return Math.min(this.currentPage * this.pageSize, this.totalCount);
+  }
+
+  toggleRowMenu(id: string): void {
+    this.openRowMenuId = this.openRowMenuId === id ? null : id;
+  }
+
+  @HostListener('document:click')
+  closeRowMenu(): void {
+    this.openRowMenuId = null;
+  }
+
+  trackByUserId(index: number, user: User): string {
+    return user.id;
   }
 
   /**

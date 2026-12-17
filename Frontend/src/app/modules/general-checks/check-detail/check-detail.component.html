@@ -11,7 +11,7 @@
           <button type="button" class="btn btn-outline-secondary" (click)="printCheck()">
             <i class="fe fe-printer mr-1"></i> {{ 'generalChecks.print' | translate }}
           </button>
-          <button type="button" class="btn btn-primary" [routerLink]="['/general-checks', check.id, 'edit']" *ngIf="canEdit">
+          <button type="button" class="btn btn-primary" [routerLink]="['/general-checks', 'edit', check.id]" *ngIf="canEdit">
             <i class="fe fe-edit mr-1"></i> {{ 'common.edit' | translate }}
           </button>
         </div>

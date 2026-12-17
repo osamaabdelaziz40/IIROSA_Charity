@@ -18,6 +18,7 @@ import {
   UpdateCheckRequest
 } from '../models/check.model';
 import { BreadcrumbComponent, BreadcrumbItem, CollapsibleCardComponent } from '../../../shared/components';
+import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
 import { SharedModule } from '../../../shared/shared.module';
 import { DropDownComponent } from '../../../shared/components/drop-down/drop-down.component';
 
@@ -58,6 +59,7 @@ const DEFAULT_POSITIONS: BankChequePositions = {
     RouterModule,
     ReactiveFormsModule,
     TranslateModule,
+    PageHeaderComponent,
     BreadcrumbComponent,
     SharedModule,
     DropDownComponent
@@ -70,6 +72,15 @@ export class CheckFormComponent implements OnInit, OnDestroy {
     { label: 'common.home', url: '/dashboard' },
     { label: 'generalChecks.title', url: '/general-checks' },
     { label: 'generalChecks.addCheck' }
+  ];
+
+  pageActions = [
+    {
+      label: 'common.cancel',
+      type: 'secondary',
+      icon: 'x',
+      click: () => this.onCancel()
+    }
   ];
 
   isEdit = false;
@@ -377,6 +388,19 @@ export class CheckFormComponent implements OnInit, OnDestroy {
   }
 
   /** Stationery offset helper for the overlay template — always a number in the end. */
+  isFieldInvalid(fieldName: string): boolean {
+    const field = this.checkForm.get(fieldName);
+    return !!(field && field.invalid && (field.dirty || field.touched));
+  }
+
+  onCancel(): void {
+    if (this.isEdit && this.checkId) {
+      this.router.navigate(['/general-checks', this.checkId]);
+    } else {
+      this.router.navigate(['/general-checks']);
+    }
+  }
+
   pos(axis: number | null | undefined, fallback: number): number {
     return axis ?? fallback;
   }

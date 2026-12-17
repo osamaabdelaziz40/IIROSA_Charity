@@ -93,6 +93,13 @@ namespace IIROSA.Application.DTOs.AuditLog
         public Guid? UserId { get; set; }
 
         /// <summary>
+        /// Filter by user name. When set together with <see cref="UserId"/> the two are
+        /// combined with OR, so audit rows logged with only the user name (UserId null)
+        /// are still returned for that user.
+        /// </summary>
+        public string UserName { get; set; }
+
+        /// <summary>
         /// Start of date range (UTC)
         /// </summary>
         public DateTime? DateFrom { get; set; }
@@ -296,6 +303,8 @@ namespace IIROSA.Application.DTOs.AuditLog
     public class UserActivityFilterDto
     {
         public Guid UserId { get; set; }
+        /// <summary>User name matched with OR against UserId, catching rows logged without a UserId.</summary>
+        public string UserName { get; set; }
         public DateTime? DateFrom { get; set; }
         public DateTime? DateTo { get; set; }
         public string Operation { get; set; }

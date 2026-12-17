@@ -7,3 +7,19 @@
     opacity: 0.5;
   }
 }
+
+.file-action.dropdown {
+  position: relative;
+
+  .dropdown-menu {
+    left: auto;
+    right: 0;
+    text-align: start;
+    z-index: 1050;
+  }
+}
+
+:host-context([dir='rtl']) .file-action.dropdown .dropdown-menu {
+  left: 0;
+  right: auto;
+}

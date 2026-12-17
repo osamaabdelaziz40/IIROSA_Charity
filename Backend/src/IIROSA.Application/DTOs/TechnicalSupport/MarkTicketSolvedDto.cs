@@ -17,9 +17,4 @@ public class MarkTicketSolvedDto
 
     // Solution Steps (multiline)
     public string? SolutionSteps { get; set; }
-
-    // Optional Attachments
-    public string? AttachmentFileName { get; set; }
-    public string? AttachmentFilePath { get; set; }
-    public long? AttachmentFileSize { get; set; }
 }

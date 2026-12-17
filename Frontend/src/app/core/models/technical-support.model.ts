@@ -36,10 +36,9 @@ export interface SupportTicket {
   createdByUserName?: string;
   createdByEmail?: string;
 
-  // Attachment
-  attachmentFileName?: string;
-  attachmentFilePath?: string;
-  attachmentFileSize?: number;
+  // Attachment (Charity.IconId pattern: Guid reference + loaded payload)
+  attachmentId?: string;
+  attachment_Attach?: TicketAttachment[];
 
   // Audit
   createdOn: string;
@@ -49,6 +48,24 @@ export interface SupportTicket {
   responses?: TicketResponse[];
   publicResponses?: TicketResponse[];
   internalNotes?: TicketResponse[];
+}
+
+// Framework.Core AttachmentDto as it appears on the wire — same shape charities use
+// for Icon_Attach. Kept local because core models must not import feature modules.
+export interface TicketAttachment {
+  id?: string;
+  fileName?: string;
+  extension?: string;
+  filePath?: string;
+  contentType?: string;
+  size?: number;
+  fileContent?: unknown;
+  fileData?: unknown;
+  thumbnail?: string;
+  isNew?: boolean;
+  isDeleted?: boolean;
+  description?: string;
+  createdOn?: string | null;
 }
 
 export interface TicketResponse {
@@ -71,6 +88,8 @@ export interface CreateTicketRequest {
   message: string;
   categoryId: number;
   priorityId: number;
+  /** Optional file — persisted server-side into SupportTicket.AttachmentId. */
+  attachment_Attach?: TicketAttachment[];
   browserInfo?: string;
   pageUrl?: string;
   userAction?: string;

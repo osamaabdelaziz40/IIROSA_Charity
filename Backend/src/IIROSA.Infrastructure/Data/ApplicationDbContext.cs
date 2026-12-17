@@ -94,14 +94,20 @@ public class ApplicationDbContext : BaseDbContext<ApplicationDbContext>, IAppDbC
             .Property(ticket => ticket.TicketNumber)
             .UseIdentityColumn();
 
-        // ApplicationUser reaches this model only through navigations (Mission.AssignedUser).
-        // By convention it mapped to dbo.ApplicationUser — an empty duplicate of the users table
-        // that drifted behind the entity (no CharityId/CountryId columns), so every assignee join
-        // failed with "Invalid column name". The live users live in the identity schema table
-        // owned by AppIdentityDbContext; map the entity to THAT table and keep this context's
-        // migrations away from it — the identity context owns its schema.
+        // Identity entities reach this model only through navigations (Mission.AssignedUser →
+        // ApplicationUser.UserRoles → ApplicationUserRoles.Role). Left to convention they map to
+        // dbo.ApplicationUser / dbo.ApplicationRole / dbo.ApplicationUserRoles — empty duplicates
+        // of the identity tables that drift behind the entities (the ApplicationUser copy lacked
+        // CharityId/CountryId, so every assignee join failed with "Invalid column name"). The
+        // live rows are in the identity schema tables owned by AppIdentityDbContext; map every
+        // entity to ITS table and keep this context's migrations away from them — the identity
+        // context owns its schema.
         builder.Entity<Framework.Identity.Data.Entities.ApplicationUser>()
             .ToTable("Users", "identity", t => t.ExcludeFromMigrations());
+        builder.Entity<Framework.Identity.Data.Entities.ApplicationRole>()
+            .ToTable("Roles", "identity", t => t.ExcludeFromMigrations());
+        builder.Entity<Framework.Identity.Data.Entities.ApplicationUserRoles>()
+            .ToTable("UserRoles", "identity", t => t.ExcludeFromMigrations());
 
         // Note: Framework entities are configured in their respective DbContexts:
         // - User/Role management: AppIdentityDbContext (Framework.Identity)

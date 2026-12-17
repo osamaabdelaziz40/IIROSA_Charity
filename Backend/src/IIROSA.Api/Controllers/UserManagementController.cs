@@ -2,6 +2,7 @@ using Framework.Identity.Data.Entities;
 using Framework.Identity.Data.Helper;
 using Framework.Identity.Data.Services.Interfaces;
 using IIROSA.Domain.Interfaces;
+using System.Linq;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System;
@@ -555,54 +556,6 @@ namespace IIROSA.Api.Controllers
             {
                 _logger.LogError(ex, "Error occurred while exporting users");
                 return StatusCode(500, new { message = "An error occurred while exporting users" });
-            }
-        }
-
-        /// <summary>
-        /// Get user activity log (UC-1.10: View User Activity)
-        /// </summary>
-        [HttpGet("{id}/activity")]
-        [AccessAuthorize(Roles = "Charity", Permissions = "users.view")]
-        public async Task<ActionResult> GetUserActivity(Guid id)
-        {
-            try
-            {
-                if (!CanManage(await _userAppService.GetUserDetailAsync(id))) return NotFound();
-                // TODO: Implement actual audit log retrieval
-                // For now, return a placeholder response
-                var user = await _userAppService.GetUserDetailAsync(id);
-                if (user == null)
-                {
-                    return NotFound(new { message = "User not found" });
-                }
-
-                // Placeholder activity data - replace with actual audit log implementation
-                var activities = new[]
-                {
-                    new
-                    {
-                        Timestamp = DateTime.UtcNow.AddDays(-1),
-                        Action = "Login",
-                        Entity = "Authentication",
-                        Details = "User logged in successfully",
-                        IpAddress = "192.168.1.100"
-                    },
-                    new
-                    {
-                        Timestamp = DateTime.UtcNow.AddDays(-2),
-                        Action = "Update",
-                        Entity = "UserProfile",
-                        Details = "User updated their profile",
-                        IpAddress = "192.168.1.100"
-                    }
-                };
-
-                return Ok(new { userId = id, activities });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error occurred while retrieving activity for user {UserId}", id);
-                return StatusCode(500, new { message = "An error occurred while retrieving user activity" });
             }
         }
 

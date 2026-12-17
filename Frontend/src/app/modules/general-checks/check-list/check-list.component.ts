@@ -1,7 +1,7 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
-import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subscription } from 'rxjs';
 
@@ -31,6 +31,7 @@ import { DropDownComponent } from '../../../shared/components/drop-down/drop-dow
   imports: [
     CommonModule,
     RouterModule,
+    FormsModule,
     ReactiveFormsModule,
     TranslateModule,
     PaginationComponent,
@@ -65,6 +66,7 @@ export class CheckListComponent implements OnInit, OnDestroy {
 
   checks: CheckListItem[] = [];
   loading = false;
+  openRowMenuId: string | null = null;
   totalCount = 0;
   currentPage = 1;
   pageSize = 20;
@@ -201,8 +203,29 @@ export class CheckListComponent implements OnInit, OnDestroy {
   }
 
   onPageChange(page: number): void {
+    this.openRowMenuId = null;
     this.currentPage = page;
     this.loadChecks();
+  }
+
+  onPageSizeChange(size: number): void {
+    this.pageSize = Number(size) || 20;
+    this.currentPage = 1;
+    this.openRowMenuId = null;
+    this.loadChecks();
+  }
+
+  getDisplayEnd(): number {
+    return Math.min(this.currentPage * this.pageSize, this.totalCount);
+  }
+
+  toggleRowMenu(id: string): void {
+    this.openRowMenuId = this.openRowMenuId === id ? null : id;
+  }
+
+  @HostListener('document:click')
+  closeRowMenu(): void {
+    this.openRowMenuId = null;
   }
 
   addCheck(): void {

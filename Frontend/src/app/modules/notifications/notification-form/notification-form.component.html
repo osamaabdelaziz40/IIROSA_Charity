@@ -10,7 +10,7 @@
   <form [formGroup]="notificationForm" (ngSubmit)="onSubmit()">
 
     <!-- Content Section (Arabic & English) -->
-    <app-collapsible-card titleKey="notifications.content" icon="fe-info">
+    <app-collapsible-card titleKey="notifications.content" icon="fe-info" [expanded]="true">
       <div class="row">
         <div class="col-md-6" [ngClass]="isArabic ? 'order-md-1' : 'order-md-2'">
           <div class="form-group">
@@ -54,7 +54,7 @@
     </app-collapsible-card>
 
     <!-- Audience Section (isUser / isCharity + the multi-selects they gate) -->
-    <app-collapsible-card titleKey="notifications.audience" icon="fe-users">
+    <app-collapsible-card titleKey="notifications.audience" icon="fe-users" [expanded]="true">
       <div class="row mb-3">
         <div class="col-md-6">
           <div class="form-check">

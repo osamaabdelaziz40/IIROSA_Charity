@@ -113,11 +113,6 @@ export class UserManagementService {
     return this.api.delete(`${this.endpoint}/roles/${id}`);
   }
 
-  // Activity Log
-  getUserActivity(id: string): Observable<any> {
-    return this.api.get(`${this.endpoint}/${id}/activity`);
-  }
-
   // Claims
   getUserClaims(id: string): Observable<any[]> {
     return this.api.get(`${this.endpoint}/${id}/claims`);

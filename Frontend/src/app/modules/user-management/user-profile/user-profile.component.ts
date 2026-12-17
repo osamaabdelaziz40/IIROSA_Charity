@@ -6,18 +6,21 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import Swal from 'sweetalert2';
 import { NotificationService } from '../../../core/services/notification.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { AuditLogService, AuditLogDetail } from '../../../core/services/audit-log.service';
 import { UserManagementService } from '../services/user-management.service';
 import { CharityService } from '../../charities/services/charity.service';
 import { User } from '../../../core/models/user.model';
 import { CharityDto } from '../../charities/models/charity.model';
 import { PageHeaderComponent } from '../../../shared/components/page-header/page-header.component';
-import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components';
+import { BreadcrumbComponent, BreadcrumbItem, PaginationComponent } from '../../../shared/components';
 import { UserAccountSummaryComponent } from '../../../shared/components/user-account-summary/user-account-summary.component';
+import { AppDatePipe } from '../../../shared/pipes/date.pipe';
+import { SharedPipesModule } from '../../../shared/pipes/shared-pipes.module';
 
 @Component({
   selector: 'app-user-profile',
   standalone: true,
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, TranslateModule, PageHeaderComponent, BreadcrumbComponent, UserAccountSummaryComponent],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, TranslateModule, PageHeaderComponent, BreadcrumbComponent, UserAccountSummaryComponent, PaginationComponent, AppDatePipe, SharedPipesModule],
   templateUrl: './user-profile.component.html',
 })
 export class UserProfileComponent implements OnInit {
@@ -27,6 +30,14 @@ export class UserProfileComponent implements OnInit {
   error = '';
   editing = false;
   saving = false;
+  showActivityLog = false;
+  userActivities: AuditLogDetail[] = [];
+  loadingActivities = false;
+  activityPage = 1;
+  activityPageSize = 10;
+  activityTotalCount = 0;
+  activityTotalPages = 0;
+  expandedActivities = new Set<string>();
   profileForm: FormGroup;
   breadcrumbs: BreadcrumbItem[] = [
     { label: 'common.home', url: '/dashboard' },
@@ -36,6 +47,7 @@ export class UserProfileComponent implements OnInit {
   constructor(
     private auth: AuthService,
     private users: UserManagementService,
+    private auditLogService: AuditLogService,
     private charities: CharityService,
     private fb: FormBuilder,
     private notification: NotificationService,
@@ -152,6 +164,86 @@ export class UserProfileComponent implements OnInit {
         ));
       }
     });
+  }
+
+  viewActivity(): void {
+    this.showActivityLog = !this.showActivityLog;
+    if (this.showActivityLog) {
+      this.loadUserActivities(1);
+    }
+  }
+
+  loadUserActivities(page: number = 1): void {
+    const userId = this.user?.id || this.auth.getCurrentUser()?.id;
+    const request$ = userId && this.auth.hasAnyRole(['SuperAdmin', 'Admin'])
+      ? this.auditLogService.getUserAuditLogs(userId, page, this.activityPageSize)
+      : this.auditLogService.getMyAuditLogs(page, this.activityPageSize);
+
+    this.loadingActivities = true;
+    request$.subscribe({
+      next: (response) => {
+        this.userActivities = response.items || [];
+        this.activityPage = response.pageNumber || page;
+        this.activityTotalCount = response.totalCount || 0;
+        this.activityTotalPages = response.totalPages || 0;
+        this.expandedActivities.clear();
+        this.loadingActivities = false;
+      },
+      error: () => {
+        this.notification.error(this.translate.instant('userManagement.loadActivityFailed'));
+        this.loadingActivities = false;
+      }
+    });
+  }
+
+  changeActivityPage(page: number): void {
+    if (page < 1 || (this.activityTotalPages > 0 && page > this.activityTotalPages)) return;
+    this.loadUserActivities(page);
+  }
+
+  toggleActivityDetails(auditLogId: string): void {
+    if (this.expandedActivities.has(auditLogId)) {
+      this.expandedActivities.delete(auditLogId);
+    } else {
+      this.expandedActivities.add(auditLogId);
+    }
+  }
+
+  getActivityBadgeClass(action: string | undefined): string {
+    switch ((action || '').toLowerCase()) {
+      case 'create': return 'badge-success';
+      case 'update': return 'badge-info';
+      case 'delete': return 'badge-danger';
+      case 'login': return 'badge-primary';
+      case 'logout': return 'badge-secondary';
+      case 'failedlogin': return 'badge-warning';
+      default: return 'badge-secondary';
+    }
+  }
+
+  getActivityActionLabel(activity: AuditLogDetail): string {
+    const key = (activity?.operation || '').toLowerCase();
+    const known = ['create', 'update', 'delete', 'login', 'logout', 'failedlogin', 'export', 'restore'];
+    if (known.includes(key)) {
+      return this.translate.instant(`userManagement.activity.operations.${key}`);
+    }
+    return activity?.operationDisplayName || activity?.operation || '—';
+  }
+
+  activityContextEntries(activity: AuditLogDetail): { key: string; value: string }[] {
+    const context = activity?.parsedContext;
+    if (!context || typeof context !== 'object') return [];
+    return Object.entries(context)
+      .filter(([, value]) => value !== null && value !== undefined && `${value}`.trim() !== '')
+      .map(([key, value]) => ({ key, value: typeof value === 'object' ? JSON.stringify(value) : `${value}` }));
+  }
+
+  trackActivity(index: number, activity: AuditLogDetail): string {
+    return activity?.auditLogId || `${index}`;
+  }
+
+  trackFieldChange(index: number, change: { fieldName: string }): string {
+    return `${change?.fieldName}-${index}`;
   }
 
   get userFields(): { label: string; value: unknown }[] {

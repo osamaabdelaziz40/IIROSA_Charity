@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Framework.Core.SharedServices.Dto;
 
 namespace IIROSA.Application.DTOs.TechnicalSupport;
 
@@ -22,10 +23,9 @@ public class CreateSupportTicketDto
     [Required(ErrorMessage = "Priority is required")]
     public int PriorityId { get; set; }
 
-    // Optional Attachment (UC-13.2)
-    public string? AttachmentFileName { get; set; }
-    public string? AttachmentFilePath { get; set; }
-    public long? AttachmentFileSize { get; set; }
+    // Optional Attachment (UC-13.2) — Charity.Icon_Attach pattern: the shared attachment
+    // DTO list the service persists, storing the resulting Guid in AttachmentId.
+    public List<AttachmentDto>? Attachment_Attach { get; set; }
 
     // System Information (auto-detected)
     public string? BrowserInfo { get; set; }

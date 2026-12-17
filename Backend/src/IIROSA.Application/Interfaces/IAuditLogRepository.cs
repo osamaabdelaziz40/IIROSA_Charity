@@ -59,7 +59,7 @@ namespace IIROSA.Application.Interfaces
         /// <summary>
         /// Get user activity summary
         /// </summary>
-        Task<UserActivitySummaryDto> GetUserActivitySummaryAsync(Guid userId, DateTime? dateFrom = null, DateTime? dateTo = null);
+        Task<UserActivitySummaryDto> GetUserActivitySummaryAsync(Guid userId, string userName = null, DateTime? dateFrom = null, DateTime? dateTo = null);
 
         /// <summary>
         /// Get user activity log with pagination

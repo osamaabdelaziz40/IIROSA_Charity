@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
@@ -64,7 +65,10 @@ namespace IIROSA.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("ApplicationRole");
+                    b.ToTable("Roles", "identity", t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
                 });
 
             modelBuilder.Entity("Framework.Identity.Data.Entities.ApplicationUser", b =>
@@ -136,6 +140,9 @@ namespace IIROSA.Infrastructure.Migrations
                     b.Property<string>("PreferredNotificationLanguage")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<Guid?>("ProfilePhotoAttachmentId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
 
@@ -199,7 +206,10 @@ namespace IIROSA.Infrastructure.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("ApplicationUserRoles");
+                    b.ToTable("UserRoles", "identity", t =>
+                        {
+                            t.ExcludeFromMigrations();
+                        });
                 });
 
             modelBuilder.Entity("IIROSA.Domain.Entities.Charity", b =>
@@ -3140,20 +3150,47 @@ namespace IIROSA.Infrastructure.Migrations
 
             modelBuilder.Entity("IIROSA.Domain.Entities.NotificationReadState", b =>
                 {
-                    b.Property<Guid>("Id").ValueGeneratedOnAdd().HasColumnType("uniqueidentifier");
-                    b.Property<string>("CreatedBy").HasColumnType("nvarchar(max)");
-                    b.Property<DateTime>("CreatedOn").HasColumnType("datetime2");
-                    b.Property<string>("DeletedBy").HasColumnType("nvarchar(max)");
-                    b.Property<DateTime?>("DeletedOn").HasColumnType("datetime2");
-                    b.Property<bool>("IsDeleted").HasColumnType("bit");
-                    b.Property<Guid>("NotificationId").HasColumnType("uniqueidentifier");
-                    b.Property<DateTime>("ReadOn").HasColumnType("datetime2");
-                    b.Property<DateTime?>("UpdatedOn").HasColumnType("datetime2");
-                    b.Property<string>("UpdatedBy").HasColumnType("nvarchar(max)");
-                    b.Property<Guid>("UserId").HasColumnType("uniqueidentifier");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DeletedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("NotificationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("ReadOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("UpdatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("UpdatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id");
-                    b.HasIndex("NotificationId", "UserId").IsUnique();
+
+                    b.HasIndex("NotificationId", "UserId")
+                        .IsUnique();
+
                     b.HasIndex("UserId", "ReadOn");
+
                     b.ToTable("NotificationReadState", "IIROSA");
                 });
 
@@ -5025,16 +5062,8 @@ namespace IIROSA.Infrastructure.Migrations
                         .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<string>("AttachmentFileName")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<string>("AttachmentFilePath")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
-
-                    b.Property<long?>("AttachmentFileSize")
-                        .HasColumnType("bigint");
+                    b.Property<Guid?>("AttachmentId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("BrowserInfo")
                         .HasMaxLength(500)
@@ -5093,7 +5122,9 @@ namespace IIROSA.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<long>("TicketNumber")
-                        .HasColumnType("bigint");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("TicketNumber"));
 

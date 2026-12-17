@@ -48,15 +48,19 @@
                     </small>
                   </div>
                   <div class="col-auto">
-                    <div class="file-action">
-                      <button type="button" class="btn btn-link dropdown-toggle more-vertical p-0 text-muted mx-auto" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" (click)="$event.stopPropagation()">
-                        <span class="text-muted sr-only">Action</span>
+                    <div class="file-action dropdown" [class.show]="openMenuTableName === table.tableName" (click)="$event.stopPropagation()">
+                      <button type="button"
+                              class="btn btn-link dropdown-toggle more-vertical p-0 text-muted mx-auto"
+                              aria-haspopup="true"
+                              [attr.aria-expanded]="openMenuTableName === table.tableName"
+                              (click)="toggleMenu(table.tableName, $event)">
+                        <span class="text-muted sr-only">{{ 'common.actions' | translate }}</span>
                       </button>
-                      <div class="dropdown-menu dropdown-menu-right m-2">
-                        <a class="dropdown-item" href="javascript:void(0)" (click)="navigateToTable(table.tableName); $event.stopPropagation()">
+                      <div class="dropdown-menu dropdown-menu-right m-2" [class.show]="openMenuTableName === table.tableName">
+                        <a class="dropdown-item" href="javascript:void(0)" (click)="openMenuTableName = null; navigateToTable(table.tableName); $event.stopPropagation()">
                           <i class="fe fe-list fe-12 mr-4"></i>{{ 'lookupManagement.viewItems' | translate }}
                         </a>
-                        <a class="dropdown-item" href="javascript:void(0)" (click)="exportLookupTable(table.tableName); $event.stopPropagation()">
+                        <a class="dropdown-item" href="javascript:void(0)" (click)="openMenuTableName = null; exportLookupTable(table.tableName); $event.stopPropagation()">
                           <i class="fe fe-download fe-12 mr-4"></i>{{ 'lookupManagement.exportTable' | translate }}
                         </a>
                       </div>

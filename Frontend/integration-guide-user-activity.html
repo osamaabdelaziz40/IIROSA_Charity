@@ -1,0 +1,74 @@
+<!-- 
+  User Activity Button Integration
+
+  Add this button to your user management table/list page.
+  The script will automatically handle opening the modal and fetching data.
+
+  Include the CSS and JS files in your layout:
+  - <link rel="stylesheet" href="...user-activity-modal.css" />
+  - <script src="...user-activity-modal.js"><script>
+-->
+
+<!-- For each user row, add this button: -->
+<button class="btn btn-outline-secondary mb-2" 
+        data-activity-user-id="{userId}"
+        type="button"
+        title="عرض أنشطة المستخدم">
+    <i class="fe fe-activity mr-2"></i>عرض النشاط
+</button>
+
+<!-- 
+  Example in a table row:
+
+  <tr>
+      <td>{userName}</td>
+      <td>{fullName}</td>
+      <td>{email}</td>
+      <td>
+          <div class="btn-group" role="group">
+              <!-- Edit button -->
+              <button class="btn btn-sm btn-primary" onclick="editUser('{userId}')">
+                  <i class="fe fe-edit"></i> تعديل
+              </button>
+
+              <!-- Activity button -->
+              <button class="btn btn-outline-secondary" 
+                      data-activity-user-id="{userId}"
+                      type="button">
+                  <i class="fe fe-activity mr-2"></i>عرض النشاط
+              </button>
+
+              <!-- Delete button -->
+              <button class="btn btn-sm btn-danger" onclick="deleteUser('{userId}')">
+                  <i class="fe fe-trash"></i> حذف
+              </button>
+          </div>
+      </td>
+  </tr>
+-->
+
+<!-- The modal will be automatically created by the JavaScript component -->
+
+<!-- 
+  USAGE NOTES:
+
+  1. The button uses data-activity-user-id attribute to pass the user ID
+  2. The JavaScript component automatically:
+     - Intercepts button clicks
+     - Fetches activities from /api/usermanagement/{userId}/activity
+     - Displays them in a styled modal
+
+  3. The modal shows:
+     - User information (name, username)
+     - Activity count
+     - Timeline of activities with:
+       * Operation type (Login, Create, Update, Delete, etc.)
+       * Entity type affected (Family, Child, Parent, etc.)
+       * Timestamp with relative time (e.g., "2 hours ago")
+       * IP address
+       * Field changes (for updates)
+
+  4. Activities are fetched and displayed in real-time from the AuditLog database
+
+  5. No configuration needed - just add the button and include the JS file
+-->

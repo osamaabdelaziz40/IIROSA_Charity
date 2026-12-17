@@ -1,9 +1,11 @@
 using IIROSA.Application.DTOs.AuditLog;
 using IIROSA.Application.Interfaces;
+using Framework.Identity.Data.Services.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System;
+using System.Security.Claims;
 using System.Threading.Tasks;
 
 namespace IIROSA.Api.Controllers
@@ -20,13 +22,16 @@ namespace IIROSA.Api.Controllers
     {
         private readonly IAuditService _auditService;
         private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly IUserAppServiceExtended _userAppService;
 
         public AuditLogsController(
             IAuditService auditService,
-            IHttpContextAccessor httpContextAccessor)
+            IHttpContextAccessor httpContextAccessor,
+            IUserAppServiceExtended userAppService)
         {
             _auditService = auditService;
             _httpContextAccessor = httpContextAccessor;
+            _userAppService = userAppService;
         }
 
         private string CurrentUserName => User?.Identity?.Name ?? "Unknown";
@@ -55,7 +60,7 @@ namespace IIROSA.Api.Controllers
         /// </summary>
         /// <param name="id">Audit log ID</param>
         /// <returns>Audit log details</returns>
-        [HttpGet("{id}")]
+        [HttpGet("{id:guid}")]
         [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
         [ProducesResponseType(typeof(AuditLogDetailDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -93,6 +98,80 @@ namespace IIROSA.Api.Controllers
         #region UC-17.9: View User Activity Log
 
         /// <summary>
+        /// Get the signed-in user's own audit trail, newest first, paged, with full change details.
+        /// Scoped strictly to the caller's own identity claim so any authenticated user can inspect
+        /// their own activity from their profile page without admin roles.
+        /// </summary>
+        [HttpGet("me")]
+        [ProducesResponseType(typeof(PagedAuditLogResponseDto<AuditLogDetailDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<PagedAuditLogResponseDto<AuditLogDetailDto>>> GetMyAuditLogs(
+            [FromQuery] int pageNumber = 1,
+            [FromQuery] int pageSize = 10)
+        {
+            var idValue = User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? User.FindFirstValue("sub")
+                ?? User.FindFirstValue("userId");
+            if (!Guid.TryParse(idValue, out var userId))
+                return Unauthorized();
+
+            var user = await _userAppService.GetUserDetailAsync(userId);
+            if (user == null)
+                return NotFound(new { message = "User not found" });
+
+            var filter = new AuditLogFilterDto
+            {
+                UserId = userId,
+                UserName = user.UserName,
+                PageNumber = Math.Max(1, pageNumber),
+                PageSize = Math.Clamp(pageSize, 1, 100),
+                SortBy = "Timestamp",
+                SortDirection = "desc"
+            };
+
+            var result = await _auditService.GetFilteredDetailedAsync(filter);
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Get the audit trail of one user, newest first, paged, with full change
+        /// details per entry (parsed field changes, additional context, user agent).
+        /// Matches rows by user id OR user name so entries logged before the
+        /// interceptor stamped UserId are still returned.
+        /// </summary>
+        /// <param name="userId">User ID</param>
+        /// <param name="pageNumber">Page number (1-based)</param>
+        /// <param name="pageSize">Page size (1-100)</param>
+        /// <returns>Paged list of the user's audit log entries with change details</returns>
+        [HttpGet("user/{userId}")]
+        [IIROSA.Api.Authorization.AccessAuthorize(Roles = "SuperAdmin,Admin")]
+        [ProducesResponseType(typeof(PagedAuditLogResponseDto<AuditLogDetailDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<PagedAuditLogResponseDto<AuditLogDetailDto>>> GetUserAuditLogs(
+            Guid userId,
+            [FromQuery] int pageNumber = 1,
+            [FromQuery] int pageSize = 20)
+        {
+            var user = await _userAppService.GetUserDetailAsync(userId);
+            if (user == null)
+                return NotFound(new { message = "User not found" });
+
+            var filter = new AuditLogFilterDto
+            {
+                UserId = userId,
+                UserName = user.UserName,
+                PageNumber = Math.Max(1, pageNumber),
+                PageSize = Math.Clamp(pageSize, 1, 100),
+                SortBy = "Timestamp",
+                SortDirection = "desc"
+            };
+
+            var result = await _auditService.GetFilteredDetailedAsync(filter);
+            return Ok(result);
+        }
+
+        /// <summary>
         /// Get activity log for a specific user with summary statistics
         /// UC-17.9: View User Activity Log
         /// </summary>
@@ -103,6 +182,13 @@ namespace IIROSA.Api.Controllers
         [ProducesResponseType(typeof(UserActivityLogDto), StatusCodes.Status200OK)]
         public async Task<ActionResult<UserActivityLogDto>> GetUserActivity([FromQuery] UserActivityFilterDto filter)
         {
+            if (string.IsNullOrEmpty(filter.UserName) && filter.UserId != Guid.Empty)
+            {
+                // Resolve the user name so the repository's OR-match finds name-only rows too.
+                var user = await _userAppService.GetUserDetailAsync(filter.UserId);
+                filter.UserName = user?.UserName;
+            }
+
             var result = await _auditService.GetUserActivityAsync(filter);
             return Ok(result);
         }
@@ -125,6 +211,7 @@ namespace IIROSA.Api.Controllers
             var filter = new UserActivityFilterDto
             {
                 UserId = userId,
+                UserName = (await _userAppService.GetUserDetailAsync(userId))?.UserName,
                 DateFrom = dateFrom,
                 DateTo = dateTo
             };

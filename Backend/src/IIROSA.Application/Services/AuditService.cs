@@ -246,6 +246,19 @@ namespace IIROSA.Application.Services
             };
         }
 
+        public async Task<PagedAuditLogResponseDto<AuditLogDetailDto>> GetFilteredDetailedAsync(AuditLogFilterDto filter)
+        {
+            var result = await _auditLogRepository.GetFilteredAsync(filter);
+
+            return new PagedAuditLogResponseDto<AuditLogDetailDto>
+            {
+                Items = result.Items.Select(MapToDetailDto).ToList(),
+                TotalCount = result.TotalCount,
+                PageNumber = result.PageNumber,
+                PageSize = result.PageSize
+            };
+        }
+
         public async Task<AuditLogDetailDto> GetByIdAsync(Guid auditLogId)
         {
             var entry = await _auditLogRepository.GetByIdAsync(auditLogId);
@@ -292,6 +305,7 @@ namespace IIROSA.Application.Services
         {
             var summary = await _auditLogRepository.GetUserActivitySummaryAsync(
                 filter.UserId,
+                filter.UserName,
                 filter.DateFrom,
                 filter.DateTo);
 
@@ -721,7 +735,15 @@ namespace IIROSA.Application.Services
 
             try
             {
-                return JsonSerializer.Deserialize<Dictionary<string, object>>(json);
+                // Values are stringified (matching AuditLogRepository.ParseJson): raw
+                // JsonElement boxes serialize back out as {"valueKind":n} wrappers.
+                var document = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json);
+                var result = new Dictionary<string, object>();
+                foreach (var kvp in document ?? Enumerable.Empty<KeyValuePair<string, JsonElement>>())
+                {
+                    result[kvp.Key] = kvp.Value.ValueKind == JsonValueKind.Null ? null : kvp.Value.ToString();
+                }
+                return result;
             }
             catch
             {

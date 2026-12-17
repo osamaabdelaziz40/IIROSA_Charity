@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UserManagementService } from '../../services/user-management.service';
 import { NotificationService } from '../../../../core/services/notification.service';
+import { AuditLogService, AuditLogDetail } from '../../../../core/services/audit-log.service';
 import { User } from '../../../../core/models/user.model';
 import { Role } from '../../../../core/models/role.model';
 import { Observable } from 'rxjs';
@@ -11,7 +12,7 @@ import { LoadingComponent } from '../../../../shared/components/loading/loading.
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { AppDatePipe } from '../../../../shared/pipes/date.pipe';
 import { SharedPipesModule } from '../../../../shared/pipes/shared-pipes.module';
-import { BreadcrumbComponent, BreadcrumbItem } from '../../../../shared/components';
+import { BreadcrumbComponent, BreadcrumbItem, PaginationComponent } from '../../../../shared/components';
 import { AuthService } from '../../../../core/services/auth.service';
 import { UserAccountSummaryComponent } from '../../../../shared/components/user-account-summary/user-account-summary.component';
 import Swal from 'sweetalert2';
@@ -21,7 +22,7 @@ import { Subscription } from 'rxjs';
 @Component({
   selector: 'app-user-detail',
   standalone: true,
-  imports: [CommonModule, PageHeaderComponent, LoadingComponent, TranslateModule, AppDatePipe, SharedPipesModule, BreadcrumbComponent, UserAccountSummaryComponent],
+  imports: [CommonModule, PageHeaderComponent, LoadingComponent, TranslateModule, AppDatePipe, SharedPipesModule, BreadcrumbComponent, UserAccountSummaryComponent, PaginationComponent],
   templateUrl: './user-detail.component.html',
 })
 export class UserDetailComponent implements OnInit, OnDestroy {
@@ -37,11 +38,17 @@ export class UserDetailComponent implements OnInit, OnDestroy {
   userId?: string;
   showActivityLog = false;
   showClaims = false;
-  userActivities: any[] = [];
+  userActivities: AuditLogDetail[] = [];
   userClaims: any[] = [];
   loadingActivities = false;
   loadingClaims = false;
   isUserOnline = false;
+  activityPage = 1;
+  activityPageSize = 10;
+  activityTotalCount = 0;
+  activityTotalPages = 0;
+  /** Ids of audit entries whose details row is expanded. */
+  expandedActivities = new Set<string>();
   private presenceSubscription?: Subscription;
   readonly permissionOptions = [
     { value: 'users.view', label: 'userManagement.permissionLabels.viewUsers' },
@@ -78,6 +85,7 @@ export class UserDetailComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private router: Router,
     private userManagementService: UserManagementService,
+    private auditLogService: AuditLogService,
     private notification: NotificationService,
     private translate: TranslateService,
     public auth: AuthService,
@@ -220,8 +228,61 @@ export class UserDetailComponent implements OnInit, OnDestroy {
     this.showClaims = false;
 
     if (this.showActivityLog) {
-      this.loadUserActivities();
+      this.loadUserActivities(1);
     }
+  }
+
+  changeActivityPage(page: number): void {
+    if (page < 1 || (this.activityTotalPages > 0 && page > this.activityTotalPages)) return;
+    this.loadUserActivities(page);
+  }
+
+  /** Expand/collapse the per-entry change details of one audit row. */
+  toggleActivityDetails(auditLogId: string): void {
+    if (this.expandedActivities.has(auditLogId)) {
+      this.expandedActivities.delete(auditLogId);
+    } else {
+      this.expandedActivities.add(auditLogId);
+    }
+  }
+
+  getActivityBadgeClass(action: string | undefined): string {
+    switch ((action || '').toLowerCase()) {
+      case 'create': return 'badge-success';
+      case 'update': return 'badge-info';
+      case 'delete': return 'badge-danger';
+      case 'login': return 'badge-primary';
+      case 'logout': return 'badge-secondary';
+      case 'failedlogin': return 'badge-warning';
+      default: return 'badge-secondary';
+    }
+  }
+
+  /** Translated label for the audit operation; unknown operations fall back to the raw value. */
+  getActivityActionLabel(activity: AuditLogDetail): string {
+    const key = (activity?.operation || '').toLowerCase();
+    const known = ['create', 'update', 'delete', 'login', 'logout', 'failedlogin', 'export', 'restore'];
+    if (known.includes(key)) {
+      return this.translate.instant(`userManagement.activity.operations.${key}`);
+    }
+    return activity?.operationDisplayName || activity?.operation || '—';
+  }
+
+  /** Context entries worth showing (action/entityState metadata stored per audit row). */
+  activityContextEntries(activity: AuditLogDetail): { key: string; value: string }[] {
+    const context = activity?.parsedContext;
+    if (!context || typeof context !== 'object') return [];
+    return Object.entries(context)
+      .filter(([, value]) => value !== null && value !== undefined && `${value}`.trim() !== '')
+      .map(([key, value]) => ({ key, value: typeof value === 'object' ? JSON.stringify(value) : `${value}` }));
+  }
+
+  trackActivity(index: number, activity: AuditLogDetail): string {
+    return activity?.auditLogId || `${index}`;
+  }
+
+  trackFieldChange(index: number, change: { fieldName: string }): string {
+    return `${change?.fieldName}-${index}`;
   }
 
   manageClaims() {
@@ -233,11 +294,15 @@ export class UserDetailComponent implements OnInit, OnDestroy {
     }
   }
 
-  loadUserActivities() {
+  loadUserActivities(page: number = 1): void {
     this.loadingActivities = true;
-    this.userManagementService.getUserActivity(this.userId!).subscribe({
-      next: (response: any) => {
-        this.userActivities = response.activities || [];
+    this.auditLogService.getUserAuditLogs(this.userId!, page, this.activityPageSize).subscribe({
+      next: (response) => {
+        this.userActivities = response.items || [];
+        this.activityPage = response.pageNumber || page;
+        this.activityTotalCount = response.totalCount || 0;
+        this.activityTotalPages = response.totalPages || 0;
+        this.expandedActivities.clear();
         this.loadingActivities = false;
       },
       error: () => {
